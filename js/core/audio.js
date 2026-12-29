@@ -11,11 +11,15 @@ const MODES = ['all', 'fx', 'off'];
 const SCALE = [0, 2, 4, 7, 9];
 const note = (step, base = 523.25) => base * 2 ** ((SCALE[((step % 5) + 5) % 5] + 12 * Math.floor(step / 5)) / 12);
 
-/** Podłącza efekty i muzykę do kontekstu; osobno, żeby testy mogły nagrać je do bufora. */
+const MUSIC = 1.15; // głośność muzyki
+
+/** Podłącza efekty i muzykę do kontekstu; osobno, żeby dało się je nagrać do bufora i zmierzyć (tools/loudness.js). */
 export function rig(ctx) {
   const squash = ctx.createDynamicsCompressor(), effects = ctx.createGain(), quiet = ctx.createGain();
-  effects.gain.value = 0.55;
-  quiet.gain.value = 0.42;
+  // na końcu ogranicznik: pilnuje tylko najgłośniejszych chwil, żeby nic nie trzeszczało
+  for (const [name, value] of Object.entries({ threshold: -9, knee: 6, ratio: 14, attack: 0.002, release: 0.14 })) squash[name].value = value;
+  effects.gain.value = 1;
+  quiet.gain.value = MUSIC;
   effects.connect(squash);
   quiet.connect(squash);
   squash.connect(ctx.destination);
@@ -67,7 +71,7 @@ class Sound {
     try { localStorage.setItem(KEY, this.mode); } catch { /* tryb prywatny */ }
     if (this.mode === 'off') { this.sleep(); return; }
     this.unlock();
-    this.quiet?.gain.setTargetAtTime(this.mode === 'all' ? 0.42 : 0, this.ctx.currentTime, 0.1);
+    this.quiet?.gain.setTargetAtTime(this.mode === 'all' ? MUSIC : 0, this.ctx.currentTime, 0.1);
   }
 
   /** Miejsce w grze i temperatura przy stole ustawiają warstwy muzyki. */
