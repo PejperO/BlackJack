@@ -84,6 +84,9 @@ bo `history.back()` ze skryptu niczego nie pomija i błędu nie pokaże. Między
 czytać ze strony: w WebKit zaciera to ślad dotknięcia. Chrome sterowany z zewnątrz nie ma przycisku Wstecz, więc jego zasady są
 tylko odwzorowane w `tests/trail.test.js`.
 
+Wbudowana przeglądarka aplikacji Claude nie rejestruje `sw.js` („An unknown error occurred when fetching the script"), także wtedy,
+gdy strona jest w porządku. Pracę bez sieci sprawdza się w prawdziwym Chrome.
+
 `tools/serve.mjs` podaje stronę bez `modulepreload`, żeby po zmianie w kodzie wystarczyło odświeżyć. Safari trzyma takie moduły
 także po odświeżeniu i nie pyta o nie serwera, dopóki nie zamknie się karty. Test na telefonie potrafi przez to sprawdzać stary kod.
 

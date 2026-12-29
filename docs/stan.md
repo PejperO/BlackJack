@@ -2,16 +2,20 @@
 
 Ostatnia aktualizacja: 2026-12-29
 
-**Gra jest skończona i leży na GitHubie, na gałęzi `main`.** Uwagi autora po graniu na telefonie są wprowadzone. GitHub Pages
-włącza sam autor, a potem gra idzie do pierwszych testerów.
+**Gra jest skończona i działa pod `pejpero.com/BlackJack`.** Uwagi autora po graniu na telefonie są wprowadzone, a autor rozsyła
+link do pierwszych testerów. GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia do grających: najpierw
+testy, potem push.
 
 ## Następny krok
 
 1. Uwagi testerów. Przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie.
 2. Dokładniejsze testy, które autor odłożył na później: przede wszystkim gest Wstecz od krawędzi przy otwartej ściądze w Safari na
    iOS (poprawka ma na razie tylko test w Node) i pełne `node tools/browser/check.mjs` po tej poprawce.
-3. Gdy strona już działa, sprawdzenie pod `pejpero.com/BlackJack/`: dźwięk, praca bez sieci, podgląd linku, ikona na ekranie głównym.
-4. Wpis w portfolio, gdy autor da znać: `public/portfolio.json` w repo PejperO.github.io, w obu językach, w stylu pozostałych wpisów.
+3. Na żywej stronie sprawdzone w Chrome i silniku Safari: wczytanie, cała ręka i podgląd linku, a w Chrome także praca bez sieci.
+   Zostały dźwięk i ikona na ekranie głównym prawdziwego telefonu.
+4. Krótki adres `/bj`, jeśli autor się zgodzi: w repo PejperO.github.io, tak jak `poker.html` i `tysiac.html`, razem z wpisem
+   w `404.html`. Dziś adres gry wpisany małymi literami otwiera portfolio, a nie grę.
+5. Wpis w portfolio, gdy autor da znać: `public/portfolio.json` w repo PejperO.github.io, w obu językach, w stylu pozostałych wpisów.
 
 ## Zrobione
 
