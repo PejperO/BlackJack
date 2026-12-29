@@ -110,4 +110,4 @@ ani wrzucać jej gdzie indziej, nawet z podpisem autora.
   zepsutego: test do nowej rzeczy, a przed pushem raz `node --test` i `check.mjs`.
 - Commity naturalne i przemyślane. Wszystko sprawdzone na localhoście, zanim cokolwiek zostanie wypchnięte.
 - Push na `main` i sprawdzanie na żywej stronie bez pytania. Gdy coś się popsuje: powiedzieć i naprawić.
-- Wpis w portfolio dopiero na znak autora.
+- Kafelek w portfolio ma nadążać za grą: po większej zmianie wyglądu nowy obrazek, po nowej funkcji zdanie w opisie.

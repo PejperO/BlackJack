@@ -1,6 +1,7 @@
 /*
  * Rysuje z gry wszystko, co musi być plikiem: ikony, obrazek do udostępniania, zrzuty i animację do README.
  *   node tools/assets.mjs
+ *   node tools/assets.mjs kafelek.png   sam obrazek do portfolio, pod podaną ścieżkę
  */
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -88,6 +89,19 @@ const og = wide.draw().crop(0, 0, 400, 210), mark = fullLogo({ frame: 'g3', ink:
 og.shadow(mark, 400 - mark.w - 7, 210 - mark.h - 5).blit(mark, 400 - mark.w - 8, 210 - mark.h - 6);
 savePNG(file('images/og.png'), og, 3);
 
+/** Zrzuty obok siebie, z odstępem. */
+function strip(shots, gap) {
+  const [{ w, h }] = shots, s = new Surface((w + gap) * shots.length - gap, h);
+  shots.forEach((shot, i) => s.blit(shot, i * (w + gap), 0));
+  return s;
+}
+
+if (process.argv[2]) {
+  const shots = [await lobby('en'), await table('8♠ 6♥ 8♦ 10♣', [], 5, { school: true })].map((stage) => stage.draw().copy());
+  savePNG(process.argv[2], strip(shots, 10), 4);
+  process.exit();
+}
+
 /** Rozgrywa ręce z ziarna, żeby było co podsumować. slip: co która ręka ma zły ruch. */
 function hands(seat, count, seed, slip) {
   const luck = random(seed);
@@ -129,12 +143,6 @@ folder.open(Folder);
 await folder.run(3);
 shots.push(folder.draw().copy(), (await boutique('en')).draw().copy());
 
-/** Zrzuty obok siebie, z odstępem. */
-function strip(shots, gap) {
-  const [{ w, h }] = shots, s = new Surface((w + gap) * shots.length - gap, h);
-  shots.forEach((shot, i) => s.blit(shot, i * (w + gap), 0));
-  return s;
-}
 savePNG(file('images/screens.png'), strip(shots, 10), 2);
 
 // okienko instalacji w Chrome i na Androidzie pokazuje te obrazki; opis gry w manifeście jest po polsku, więc one też

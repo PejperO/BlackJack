@@ -9,8 +9,7 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 
 1. Uwagi testerów. Przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie. Zmiany dopisuj do `CHANGELOG.md`, a numer
    podnoś w `js/core/version.js`.
-2. Wpis w portfolio, gdy autor da znać: `public/portfolio.json` w repo PejperO.github.io, w obu językach, w stylu pozostałych wpisów.
-3. Następna większa rzecz, jeśli autor zechce: Piątka dnia i wynik do wysłania znajomym. Opis i szkic w `piatka.md`.
+2. Następna większa rzecz, jeśli autor zechce: Piątka dnia i wynik do wysłania znajomym. Opis i szkic w `piatka.md`.
 
 ## Zrobione
 
@@ -30,6 +29,7 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - [x] README po angielsku z animacją, lista zmian, licencja, notatki z rynku
 - [x] testy w Node i w prawdziwych przeglądarkach (co i jak: koniec `architektura.md`)
 - [x] sekret, o którym repo milczy (`wizja.md`)
+- [x] kafelek w portfolio na pejpero.com, po polsku i angielsku (jak go odświeżyć: koniec `architektura.md`)
 
 ## Czego nie dało się sprawdzić
 

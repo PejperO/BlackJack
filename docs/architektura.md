@@ -122,3 +122,11 @@ ją przez „Udostępnij" i „Do ekranu głównego", a świeży kod wczytuje `x
 Prawdziwe Safari z iOS jest w symulatorze z Xcode. Gra z komputera ma tam adres `http://localhost:8021`, działają skróty
 z adresu, a etykiety przycisków („Rozdaj za 150") da się odczytać jako tekst. Tego, co zależy od samego urządzenia, czyli
 wibracji, przełącznika wyciszenia i brzmienia głośnika, symulator nie pokaże.
+
+## Kafelek w portfolio
+
+Mieszka w repo PejperO.github.io: gałąź `ft_react` to źródła, a `page` to zbudowana strona, którą serwuje GitHub Pages.
+
+1. Obrazek, gdy oba repo leżą obok siebie: `node tools/assets.mjs ../PejperO.github.io/public/assets/projects/blackjack.png`.
+2. Opis po angielsku i po polsku jest w `public/portfolio.json`. Plik ma windowsowe końce linii, więc zapisuj go bez ich zmiany.
+3. `npm run build`, potem zmienione pliki z `dist` na gałąź `page`, ale bez `CNAME`, i push obu gałęzi.

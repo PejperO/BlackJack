@@ -9,6 +9,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Środkowy palec jest o trzy piksele krótszy.** Po poprzedniej poprawce wyszedł autorowi za długi. Teraz wystaje z pięści o osiem
   pikseli zamiast jedenastu i dalej czyta się od razu, bo robią to symetria i ruch, a nie długość. Długość to jedna stała, `FINGER`
   w `art/joker.js`. Po jej zmianie trzeba poprawić też położenie ręki w `HANDS` (`actors/joker.js`), bo liczy się od czubka palca.
+- **Obrazek na kafelek w portfolio też rysuje gra.** Pierwszy powstał osobno i zestarzał się w kilka godzin, bo doszły sklepik,
+  teczka i drugi przycisk dźwięku. Teraz odświeża go jedno polecenie (koniec `architektura.md`).
 
 ## 2026-12-29, uwagi pierwszych testerów
 
