@@ -72,6 +72,9 @@ W testach to samo robi `stage.decks.push('…')`.
 | `node tools/browser/check.mjs` | to, czego Node nie zobaczy: dotyk, dźwięk, Wstecz, obrót, klawiaturę i pracę bez sieci w Chrome oraz w silniku Safari; pół minuty |
 | `tools/loudness.js` | głośność każdego dźwięku i muzyki, także z głośnika telefonu; instrukcja w pliku |
 
+Losowy gracz ma w nazwie testu swoje ziarno. `SEED=123 node --test tests/random.test.js` powtarza dokładnie tę partię, która
+się wywróciła.
+
 `check.mjs` niczego nie otwiera na ekranie i nie rusza myszy. Z `--shots folder` zapisuje zrzuty, a przy błędzie także zdjęcie
 chwili, w której się wywrócił.
 

@@ -1,15 +1,21 @@
 /* Losowy gracz: klika byle co, obraca telefon w trakcie i pogania karty, a rachunek i tak musi się zgadzać. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { random } from '../js/art/room.js';
+import { freshDeck } from '../js/game/deck.js';
 import { DEVICES, WIDE } from './devices.js';
 import { calm, print, sit, tidy } from './stage.js';
 
 const HANDS = 120;
+/** Każde uruchomienie gra inaczej, a SEED=liczba powtarza to, które się wywróciło. */
+const SEED = Number(process.env.SEED) || Math.ceil(Math.random() * 1e9);
 const devices = [...DEVICES, ...WIDE], pick = (list) => list[Math.floor(Math.random() * list.length)], chance = (p) => Math.random() < p;
 
 for (const school of [false, true]) {
-  test(`${HANDS} losowych rąk ${school ? 'w Szkółce' : 'na żywioł'}`, async () => {
+  test(`${HANDS} losowych rąk ${school ? 'w Szkółce' : 'na żywioł'}, SEED=${SEED}`, async () => {
+    Math.random = random(SEED);
     const stage = await sit([], { school, balance: 5000, bet: 100 }), { seat } = stage.game, start = seat.balance;
+    stage.game.rig = () => freshDeck((n) => Math.floor(Math.random() * n));
     let gifts = 0;
     for (let step = 0; seat.session.count < HANDS; step++) {
       assert.ok(step < 9000, `gra utknęła w fazie ${stage.scene.phase}`);
