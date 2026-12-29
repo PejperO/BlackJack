@@ -275,14 +275,17 @@ async function offline({ page, url, ok, port }) {
 
 /* ---------- przebieg ---------- */
 
+// najdłuższe, czyli stół i Wstecz, idą osobno, a reszta zestawów trwa mniej więcej tyle co one
 const PORT = 8031, SETS = [
-  ['chrome', Chrome, {}, [visit, thumbs, table]],
-  ['chrome', Chrome, {}, [cheat, summary, rotation]],
+  ['chrome', Chrome, {}, [table]],
+  ['chrome', Chrome, {}, [retreat]],
+  ['chrome', Chrome, {}, [visit, thumbs, rotation]],
+  ['chrome', Chrome, {}, [cheat, summary]],
   ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
-  ['safari', Safari, {}, [visit, table, cheat, summary]],
-  ['chrome', Chrome, {}, [retreat]],
+  ['safari', Safari, {}, [table]],
   ['safari', Safari, {}, [retreat]],
+  ['safari', Safari, {}, [visit, cheat, summary]],
 ];
 const names = SETS.map(([name]) => name), only = args.filter((arg) => !names.includes(arg));
 const wanted = args.length > only.length ? args : process.platform === 'darwin' ? ['chrome', 'safari'] : ['chrome'];
