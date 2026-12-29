@@ -22,8 +22,9 @@ for (const school of [false, true]) {
       } else if (scene.paper) {
         const before = seat.balance;
         stage.press('auto');
-        await stage.until(({ paper }) => paper.result > 0.5);
+        await stage.until(({ paper }) => paper.complete);
         stage.press('take');
+        await stage.until(({ paper }) => !paper);
         gifts += seat.balance - before;
         await stage.run(0.2);
       } else if (scene.phase === 'insurance') stage.press(pick(['insure', 'decline']));

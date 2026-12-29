@@ -112,6 +112,8 @@ export class Scratch {
       const i = Math.floor(this.auto / 0.28) - 1;
       if (i >= 0 && i < 3) this.uncover(i);
     }
+    // wynik widać co najmniej chwilę, ale szybkie stuknięcie nie przepada
+    if (this.taken && this.result > 0.45) this.finish(this.ticket.total);
   }
 
   draw(s, ui) {
@@ -143,7 +145,7 @@ export class Scratch {
     const bw = Math.min(at.content - 12, 168), box = [Math.round(at.cx - bw / 2), at.panelY + 12 + Math.round((at.rows[0] + at.rows[1] - 31) / 2), bw, 31];
     s.blit(table.rooms.glow[1].crop(0, at.panelY, s.w, s.h - at.panelY), 0, at.panelY);
     if (this.complete) {
-      const state = ui.button('take', box, t('ticket.take', { total }), () => { if (this.result > 0.45) this.finish(total); }, { keys: [' ', 'enter'] });
+      const state = ui.button('take', box, t('ticket.take', { total }), () => { this.taken = true; }, { keys: [' ', 'enter'] });
       s.blit(button({ w: bw, h: 31, ramp: 'g', label: t('ticket.take', { total }), ...state }), box[0], box[1]);
     } else {
       const state = ui.button('auto', box, t('ticket.auto'), () => this.hurry(), { keys: [' ', 'enter'] });

@@ -194,9 +194,11 @@ test('bankructwo: ratunkowa zdrapka oddaje 1000 monet', async () => {
     assert.equal(stage.game.seat.balance, 0);
     assert.ok(!stage.can('deal'), 'najpierw zdrapka');
     stage.press('auto');
-    await stage.until(({ paper }) => paper.result > 0.5);
-    stage.press('take');
-    await stage.until(calm);
+    await stage.until(({ paper }) => paper.complete);
+    stage.press('take'); // od razu: gra i tak pokaże wynik, a stuknięcie nie przepadnie
+    await stage.run(0.1);
+    assert.ok(stage.scene.paper, 'wynik widać choć przez chwilę');
+    await stage.until((scene) => !scene.paper && calm(scene));
     assert.equal(stage.game.seat.balance, 1000);
     assert.equal(stage.game.seat.session.net, -50);
     tidy(stage);
@@ -227,7 +229,7 @@ test('zdrapka po 21 rozdaniach, zdrapana palcem', async () => {
     await stage.run(0.6);
     const before = stage.game.seat.balance;
     stage.press('take');
-    await stage.until(calm);
+    await stage.until((scene) => !scene.paper && calm(scene));
     assert.equal(stage.game.seat.balance, before + paper.ticket.total);
     assert.equal(stage.game.seat.tickets, 0);
     tidy(stage);
