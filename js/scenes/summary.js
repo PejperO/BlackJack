@@ -48,6 +48,9 @@ export class Summary {
 
   leave() { this.clock.clear(); this.joker.hush(); }
 
+  /** Do menu; następna gra to już nowa sesja. */
+  exit() { this.game.seat.newSession(); this.game.go('menu'); }
+
   async reveal() {
     for (this.rows = 1; this.rows < 6; this.rows++) { audio.play('type'); await this.clock.wait(170); }
     this.drawn = this.age;
@@ -200,7 +203,7 @@ export class Summary {
 
     const cx = at.mid, span = Math.min(w - 12, 260), one = Math.round((span - 3) * 0.42), y = panelY + 12;
     const quit = [Math.round(cx - span / 2), y, one, 31], more = [Math.round(cx - span / 2) + one + 3, y, span - one - 3, 31];
-    let state = ui.button('quit', quit, t('ui.menuLabel'), () => { this.game.seat.newSession(); this.game.go('menu'); }, { keys: ['escape'] });
+    let state = ui.button('quit', quit, t('ui.menuLabel'), () => this.exit(), { keys: ['escape'] });
     s.blit(button({ w: one, h: 31, ramp: 'n', label: t('ui.menu'), ...state }), quit[0], quit[1]);
     state = ui.button('more', more, t('ui.more'), () => this.game.go('table', { school: this.school }), { keys: ['enter', ' '] });
     s.blit(button({ w: more[2], h: 31, ramp: 'g', label: t('ui.more'), ...state }), more[0], more[1]);

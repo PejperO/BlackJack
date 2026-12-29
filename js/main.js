@@ -65,9 +65,18 @@ function show(next, options) {
   current = scenes[next];
   prepare(current);
   current.enter(options);
-  // stół przygotowuje się zawczasu, żeby kurtyna rozsunęła się bez zacięcia
-  if (name === 'menu') setTimeout(() => prepare(scenes.table), 900);
+  remember(name !== 'splash' && name !== 'menu');
 }
+
+/** Wstecz na telefonie cofa o jedną scenę, zamiast zamykać grę: poza menu trzymamy w historii dodatkowy wpis. */
+let back = false;
+function remember(inside) {
+  const marked = Boolean(history.state?.inside);
+  if (inside && !marked) history.pushState({ inside: true }, '');
+  if (!inside && marked) history.back();
+}
+// powrót do menu sam cofa historię, a menu nie ma dokąd wyjść, więc takiego sygnału nie wolno zapamiętać
+addEventListener('popstate', () => { back = !history.state?.inside && Boolean(current.exit); });
 
 function transition(dt) {
   const { change } = game;
@@ -85,6 +94,7 @@ function transition(dt) {
 
 function frame(now) {
   requestAnimationFrame(frame);
+  if (back && !game.change) { back = false; current.exit(); }
   // gdy nic się nie dzieje, wystarczy 20 klatek na świece i oddech kota
   if (!current.busy && !game.change && !game.quake && now - touched > 900 && now - last < 48) return;
   const dt = Math.min(0.05, (now - last) / 1000), s = screen.surface;
