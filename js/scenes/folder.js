@@ -13,7 +13,7 @@ import { VERSION } from '../core/version.js';
 import { money, signed } from '../game/coach.js';
 import { BADGES, GOALS, SAMPLE } from '../game/ledger.js';
 import { DEALER, SHEET, decode } from '../game/strategy.js';
-import { dayName, fill, find, t } from '../i18n/index.js';
+import { dayName, fill, find, forgetLines, t } from '../i18n/index.js';
 import { DARKER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { Papers } from './papers.js';
@@ -232,6 +232,7 @@ export class Folder extends Papers {
     }
     if (this.doubt > DOUBT - 0.6) return; // dwa szybkie stuknięcia to jeszcze nie decyzja
     this.game.seat.forget();
+    forgetLines();
     audio.play('puff');
     this.game.go('menu');
   }

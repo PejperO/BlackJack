@@ -41,6 +41,9 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   zakłada wystrój z zapisu przed każdą sceną, dlatego przymiarka bez zakupu znika sama. Sala maluje się raz, a inne sukno to
   podmiana kolorów na gotowym obrazie (`roomsWith` w `felt.js`).
 - `Shop` dziedziczy po `Felt`, czyli stoi na prawdziwym stole. Wybraną rzecz trzyma w `tried`, a wygląd dogania ją w animacji.
+- Co Bolec powie, wybiera `game/coach.js` (temat i mina), a którą kwestię, `quip` w `js/i18n`: żadna nie wraca, póki nie padną wszystkie
+  z tematu. Numery tych, które już padły, leżą pod kluczem `blackjack-said`, osobno od zapisu gry (`blackjack-save`) i dźwięku
+  (`blackjack-sound`).
 - Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan
   `{ hot, down }`, a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu.
 - Scenariusze (rozdanie, wypłata, samouczek) to funkcje `async` czekające na `Clock`. `clock.clear()` porzuca je razem ze sceną:
@@ -60,8 +63,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 
 ## Dodawanie rzeczy
 
-- **Kwestia Bolca**: dopisz ją do tematu w `i18n/pl.js` i odpowiednik w `en.js`. Testy pilnują kluczy, znaków i długości: na
-  najmniejszym telefonie dymek ma 82 px, czyli najlepiej trzy wiersze. Nowy temat wybiera `coach.js`.
+- **Kwestia Bolca**: dopisz ją do tematu w `i18n/pl.js` i odpowiednik w `en.js`. Testy pilnują kluczy, znaków i długości: przy stole
+  na najmniejszym telefonie dymek ma 82 px, czyli najlepiej trzy wiersze, a w menu tylko 64. Nowy temat wybiera `coach.js`.
 - **Dźwięk**: funkcja w `SOUNDS` (`core/audio.js`), potem `audio.play('nazwa', wartość)`.
 - **Scena**: klasa w `js/scenes/`, wpis w `scenes` w `main.js`, przejście przez `game.go('nazwa', opcje)`. Metoda `exit()`, jeśli
   jest, odpowiada za Escape i Wstecz, a liczbę kroków do menu trzeba wtedy dopisać do `STEPS` w `core/trail.js`.

@@ -30,22 +30,26 @@ export function t(path, params) {
 /** Dzień z zapisu, np. '2026-12-29', po ludzku: 29 gru 2026. */
 export const dayName = (day) => new Intl.DateTimeFormat(language() === 'pl' ? 'pl' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${day}T12:00`));
 
-/** Pierwsza kwestia z tematu. */
-export const opener = (topic, params) => fill(find(`say.${topic}`)[0], params);
+/** Numery kwestii, które już padły, osobno dla tematu i języka. Pamiętane między wizytami, bo kto wpada na pięć minut, słyszałby w kółko te same. */
+const said = () => store('blackjack-said');
 
-const bags = new Map();
-/** Losuje kwestię Bolca. Żadna nie wraca, póki nie padną wszystkie z tematu. */
-export function quip(topic, params, random = Math.random) {
+/** Kwestia Bolca na temat. Żadna nie wraca, póki nie padną wszystkie. pick wybiera z numerów, które zostały. */
+function tell(topic, params, pick) {
   const lines = find(`say.${topic}`), key = `${language()}.${topic}`;
   if (!Array.isArray(lines)) throw new Error(`Bolec nie ma tematu: ${topic}`);
-  let bag = bags.get(key);
-  if (!bag?.length) {
-    const last = bag?.last;
-    bag = lines.map((_, i) => i).sort(() => random() - 0.5);
-    // pierwsza z nowego worka nie może być tą, która padła przed chwilą
-    if (bag.length > 1 && bag.at(-1) === last) bag.reverse();
-    bags.set(key, bag);
-  }
-  bag.last = bag.pop();
-  return fill(lines[bag.last], params);
+  let used = [said().get(key)].flat().filter((i) => i in lines);
+  const left = () => [...lines.keys()].filter((i) => !used.includes(i));
+  if (!left().length) used = lines.length > 1 ? used.slice(-1) : []; // nowa kolejka nie zaczyna się od tej, która padła przed chwilą
+  const i = pick(left());
+  said().set({ [key]: [...used.filter((n) => n !== i), i] });
+  return fill(lines[i], params);
 }
+
+/** Losowa kwestia z tematu. */
+export const quip = (topic, params, random = Math.random) => tell(topic, params, (left) => left[Math.floor(random() * left.length)]);
+
+/** Pierwsza kwestia z tematu, najlepsza na pierwszy raz. */
+export const opener = (topic, params) => tell(topic, params, () => 0);
+
+/** Nowa kartoteka: Bolec zaczyna od początku. */
+export function forgetLines() { said().data = {}; said().set({}); }

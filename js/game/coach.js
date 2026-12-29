@@ -56,29 +56,47 @@ export const insuranceQuip = (cards) => ({ topic: 'insurance.ask', mood: 'wink',
 /** Najgorszy zagrany ruch: jego lepsza wersja trafia do komentarza. */
 const sin = (notes) => notes.filter((note) => note.grade !== 'good' && note.move !== 'insure').sort((a, b) => b.loss - a.loss)[0];
 
+/** Wygrana, o której się opowiada: trzy siódemki albo cały wachlarz kart. */
+function feat({ hands, net }) {
+  const [{ cards }] = hands;
+  if (net <= 0 || hands.length > 1) return null;
+  return cards.length === 3 && cards.every(({ rank }) => rank === '7') ? 'feat.sevens' : cards.length >= 5 ? 'feat.five' : null;
+}
+
+/** Co tyle rąk przy jednym siedzeniu Bolec zauważa, że miało być pięć minut, a po trzech razach radzi przerwę. */
+const LONG = 40;
+const chat = ({ count }) => (count % LONG ? null : count < LONG * 3 ? 'session.long' : 'session.longer');
+
 /** Komentarz po ręce w Szkółce. */
 export function verdict(seat, random = Math.random) {
-  const { round, notes, session, worst } = seat, { net, hands } = round, bad = sin(notes);
-  const params = { net: Math.abs(net), streak: Math.abs(session.streak), best: bad ? LABEL[bad.best] : '' };
+  const { round, notes, session, worst } = seat, { net, hands } = round, bad = sin(notes), often = () => random() < 0.6;
+  const mine = total(hands[0].cards).sum, his = total(round.dealer).sum;
+  const params = { net: Math.abs(net), streak: Math.abs(session.streak), best: bad ? LABEL[bad.best] : '', mine, his, cards: hands[0].cards.length, n: session.count };
   const say = (topic, mood) => ({ topic, mood, params });
   if (round.natural) return round.dealerNatural ? say('natural.push', 'sad') : say('natural.win', 'shock');
   if (round.dealerNatural) return round.insurance ? say('insurance.saved', 'wink') : say('natural.house', 'sad');
   if (net < 0 && bad?.loss >= DISGRACE) return say('finger.move', 'rude');
   if (worst === 'blunder' && bad) return net > 0 ? say('blunder.win', 'smug') : net < 0 ? say('blunder.lose', 'angry') : say('push.bad', 'smug');
   if (worst === 'slip' && bad && net !== 0) return net > 0 ? say('slip.win', 'wink') : say('slip.lose', 'smug');
-  if (net === 0) return hands.length > 1 ? say('splitted.mixed', 'idle') : say('push.good', 'idle');
+  if (chat(session)) return say(chat(session), 'wink');
+  if (net === 0) return hands.length > 1 ? say('splitted.mixed', 'idle') : say(mine >= 20 && often() ? 'push.high' : 'push.good', 'idle');
   if (net > 0) {
+    if (feat(round)) return say(feat(round), 'shock');
     if (net >= 400) return say('big', 'shock');
-    if (session.streak >= 3 && random() < 0.6) return say('streak.win', 'happy');
+    if (session.streak >= 3 && often()) return say('streak.win', 'happy');
     if (hands.length > 1) return say(hands.every((hand) => hand.result === 'win') ? 'splitted.win' : 'splitted.mixed', 'happy');
     if (hands[0].doubled) return say('doubled.win', 'happy');
-    if (total(round.dealer).sum > 21 && random() < 0.7) return say('good.houseBust', 'happy');
+    if (his > 21 && random() < 0.7) return say(mine <= 16 && often() ? 'good.patience' : 'good.houseBust', 'happy');
+    if (mine === 21 && often()) return say('feat.made', 'happy');
+    if (mine - his === 1 && often()) return say('near.win', 'happy');
     return say('good.win', oneOf(['happy', 'wink', 'happy'], random));
   }
-  if (session.streak <= -4 && random() < 0.6) return say('streak.lose', 'sad');
+  if (session.streak <= -4 && often()) return say('streak.lose', 'sad');
   if (hands.length > 1) return say(hands.some((hand) => hand.result === 'win') ? 'splitted.mixed' : 'splitted.lose', 'sad');
   if (hands[0].doubled) return say('doubled.lose', 'sad');
   if (hands[0].result === 'bust' && random() < 0.7) return say('good.bust', 'sad');
+  if (mine === 20) return say('near.twenty', 'sad');
+  if (his - mine === 1 && often()) return say('near.lose', 'sad');
   return say('good.lose', oneOf(['sad', 'idle'], random));
 }
 
@@ -87,7 +105,8 @@ export function cameo(seat, random = Math.random) {
   const { round, notes, session, worst } = seat, { net } = round, bad = sin(notes), streak = Math.abs(session.streak);
   // najmniejsza szansa, z jaką zagrana ręka jednak weszła
   const odds = notes.filter((note) => note.move in LABEL).map((note) => note.win), chance = odds.length ? Math.min(...odds) : 1;
-  const params = { net: Math.abs(net), streak, best: bad ? LABEL[bad.best] : '', win: percent(chance) };
+  const mine = total(round.hands[0].cards).sum, his = total(round.dealer).sum;
+  const params = { net: Math.abs(net), streak, best: bad ? LABEL[bad.best] : '', win: percent(chance), mine, his, cards: round.hands[0].cards.length, n: session.count };
   const say = (topic, mood) => ({ topic, mood, params });
   if (net < 0 && bad?.loss >= DISGRACE) return say('finger.move', 'rude');
   if (worst === 'blunder' && bad && net !== 0) return net > 0 ? say('wild.win', 'smug') : say('wild.lose', 'angry');
@@ -96,7 +115,9 @@ export function cameo(seat, random = Math.random) {
   if (round.natural && net > 0 && random() < 0.35) return say('wild.natural', 'happy');
   if (net > 0 && streak >= 5 && streak % 3 === 2) return say('wild.streak', 'shock');
   if (net < 0 && streak >= 6 && streak % 3 === 0) return say('wild.slump', 'sad');
-  return null;
+  if (feat(round)) return say(feat(round), 'shock');
+  if (net < 0 && round.hands.length === 1 && mine === 20 && !round.dealerNatural && random() < 0.5) return say('near.twenty', 'sad');
+  return chat(session) ? say(chat(session), 'wink') : null;
 }
 
 /** Pora dnia zmienia powitania: noc, godziny pracy albo zwykła chwila. */
@@ -106,15 +127,32 @@ export function daytime(date = new Date()) {
   return weekday && hour >= 8 && hour < 16 ? 'work' : 'any';
 }
 
+const DAYS = { '1.1': 'newyear', '14.2': 'valentine', '2.3': 'blackjack', '1.4': 'fools', '31.10': 'halloween', '24.12': 'xmas', '25.12': 'xmas', '26.12': 'xmas', '31.12': 'eve' };
+/** Dzień, na który Bolec ma osobne kwestie. */
+export function occasion(date = new Date()) {
+  const day = date.getDate();
+  return DAYS[`${day}.${date.getMonth() + 1}`] || (day === 13 && date.getDay() === 5 ? 'friday13' : day === 21 ? 'twentyone' : null);
+}
+
+/** Tematy na powitanie, które pasują do dnia tygodnia i godziny. */
+function moments(date = new Date()) {
+  const time = daytime(date), hour = date.getHours(), day = date.getDay();
+  return [
+    time !== 'any' && time, hour >= 5 && hour < 9 && 'morning', day === 1 && 'monday', day === 5 && hour >= 15 && 'friday', (day === 6 || (day === 0 && hour < 18)) && 'weekend',
+  ].filter(Boolean);
+}
+
 export function menuQuip(seat, { first = false, date, random = Math.random } = {}) {
-  const time = daytime(date), balance = seat.balance;
+  const { balance, session: { count, net } } = seat, today = occasion(date), now = moments(date);
   if (first) return { topic: 'menu.first', mood: 'wink' };
   if (seat.playing) return { topic: 'menu.resume', mood: 'smug' };
   if (seat.ledger.unseen.length && random() < 0.7) return { topic: 'menu.badge', mood: 'happy' };
+  if (today && random() < 0.6) return { topic: `menu.days.${today}`, mood: 'happy' };
   if (seat.tempted && random() < (seat.wardrobe.seen ? 0.12 : 0.6)) return { topic: 'menu.shop', mood: 'wink' };
   if (balance >= 3000 && random() < 0.35) return { topic: 'menu.rich', mood: 'shock', params: { balance: money(balance) } };
   if (balance <= 200 && random() < 0.5) return { topic: 'menu.poor', mood: 'sad' };
-  return { topic: time !== 'any' && random() < 0.6 ? `menu.${time}` : 'menu.any', mood: oneOf(['wink', 'happy', 'smug'], random) };
+  if (count >= 10 && Math.abs(net) >= 300 && random() < 0.25) return { topic: net > 0 ? 'menu.won' : 'menu.lost', mood: net > 0 ? 'happy' : 'wink', params: { net: money(Math.abs(net)) } };
+  return { topic: now.length && random() < 0.6 ? `menu.${oneOf(now, random)}` : 'menu.any', mood: oneOf(['wink', 'happy', 'smug'], random) };
 }
 
 export function welcome(seat, { first = false, date, random = Math.random } = {}) {

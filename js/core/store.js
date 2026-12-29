@@ -37,12 +37,13 @@ export function memory() {
   return { getItem: (key) => map.get(key) ?? null, setItem: (key, value) => { map.set(key, value); } };
 }
 
-let shared = null;
-export function store() {
-  if (!shared) {
+const shared = new Map();
+/** Wspólny zapis całej gry. Pod innym kluczem leży to, czego nie warto przepisywać przy każdym ruchu. */
+export function store(key = KEY) {
+  if (!shared.has(key)) {
     let storage;
     try { storage = globalThis.localStorage; } catch { /* zablokowana */ }
-    shared = new Store(storage || memory());
+    shared.set(key, new Store(storage || memory(), key));
   }
-  return shared;
+  return shared.get(key);
 }

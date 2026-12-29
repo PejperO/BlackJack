@@ -22,7 +22,7 @@ export function dev({ game, scenes, screen, ui, show, now }) {
       seat.save();
       return seat.balance;
     },
-    reset() { localStorage.removeItem('blackjack-save'); location.reload(); },
+    reset() { for (const key of ['blackjack-save', 'blackjack-said']) localStorage.removeItem(key); location.reload(); },
     async offline(on) {
       if (on) { await navigator.serviceWorker.register('sw.js'); return (await navigator.serviceWorker.ready).active.state; }
       for (const worker of await navigator.serviceWorker.getRegistrations()) await worker.unregister();

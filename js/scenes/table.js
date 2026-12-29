@@ -13,6 +13,7 @@ import { Spring, ease } from '../core/anim.js';
 import { cameo, hint, insuranceQuip, money, reaction, verdict, welcome } from '../game/coach.js';
 import { spell, total } from '../game/deck.js';
 import { insuranceOdds } from '../game/odds.js';
+import { RULES } from '../game/round.js';
 import { PRIZES, TICKET_EVERY } from '../game/seat.js';
 import { find, quip, t } from '../i18n/index.js';
 import { C, DARKER, LIGHTER } from '../gfx/palette.js';
@@ -47,7 +48,7 @@ export class Table extends Felt {
     this.settleDown();
     this.clean();
     this.candles.light();
-    Object.assign(this, { school, paper: null, sheet: null, tip: null, aside: false, keep: false, asked: 0, lost: false, hinted: false, joked: false });
+    Object.assign(this, { school, paper: null, sheet: null, tip: null, aside: false, keep: false, asked: 0, lost: false, hinted: false, joked: false, dared: new Set() });
     this.joker.vanish();
     this.open('bet');
     const hello = graduate ? { topic: 'welcome.graduate', mood: 'happy' } : welcome(seat, { first });
@@ -121,6 +122,7 @@ export class Table extends Felt {
     const { bet } = this.seat;
     audio.play('chip');
     this.toss(i, [box[0] + 13, box[1] + 14], this.top, 200).then(() => { this.staked = Math.max(this.staked, Math.min(bet, this.seat.bet)); });
+    if (bet === RULES.max) this.dare('bets.max', 'shock');
   }
 
   /** Stawka na następną rękę wraca z portfela na stół. */
@@ -153,7 +155,7 @@ export class Table extends Felt {
     this.keep = all && !school;
     if (school) this.joker.hush();
     else if (all) this.speak({ topic: 'wild.allin', mood: 'shock' });
-    else this.joker.leave();
+    else if (seat.round.bet > RULES.min || seat.balance < 3000 || !this.dare('bets.min', 'wink')) this.joker.leave();
     this.cat.shuffle();
     this.house.feel('calm', 0);
     audio.play('chip');
@@ -498,6 +500,14 @@ export class Table extends Felt {
   /* ---------- Bolec ---------- */
 
   speak(line) { this.joker.enter(); this.joker.quip(line); this.aside = false; }
+
+  /** Uwaga o stawce, każda najwyżej raz na posiedzenie. */
+  dare(topic, mood) {
+    if (this.dared.has(topic)) return false;
+    this.dared.add(topic);
+    this.speak({ topic, mood });
+    return true;
+  }
 
   /** Wtrącenie: po chwili w dymku wraca rada, bo jest ważniejsza. */
   remark(line) { this.speak(line); this.aside = Boolean(this.tip) && this.phase === 'play'; }

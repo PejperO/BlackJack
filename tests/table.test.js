@@ -577,3 +577,23 @@ test('palec, który przyspieszał karty, nie zagra przypadkiem ręki', async () 
   stage.press('hit');
   assert.notEqual(stage.scene.phase, 'play');
 });
+
+test('najwyższą i najniższą stawkę Bolec komentuje raz na posiedzenie', async () => {
+  for (const school of [true, false]) {
+    const stage = await sit('10♠ 10♥ 9♦ 8♦', { school, balance: 9000 }), { scene } = stage, heard = (topic) => find(`say.bets.${topic}`).includes(scene.joker.text);
+    stage.press('chip-100');
+    assert.ok(!heard('max'), 'zwykła stawka nikogo nie dziwi');
+    stage.press('chip-500');
+    assert.ok(heard('max') && scene.joker.here, 'najwyższa już tak');
+    stage.press('bet-clear');
+    scene.joker.hush();
+    stage.press('chip-500');
+    assert.ok(!scene.joker.text, 'ale tylko raz');
+    stage.press('bet-clear');
+    stage.press('deal');
+    assert.equal(heard('min'), !school, 'w Szkółce w dymku zaraz będzie rada, więc tam cisza');
+    await stage.until(({ phase }) => phase === 'play');
+    await play(stage, 'stand');
+    tidy(stage);
+  }
+});

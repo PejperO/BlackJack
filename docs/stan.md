@@ -20,7 +20,7 @@ testy, potem push.
 - [x] zasady, uczciwa talia, dokładne szanse, strategia podstawowa, ocena ruchów, sesja i zapis
 - [x] styl v2: świece, mrok, krupier bez twarzy, znak PejperO na rewersach, kurtynie i w stopce
 - [x] stół dopasowany do telefonu: split do czterech rąk, double, ubezpieczenie, wznawianie przerwanej ręki
-- [x] Bolec z 424 kwestiami w każdym języku, przełącznik PL/EN w menu
+- [x] Bolec z ponad tysiącem kwestii w każdym języku, pamięta między wizytami, co już mówił; przełącznik PL/EN w menu
 - [x] zdrapki: za 21 rozdań, odkładane w stos, i ratunkowe, każda następna tego samego dnia mniejsza
 - [x] karta stałego gościa: bonus przy pierwszym siadaniu każdego dnia, bez kary za przerwę
 - [x] ściąga ze strategią podstawową w Szkółce, otwierana w każdej chwili

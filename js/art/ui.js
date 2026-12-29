@@ -308,9 +308,9 @@ export function tag(text, { tone = 'neutral', note = '', ink = 'i2', column = fa
 export function layoutSpeech(text, width) {
   const lines = [[]];
   let used = 0, strong = false;
-  for (const raw of text.split(' ')) {
+  for (const raw of text.replace(/(\d) (?=\d{3}\b)/g, '$1_').split(' ')) { // tysiące zostają w jednym wierszu
     if (raw.startsWith('*')) strong = true;
-    const word = { text: raw.replaceAll('*', ''), strong };
+    const word = { text: raw.replaceAll('*', '').replace('_', ' '), strong };
     if (/\*[.,!?…]*$/.test(raw)) strong = false;
     const w = small7.measure(word.text);
     if (used && used + 4 + w > width) { lines.push([]); used = 0; }

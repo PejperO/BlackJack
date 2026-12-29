@@ -5,12 +5,14 @@ import { layoutSpeech } from '../js/art/ui.js';
 import { CARD_H } from '../js/art/cards.js';
 import { BOOKS } from '../js/i18n/index.js';
 import { tableLayout } from '../js/scenes/layout.js';
+import { Menu } from '../js/scenes/menu.js';
 import { DEVICES, screenOf } from './devices.js';
+import { Stage } from './stage.js';
 
 /** Wszystkie teksty jako [ścieżka, tekst]. */
 const walk = (node, path = '') => (typeof node === 'string' ? [[path, node]] : Object.entries(node).flatMap(([key, next]) => walk(next, path ? `${path}.${key}` : key)));
 const params = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
-const sample = { sum: '16', up: '10', bust: '62', house: '42', best: 'DOUBLE', book: 'STAND', rival: 'STAND', ins: '31', net: '1250', streak: '5', win: '21', n: '21', total: '1000', balance: '12 500', left: '21', next: '777' };
+const sample = { sum: '16', up: '10', bust: '62', house: '42', best: 'DOUBLE', book: 'STAND', rival: 'STAND', ins: '31', net: '1250', streak: '5', win: '21', n: '21', total: '1000', balance: '12 500', left: '21', next: '777', mine: '26', his: '26', cards: '6' };
 const filled = (text) => text.replace(/\{(\w+)\}/g, (_, name) => sample[name] ?? '100');
 
 test('oba języki mają te same klucze, a dialogów jest dużo', () => {
@@ -18,7 +20,7 @@ test('oba języki mają te same klucze, a dialogów jest dużo', () => {
   assert.deepEqual(shape(BOOKS.en).sort(), shape(BOOKS.pl).sort());
   for (const [lang, book] of Object.entries(BOOKS)) {
     const lines = walk(book.say).map(([, text]) => text);
-    assert.ok(lines.length > 280, `${lang}: ${lines.length} kwestii`);
+    assert.ok(lines.length > 1000, `${lang}: ${lines.length} kwestii`);
     assert.equal(new Set(lines).size >= lines.length - 2, true, `${lang}: powtórzone kwestie`);
   }
 });
@@ -51,11 +53,29 @@ test('gwiazdki się domykają', () => {
   }
 });
 
+test('liczba w dymku nie łamie się w połowie', () => {
+  const words = layoutSpeech('Ostatnio *+1 250*. Krupier źle sypia, a 12 500 to 2 rzędy.', 40).lines.flat().map(({ text, strong }) => [text, strong]);
+  assert.deepEqual(words.filter(([text]) => /\d/.test(text)), [['+1 250.', true], ['12 500', false], ['2', false]]);
+});
+
 test('dymki mieszczą się na najmniejszym telefonie', () => {
   for (const [lang, book] of Object.entries(BOOKS)) {
     for (const [path, text] of walk(book.say)) {
       const tight = layoutSpeech(filled(text), 82).lines.length, usual = layoutSpeech(filled(text), 96).lines.length;
       assert.ok(tight <= 4 && usual <= 4, `${lang} ${path}: ${tight} wierszy na 82 px, ${usual} na 96 px: ${text}`);
+    }
+  }
+});
+
+test('powitanie w menu nie wchodzi na logo', () => {
+  for (const device of DEVICES) {
+    const { at: { logo, title, bubble }, screen } = new Stage(device).open(Menu), foot = logo[1] + title.h;
+    if (!screen.portrait) continue; // dymek jest wtedy obok logo
+    for (const [lang, book] of Object.entries(BOOKS)) {
+      for (const [path, text] of walk(book.say.menu)) {
+        const over = foot - (bubble.bottom - layoutSpeech(filled(text), bubble.width).height - 14);
+        assert.ok(over <= 5, `${device[0]}, ${lang} ${path}: dymek o ${over} px za wysoki: ${text}`); // podstawę liter wolno musnąć
+      }
     }
   }
 });

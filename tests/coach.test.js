@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Store, memory } from '../js/core/store.js';
-import { cameo, daytime, hint, insuranceQuip, menuQuip, money, summaryQuip, verdict, welcome } from '../js/game/coach.js';
+import { Store, memory, store as shared } from '../js/core/store.js';
+import { cameo, daytime, hint, insuranceQuip, menuQuip, money, occasion, summaryQuip, verdict, welcome } from '../js/game/coach.js';
 import { cards, stackedDeck, worth } from '../js/game/deck.js';
 import { Seat } from '../js/game/seat.js';
 import { advise } from '../js/game/strategy.js';
-import { find, quip } from '../js/i18n/index.js';
+import { find, forgetLines, opener, quip } from '../js/i18n/index.js';
 
 const always = () => 0, never = () => 0.999;
 const sit = (data = {}) => { const store = new Store(memory()); store.set({ balance: 5000, bet: 100, ...data }); return new Seat(store); };
@@ -101,7 +101,8 @@ test('komentarz po ręce odróżnia ruch od szczęścia', () => {
   assert.equal(topic('10♠ 10♥ 9♦ 8♦', ['stand']), 'good.win');
   assert.equal(topic('10♠ 10♥ 8♦ 9♦', ['stand']), 'good.lose');
   assert.equal(topic('10♠ 10♥ 6♦ 8♦ K♣', ['hit'], always), 'good.bust');
-  assert.equal(topic('10♠ 6♥ 3♦ 10♦ K♣', ['stand'], always), 'good.houseBust');
+  assert.equal(topic('10♠ 6♥ 8♦ 10♦ K♣', ['stand'], always), 'good.houseBust');
+  assert.equal(topic('10♠ 6♥ 3♦ 10♦ K♣', ['stand'], always), 'good.patience');
   assert.equal(topic('10♠ 6♥ 5♦ 10♦ 6♣ 5♣', ['hit']), 'push.bad');
   assert.equal(topic('10♠ 6♥ 5♦ 10♦ 6♣ K♣', ['hit']), 'blunder.win');
   assert.equal(topic('10♠ 6♥ 5♦ 10♦ K♣', ['hit']), 'blunder.lose');
@@ -110,6 +111,31 @@ test('komentarz po ręce odróżnia ruch od szczęścia', () => {
   assert.equal(topic('A♠ 6♥ K♦ 10♦', []), 'natural.win');
   assert.equal(topic('10♠ 10♥ 6♦ A♦', []), 'natural.house');
   assert.equal(topic('10♠ 10♥ 10♦ K♦', ['stand']), 'push.good');
+});
+
+test('rzadkie układy i wyniki o jedno oczko mają własne kwestie', () => {
+  const topic = (text, moves, data, random = always) => verdict(after(text, moves, data), random).topic;
+  assert.equal(topic('7♠ 10♥ 7♦ 8♦ 7♣', ['hit']), 'feat.sevens');
+  assert.equal(topic('2♠ 10♥ 3♦ 8♦ 4♣ 5♣ 6♣', ['hit', 'hit', 'hit', 'stand']), 'feat.five');
+  assert.equal(topic('10♠ 10♥ 5♦ 8♦ 6♣', ['hit']), 'feat.made');
+  assert.equal(topic('10♠ 10♥ 9♦ 8♦', ['stand']), 'near.win');
+  assert.equal(topic('10♠ 10♥ 8♦ 9♦', ['stand']), 'near.lose');
+  assert.equal(topic('10♠ 5♥ K♦ 6♦ J♣', ['stand'], {}, never), 'near.twenty');
+  assert.equal(topic('10♠ 10♥ Q♦ K♦', ['stand']), 'push.high');
+  const { params } = verdict(after('10♠ 10♥ 8♦ 9♦', ['stand']), always);
+  assert.deepEqual([params.mine, params.his], [18, 19]);
+  assert.equal(topic('10♠ 6♥ 5♦ 10♦ 6♣ 5♣', ['hit']), 'push.bad', 'błąd jest ważniejszy niż wynik o włos');
+});
+
+test('po dłuższym siedzeniu Bolec to zauważa, w obu trybach', () => {
+  for (const comment of [verdict, cameo]) {
+    const line = (count, text = '10♠ 10♥ 9♦ 8♦', move = 'stand') => comment(after(text, [move], { session: { count } }), never);
+    assert.deepEqual([line(39).topic, line(39).params.n], ['session.long', 40]);
+    assert.equal(line(79).topic, 'session.long');
+    assert.equal(line(119).topic, 'session.longer');
+    assert.notEqual(line(40)?.topic, 'session.long');
+    assert.match(line(39, '10♠ 6♥ 5♦ 10♦ K♣', 'hit').topic, /lose/, 'ale błąd jest ważniejszy');
+  }
 });
 
 test('środkowy palec tylko po kompromitacji, która się zemściła', () => {
@@ -149,6 +175,42 @@ test('kwestie się nie powtarzają, póki nie padną wszystkie', () => {
   for (let i = 0; i < 200; i++) { const next = quip('idle'); assert.notEqual(next, last); last = next; }
 });
 
+test('Bolec pamięta między wizytami, co już mówił', () => {
+  const said = shared('blackjack-said'), lines = find('say.cat');
+  forgetLines();
+  assert.equal(opener('cat'), lines[0]);
+  const heard = lines.slice(1).map(() => { said.read(); return quip('cat'); }); // read to jak otwarcie strony od nowa
+  assert.equal(new Set([lines[0], ...heard]).size, lines.length);
+  assert.equal(shared().get('pl.cat'), undefined, 'leży osobno, więc nie rusza zapisu gry');
+  for (const junk of ['oj', { a: 1 }, [99, -1, 'x', null], [0, 0, 0], 7]) { said.set({ 'pl.cat': junk }); assert.ok(lines.includes(quip('cat')), JSON.stringify(junk)); }
+  const single = find('say.lesson.goal');
+  assert.equal(single.length, 1);
+  assert.deepEqual([quip('lesson.goal'), quip('lesson.goal')], [single[0], single[0]]);
+});
+
+test('powitanie pasuje do dnia i godziny', () => {
+  const at = (...date) => menuQuip(sit({ balance: 290 }), { date: new Date(...date), random: always }).topic;
+  assert.equal(at(2027, 0, 1, 12), 'menu.days.newyear');
+  assert.equal(at(2027, 2, 2, 12), 'menu.days.blackjack');
+  assert.equal(at(2026, 10, 13, 12), 'menu.days.friday13');
+  assert.equal(at(2026, 10, 21, 12), 'menu.days.twentyone');
+  assert.equal(at(2026, 10, 16, 12), 'menu.work');
+  assert.equal(at(2026, 10, 16, 18), 'menu.monday');
+  assert.equal(at(2026, 10, 17, 6), 'menu.morning');
+  assert.equal(at(2026, 10, 20, 17), 'menu.friday');
+  assert.equal(at(2026, 10, 22, 11), 'menu.weekend');
+  assert.equal(at(2026, 10, 22, 20), 'menu.any');
+  const seen = new Set();
+  for (let hour = 0; hour < 366 * 24; hour += 5) {
+    const date = new Date(2028, 0, 1, hour), day = occasion(date);
+    if (day) seen.add(day);
+    assert.ok(Array.isArray(find(`say.${menuQuip(sit(), { date }).topic}`)), date);
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(find('say.menu.days')).sort(), 'każdy dzień z kwestiami kiedyś wypada');
+  const last = (net) => menuQuip(sit({ balance: 290, session: { count: 12, net } }), { date: new Date(2026, 10, 18, 20), random: always });
+  assert.deepEqual([last(1250).topic, last(1250).params.net, last(-710).topic, last(-710).params.net], ['menu.won', '1 250', 'menu.lost', '710']);
+});
+
 test('powitania i podsumowania', () => {
   assert.equal(daytime(new Date(2026, 11, 29, 2)), 'night');
   assert.equal(daytime(new Date(2026, 11, 29, 11)), 'work');
@@ -156,7 +218,7 @@ test('powitania i podsumowania', () => {
   const night = new Date(2026, 11, 29, 1);
   assert.equal(menuQuip(sit(), { first: true }).topic, 'menu.first');
   assert.equal(menuQuip(sit({ balance: 1000 }), { date: night, random: always }).topic, 'menu.night');
-  assert.equal(menuQuip(sit({ balance: 50 }), { random: always }).topic, 'menu.poor');
+  assert.equal(menuQuip(sit({ balance: 50 }), { date: night, random: always }).topic, 'menu.poor');
   assert.equal(welcome(seatWith('10♠ 10♥ 9♦ 8♦')).topic, 'welcome.resume');
   for (const grade of ['S', 'A', 'B', 'C', 'D', 'E', null]) for (const net of [100, -100]) assert.ok(Array.isArray(find(`say.${summaryQuip({ grade, net }).topic}`)));
   assert.equal(money(12500), '12 500');

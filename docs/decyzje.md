@@ -38,6 +38,13 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   dla niego, nie przeciw niemu.
 - **„Czy kasyno oszukuje?"** Najczęstsza skarga pod grami w blackjacka to ustawione karty. Teczka zestawia, ile czego było, z tym,
   ile powinno być przy uczciwej talii, więc każdy może to sprawdzić na własnych rękach.
+- **Bolec mówi najwięcej tam, gdzie słychać go najczęściej.** Tester chciał więcej tekstów, więc najpierw policzyliśmy na 12 tysiącach
+  rąk, które tematy wracają. Powtórka przychodziła po 45 do 60 rękach, dziś najwcześniej po 117. Doszły też nowe okazje: wynik o jedno
+  oczko, 20 przegrane z 21, pięć kart bez przebicia, trzy siódemki, wysiedziana wygrana, najwyższa stawka, dni tygodnia i święta.
+- **Bolec pamięta między wizytami, co już mówił.** Przy partiach po pięć minut losowanie od nowa za każdym razem dawało w kółko te same
+  żarty, choćby było ich tysiąc. Lista leży pod osobnym kluczem, więc żart nie przepisuje całego zapisu gry.
+- **Po 40 rękach Bolec zauważa, że miało być pięć minut, a po 120 radzi przerwę.** Raz na 40 rąk i jednym zdaniem, bez okienek.
+  Żarty o passach nie namawiają do odrabiania strat, przeciwnie, przypominają, że karty nie mają pamięci.
 - **Wykres ma najwyżej 120 punktów.** Gdy się zapełni, zostaje co drugi, więc zapis nie rośnie z liczbą rozegranych rąk.
 
 ## 2026-12-29, przed oficjalnym wydaniem
