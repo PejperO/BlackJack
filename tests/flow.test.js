@@ -1,0 +1,172 @@
+/* Cała gra od kurtyny do podsumowania: przejścia między scenami, samouczek, język i przegląd rąk. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { cards, total } from '../js/game/deck.js';
+import { BOOKS, find, language, t } from '../js/i18n/index.js';
+import { Lesson } from '../js/scenes/lesson.js';
+import { Menu } from '../js/scenes/menu.js';
+import { Splash } from '../js/scenes/splash.js';
+import { Summary } from '../js/scenes/summary.js';
+import { Table } from '../js/scenes/table.js';
+import { DEVICES, WIDE } from './devices.js';
+import { Stage, play } from './stage.js';
+
+const SCENES = { splash: Splash, menu: Menu, table: Table, lesson: Lesson, summary: Summary };
+
+/** Przechodzi samouczek: DALEJ, karty z wystawy i ruch pod koroną, co akurat jest. */
+async function study(stage) {
+  const pressed = [];
+  for (let i = 0; !stage.scene.ending; i++) {
+    assert.ok(i < 400, `samouczek utknął w scenie ${stage.scene.step}`);
+    await stage.run(0.4);
+    const ids = ['card-0', 'card-1', 'card-2', 'hit', 'stand', 'double', 'split', 'next'].filter((id) => stage.can(id));
+    const id = ids.find((name) => !pressed.includes(name) || !name.startsWith('card'));
+    if (!id) continue;
+    stage.press(id);
+    pressed.push(id);
+  }
+  return pressed;
+}
+
+test('droga przez całą grę: kurtyna, menu, samouczek, Szkółka, podsumowanie, menu', async () => {
+  const stage = new Stage(DEVICES[3]), { seat } = stage.game;
+  stage.start(SCENES, 'splash');
+  await stage.run(1.5, { draw: 6 });
+  stage.press('enter');
+  assert.equal(stage.name, 'menu');
+  await stage.run(2, { draw: 6 });
+  assert.ok(find('say.menu.first').includes(stage.scene.joker.text), 'pierwsze powitanie');
+  stage.press('tile-lesson');
+  assert.equal(stage.name, 'lesson');
+  await study(stage);
+  assert.equal(seat.balance, 1000, 'nauka nic nie kosztuje');
+  assert.equal(seat.session.count, 0);
+  stage.press('school');
+  assert.equal(stage.name, 'table');
+  await stage.run(1.5);
+  assert.ok(stage.scene.school && find('say.welcome.graduate').includes(stage.scene.joker.text), 'Bolec wita absolwenta');
+  stage.decks.push('10♠ 6♥ 7♦ 10♦ K♣', '10♠ 9♥ 10♦ 8♦');
+  await play(stage, 'deal', 'hit');
+  await play(stage, 'deal', 'stand');
+  stage.press('sum');
+  assert.equal(stage.name, 'summary');
+  await stage.run(4, { draw: 6 });
+  assert.equal(stage.scene.session.count, 2);
+  assert.equal(stage.scene.session.mistakes.length, 1);
+  stage.press('more');
+  assert.equal(stage.name, 'table');
+  assert.ok(stage.scene.school, 'wraca do tego samego trybu');
+  await stage.run(1);
+  stage.press('exit');
+  assert.equal(stage.name, 'summary', 'wyjście po zagranych rękach prowadzi przez podsumowanie');
+  await stage.run(1);
+  stage.press('quit');
+  assert.equal(stage.name, 'menu');
+  assert.equal(seat.session.count, 0, 'nowa sesja');
+  stage.press('tile-wild');
+  await stage.run(1);
+  assert.ok(!stage.scene.school);
+  stage.press('exit');
+  assert.equal(stage.name, 'menu', 'bez zagranej ręki nie ma czego podsumowywać');
+});
+
+test('samouczek: każda scena, w obu językach, na telefonie i laptopie', async () => {
+  await Promise.all([[DEVICES[0], 'pl'], [DEVICES[6], 'en'], [WIDE[0], 'en'], [WIDE[5], 'pl']].map(async ([device, lang]) => {
+    const stage = new Stage(device, { lang });
+    stage.start(SCENES, 'lesson');
+    const pressed = await study(stage);
+    assert.deepEqual(pressed.filter((id) => !id.startsWith('card') && id !== 'next'), ['hit', 'stand', 'hit', 'double', 'split'], `${device[0]} ${lang}`);
+    assert.equal(stage.scene.step, 7);
+    await stage.run(1);
+    stage.press('wild');
+    assert.equal(stage.name, 'table');
+  }));
+});
+
+test('samouczek: karty w talii pasują do tego, co mówi Bolec', async () => {
+  const stage = new Stage(DEVICES[3]), results = [];
+  stage.start(SCENES, 'lesson');
+  const { add } = stage.scene.sandbox.session.constructor.prototype;
+  stage.scene.sandbox.session.add = function (record) { results.push([record.net, record.hands.map((hand) => total(cards(hand.cards)).sum), total(cards(record.dealer)).sum]); add.call(this, record); };
+  await study(stage);
+  assert.deepEqual(results, [[50, [19], 26], [-50, [26], 17], [75, [21], 15], [100, [21], 19], [100, [20, 19], 23]]);
+});
+
+test('samouczka można przerwać w dowolnej chwili i zacząć od nowa', async () => {
+  const stage = new Stage(DEVICES[0]);
+  stage.start(SCENES, 'menu');
+  for (const seconds of [0.1, 0.7, 2, 4.5, 8]) {
+    stage.press('tile-lesson');
+    for (let at = 0; at < seconds; at += 0.5) {
+      await stage.run(0.5);
+      for (const id of ['next', 'card-0', 'card-1', 'card-2', 'hit']) if (stage.can(id)) { stage.press(id); break; }
+    }
+    stage.press('exit');
+    assert.equal(stage.name, 'menu');
+    await stage.run(0.6);
+  }
+  stage.press('tile-lesson');
+  await study(stage);
+});
+
+test('język: przełącznik w menu działa od razu i zostaje na następny raz', async () => {
+  const stage = new Stage(DEVICES[3], { lang: 'pl' });
+  stage.start(SCENES, 'menu');
+  await stage.run(1);
+  stage.press('language');
+  assert.equal(language(), 'en');
+  stage.draw();
+  assert.ok(stage.spots.get('tile-wild').label.startsWith(BOOKS.en.menu.wild[0][0]));
+  await stage.run(0.3);
+  assert.ok(BOOKS.en.say.menu.english.includes(stage.scene.joker.text), 'Bolec przechodzi na angielski');
+  stage.press('language');
+  assert.equal(language(), 'pl');
+});
+
+test('podsumowanie: przewijanie, same błędy, powrót i brak wyjścia poza paragon', async () => {
+  for (const device of [DEVICES[0], DEVICES[6], WIDE[0], WIDE[5]]) {
+    const stage = new Stage(device, { balance: 5000 }), { seat } = stage.game;
+    for (let i = 0; i < 25; i++) {
+      seat.deal();
+      if (seat.round.phase === 'insurance') seat.insure(false);
+      while (seat.playing) seat.act(i % 5 ? seat.advice.best : 'hit');
+    }
+    stage.start(SCENES, 'summary', {});
+    await stage.run(4, { draw: 10 });
+    const { scene } = stage;
+    assert.ok(scene.stamped, 'pieczątka spadła');
+    assert.ok(scene.joker.text, 'Bolec podsumował');
+    assert.ok(scene.limit > 100, 'jest co przewijać');
+    scene.wheel(500);
+    assert.ok(scene.scroll > 100);
+    await stage.run(1.5, { draw: 10 });
+    assert.ok(!scene.joker.here, 'Bolec schodzi z drogi');
+    for (const by of [1e5, -1e5]) scene.wheel(by);
+    assert.equal(scene.scroll, 0);
+    scene.tap(60, 120);
+    for (let y = 120; y > 40; y -= 8) scene.drag(60, y);
+    scene.drop();
+    assert.ok(scene.scroll >= 72, 'lista idzie za palcem');
+    await stage.run(2);
+    scene.wheel(-1e5);
+    const { limit } = scene;
+    while (!stage.can('only')) scene.wheel(40);
+    stage.press('only');
+    assert.ok(scene.only && scene.limit <= limit);
+    stage.press('only');
+    assert.equal(scene.limit, limit);
+  }
+});
+
+test('podsumowanie po jednej ręce i bez żadnych ruchów też działa', async () => {
+  const stage = new Stage(DEVICES[0]);
+  stage.decks.push('A♠ 9♥ K♦ 7♣');
+  stage.start(SCENES, 'table', {});
+  await stage.run(0.6);
+  await play(stage, 'deal');
+  stage.press('sum');
+  await stage.run(4, { draw: 6 });
+  assert.equal(stage.scene.session.grade, null);
+  assert.ok(find('say.summary.short').includes(stage.scene.joker.text));
+  assert.ok(stage.voice.includes(t('summary.title')));
+});

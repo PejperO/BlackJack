@@ -118,7 +118,7 @@ export class Menu {
       s.shadow(art, x + 1, y + 3).blit(art, x, y);
     });
     this.joker.drawSpeech(s, at.bubble, at.joker[1] + 8);
-    const [fx, fy] = at.foot, site = ui.button('site', [fx - 5, fy - 3, at.mark.w + 10, 18], find('ui.site'), null, { href: SITE });
+    const [fx, fy] = at.foot, site = ui.button('site', [fx - 5, fy - 4, at.mark.w + 10, 20], find('ui.site'), null, { href: SITE });
     s.shadow(at.mark, fx + 1, fy + 1).blit(site.hot || site.down ? at.markHot : at.mark, fx, fy);
     corner(s, ui, this.game, at.icons, { onLanguage: () => { this.candles.blaze(0.5); this.joker.quip({ topic: 'menu.english', mood: 'wink' }); } });
   }

@@ -273,7 +273,7 @@ export class Summary {
     small7.draw(s, t('summary.dealer'), x + 19 + Math.floor((w - 60) / 2), y + 10, 'n1');
     if (!session.mistakes.length) return;
     const label = t(only ? 'summary.all' : 'summary.wrong'), bw = small7.measure(label) + 10, box = [Math.round(x + w - bw - 7), Math.round(y + 6), bw, 15];
-    const state = ui.button('only', box, label, () => { this.only = !this.only; this.write(); }, { keys: ['b'] });
+    const state = ui.button('only', [box[0] - 3, box[1] - 4, bw + 6, 23], label, () => { this.only = !this.only; this.write(); }, { keys: ['b'] });
     s.blit(plaque(bw, 15, { fill: state.hot || state.down ? 'r3' : only ? 'n2' : 'r2', edge: 'n0' }), box[0], box[1]);
     small7.draw(s, label, box[0] + 5, box[1] + 4, 'i4');
   }

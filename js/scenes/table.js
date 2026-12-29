@@ -85,9 +85,10 @@ export class Table extends Felt {
   }
 
   open(phase) {
+    // palec, który stukał w poprzedni guzik albo poganiał karty, nie trafi przypadkiem w nowy
+    this.guard = phase === 'bet' || this.hurry ? this.game.time + 0.35 : 0;
     this.phase = phase;
     this.hurry = false;
-    this.guard = this.game.time + 0.35; // palec, który stukał w poprzedni guzik, nie trafi przypadkiem w nowy
   }
 
   /** Muzyka gęstnieje z każdą wygraną z rzędu. */
@@ -175,7 +176,7 @@ export class Table extends Felt {
 
   async act(move) {
     const { seat, school } = this;
-    if (this.phase !== 'play' || !seat.options()[move]) return;
+    if (this.phase !== 'play' || this.game.time < this.guard || !seat.options()[move]) return;
     const events = seat.act(move), { grade } = seat.notes.at(-1);
     this.open('busy');
     this.tip = null;
@@ -206,7 +207,7 @@ export class Table extends Felt {
   }
 
   async insure(yes) {
-    if (this.phase !== 'insurance') return;
+    if (this.phase !== 'insurance' || this.game.time < this.guard) return;
     const events = this.seat.insure(yes), { insurance } = this.seat.round;
     this.open('busy');
     this.whisper = '';
@@ -473,7 +474,7 @@ export class Table extends Felt {
 
   drawTicket(s, ui) {
     if (!this.seat.tickets || this.phase !== 'bet') return;
-    const [x, y] = this.at.ticket, state = ui.button('ticket', [x, y, TICKET_ICON.w, TICKET_ICON.h], `${t('ticket.title')}: ${this.seat.tickets}`, () => { this.settleDown(); this.scratch('bonus'); }, { keys: ['z'] });
+    const [x, y] = this.at.ticket, state = ui.button('ticket', [x - 3, y - 4, TICKET_ICON.w + 6, TICKET_ICON.h + 8], `${t('ticket.title')}: ${this.seat.tickets}`, () => { this.settleDown(); this.scratch('bonus'); }, { keys: ['z'] });
     const time = this.game.time % 2.4, tilt = time < 0.5 ? Math.sin(time * 38) * 6 : 0, art = tilt ? TICKET_ICON.rotated(tilt) : TICKET_ICON;
     s.shadow(art, x + 1, y + 2).blit(art, x, y - (state.hot ? 2 : 0) + (state.down ? 1 : 0));
   }
@@ -513,7 +514,7 @@ export class Table extends Felt {
       const up = state.down ? -1 : state.hot ? 2 : 0;
       s.shadow(tops[i], box[0] + 2, box[1] + 3).blit(tops[i], box[0] + 1, box[1] + 1 - up, { map: off ? DARKER : null });
     });
-    const cx = x0 + 4 * span, cy = y + Math.round((r1 - 20) / 2), clear = ui.button('bet-clear', [cx, cy, 20, 20], t('ui.clear', { min: 10 }), () => this.clearBet(), { keys: ['c', 'backspace'] });
+    const cx = x0 + 4 * span, cy = y + Math.round((r1 - 20) / 2), clear = ui.button('bet-clear', [cx - 3, cy - 3, 26, 26], t('ui.clear', { min: 10 }), () => this.clearBet(), { keys: ['c', 'backspace'] });
     s.blit(plaque(20, 20, { fill: clear.hot ? 'r2' : 'n1', edge: 'g2' }), cx, cy + (clear.down ? 1 : 0));
     small7.center(s, '×', cx + 10, cy + 6 + (clear.down ? 1 : 0), 'g4');
     const line = portrait ? [y + r1 + 2, r2] : [y, r1];

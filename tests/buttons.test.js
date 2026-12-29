@@ -1,0 +1,66 @@
+/* Przyciski na wszystkich ekranach: nie wystają, nie nachodzą na siebie i da się w nie trafić palcem. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Lesson } from '../js/scenes/lesson.js';
+import { Menu } from '../js/scenes/menu.js';
+import { Summary } from '../js/scenes/summary.js';
+import { DEVICES, WIDE } from './devices.js';
+import { Stage, play, sit } from './stage.js';
+
+/** Najmniejszy bok przycisku w pikselach CSS. Dostępność wymaga co najmniej 24. */
+const FINGER = 26;
+
+function check(stage, note) {
+  stage.draw();
+  const { screen: { w, h, safe, unit }, spots } = stage, list = [...spots.values()];
+  for (const { id, box: [x, y, bw, bh] } of list) {
+    assert.ok(x >= safe.left && y >= safe.top && x + bw <= w - safe.right && y + bh <= h - Math.round(safe.bottom * 0.45), `${note}: ${id} [${[x, y, bw, bh]}] poza ekranem ${w}x${h}`);
+    assert.ok(Math.min(bw, bh) * unit >= FINGER, `${note}: ${id} ma ${Math.round(Math.min(bw, bh) * unit)} px`);
+  }
+  for (const [i, { id, box: a }] of list.entries()) {
+    for (const { id: other, box: b } of list.slice(i + 1)) {
+      assert.ok(a[0] >= b[0] + b[2] || b[0] >= a[0] + a[2] || a[1] >= b[1] + b[3] || b[1] >= a[1] + a[3], `${note}: ${id} [${a}] nachodzi na ${other} [${b}]`);
+    }
+  }
+}
+
+for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
+  test(`przyciski, ${kind}`, async () => {
+    for (const device of devices) {
+      const [name] = device, save = { device, balance: 123450, tickets: 2 };
+      const table = await sit(['10♠ A♥ 9♦ 7♣', '8♠ 6♥ 8♦ 10♦'], { ...save, school: true });
+      check(table, `${name}, stawka`);
+      await play(table, 'deal');
+      check(table, `${name}, ubezpieczenie`);
+      await play(table, 'decline');
+      check(table, `${name}, ruch`);
+      await play(table, 'stand');
+      check(table, `${name}, po ręce`);
+      await play(table, 'deal', 'split');
+      check(table, `${name}, dwie ręce`);
+      await play(table, 'stand', 'stand');
+      table.press('ticket');
+      await table.run(1);
+      check(table, `${name}, zdrapka`);
+
+      const menu = new Stage(device);
+      menu.open(Menu);
+      await menu.run(1);
+      check(menu, `${name}, menu`);
+
+      const lesson = new Stage(device);
+      lesson.open(Lesson);
+      await lesson.run(1);
+      check(lesson, `${name}, samouczek`);
+      lesson.press('next');
+      await lesson.run(1.5);
+      check(lesson, `${name}, wystawa kart`);
+
+      table.open(Summary);
+      await table.run(3.5);
+      check(table, `${name}, podsumowanie`);
+      table.scene.wheel(300);
+      check(table, `${name}, podsumowanie przewinięte`);
+    }
+  });
+}

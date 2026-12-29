@@ -1,0 +1,130 @@
+/*
+ * Scena bez przeglądarki: udaje ekran, przyciski i grę, żeby testy i podglądy mogły klikać i patrzeć na piksele.
+ */
+import assert from 'node:assert/strict';
+import { Store, memory } from '../js/core/store.js';
+import { stackedDeck } from '../js/game/deck.js';
+import { Seat } from '../js/game/seat.js';
+import { Surface } from '../js/gfx/surface.js';
+import { setLanguage } from '../js/i18n/index.js';
+import { Table } from '../js/scenes/table.js';
+import { screenOf } from './devices.js';
+
+export class Stage {
+  constructor(device = ['iPhone 14 Safari', 390, 664, 3], { lang = 'pl', ...save } = {}) {
+    setLanguage(lang);
+    this.store = new Store(memory());
+    this.store.set({ balance: 1000, bet: 50, ...save });
+    this.decks = [];
+    this.visited = [];
+    this.spots = new Map();
+    this.screen = screenOf(device);
+    this.surface = new Surface(this.screen.w, this.screen.h);
+    this.game = {
+      time: 0, hover: false, seat: new Seat(this.store),
+      shake() {}, buzz() {}, drape() {},
+      go: (name, options) => { this.visited.push([name, options]); },
+      rig: () => { const hand = this.decks.shift(); return hand ? stackedDeck(hand) : undefined; },
+    };
+    this.ui = {
+      button: (id, box, label, action, { off = false, keys = [], href = '' } = {}) => {
+        this.spots.set(id, { id, box, label, action, off, keys, href });
+        return { hot: this.hot === id, down: false };
+      },
+      announce: (text) => { this.voice = text; },
+    };
+  }
+
+  /** Stawia scenę na ekranie. */
+  open(Scene, options) {
+    this.scene = new Scene(this.game);
+    this.scene.resize(this.screen);
+    this.scene.enter(options);
+    return this.scene;
+  }
+
+  /** Cała gra: przejścia między scenami jak za kurtyną, tylko od razu. */
+  start(scenes, name, options) {
+    const made = Object.fromEntries(Object.entries(scenes).map(([key, Scene]) => [key, new Scene(this.game)]));
+    this.game.go = (next, more) => {
+      this.visited.push([next, more]);
+      this.scene?.leave();
+      this.name = next;
+      this.scene = made[next];
+      this.scene.resize(this.screen);
+      this.scene.enter(more);
+    };
+    this.game.go(name, options);
+  }
+
+  resize(device) {
+    this.screen = screenOf(device);
+    this.surface = new Surface(this.screen.w, this.screen.h);
+    this.scene.resize(this.screen);
+  }
+
+  draw() {
+    this.spots.clear();
+    this.scene.draw(this.surface, this.ui);
+    return this.surface;
+  }
+
+  /** Przepuszcza czas klatka po klatce; draw co ile klatek rysować. */
+  async run(seconds, { fps = 60, draw = 0 } = {}) {
+    for (let i = 0; i < seconds * fps; i++) {
+      this.game.time += 1 / fps;
+      this.scene.update(1 / fps);
+      if (draw && i % draw === 0) this.draw();
+      await new Promise(setImmediate);
+    }
+  }
+
+  /** Czeka, aż warunek się spełni. */
+  async until(done, limit = 20) {
+    for (let t = 0; t < limit; t += 0.1) { if (done(this.scene)) return; await this.run(0.1); }
+    throw new Error(`Nie doczekano się w ${limit} s: ${done}`);
+  }
+
+  /** Klika przycisk tak jak gracz: tylko gdy naprawdę jest na ekranie i działa. */
+  press(id) {
+    this.draw();
+    const spot = this.spots.get(id);
+    if (!spot) throw new Error(`Nie ma przycisku ${id}, są: ${[...this.spots.keys()].join(', ')}`);
+    if (spot.off) throw new Error(`Przycisk ${id} jest wyłączony`);
+    this.scene.rush?.();
+    return spot.action();
+  }
+
+  can(id) { this.draw(); const spot = this.spots.get(id); return Boolean(spot) && !spot.off; }
+}
+
+/* ---------- stół ---------- */
+
+/** Karty leżą, wynik rozliczony, można rozdawać. */
+export const calm = ({ phase, clock }) => phase === 'bet' && !clock.busy;
+
+/** Siada do stołu z ułożonymi rozdaniami. */
+export async function sit(decks = [], { school = false, device, ...save } = {}) {
+  const stage = new Stage(device, { met: true, asked: true, ...save });
+  stage.decks.push(...[decks].flat());
+  stage.open(Table, { school });
+  await stage.run(0.6);
+  return stage;
+}
+
+/** Klika kolejne przyciski i czeka, aż stół znów czegoś chce od gracza. */
+export async function play(stage, ...ids) {
+  for (const id of ids) { stage.press(id); await stage.until(({ phase }) => phase !== 'busy'); }
+  if (stage.scene.phase === 'bet') await stage.until(calm);
+  return stage;
+}
+
+/** Po każdym rozdaniu licznik, stół i portfel muszą mówić to samo. */
+export function tidy(stage, note = '') {
+  const { scene, game: { seat } } = stage;
+  assert.equal(scene.shown, seat.balance, `${note}: licznik pokazuje ${scene.shown}, a w portfelu jest ${seat.balance}`);
+  // na pustym stole leży już stawka na następne rozdanie
+  assert.equal(scene.pot, scene.dealer.cards.length ? 0 : scene.pot && seat.bet, `${note}: na stole zostały żetony`);
+  assert.equal(scene.staked, seat.bet, `${note}: stawka`);
+  assert.equal(scene.flying.size + scene.chips.size, 0, `${note}: coś jeszcze leci`);
+}

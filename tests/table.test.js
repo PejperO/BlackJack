@@ -1,0 +1,324 @@
+/* Cały stół bez przeglądarki: test klika przyciski jak gracz i sprawdza, co widać i co zostało w portfelu. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Store } from '../js/core/store.js';
+import { Seat } from '../js/game/seat.js';
+import { find } from '../js/i18n/index.js';
+import { Table } from '../js/scenes/table.js';
+import { DEVICES, WIDE } from './devices.js';
+import { calm, play, sit, tidy } from './stage.js';
+
+const SCHOOL = { school: true };
+const banner = (name) => find(`banner.${name}`);
+/** Zapamiętuje wszystkie wielkie napisy. */
+function listen(stage) {
+  const seen = [], show = stage.scene.show.bind(stage.scene);
+  stage.scene.show = (name, more) => { seen.push(name); show(name, more); };
+  return seen;
+}
+
+test('blackjack płaci 3 do 2', async () => {
+  for (const school of [false, true]) {
+    const stage = await sit('A♠ 9♥ K♦ 7♣', { school }), seen = listen(stage);
+    await play(stage, 'deal');
+    assert.equal(stage.game.seat.balance, 1075);
+    assert.deepEqual(seen, ['natural']);
+    assert.ok(banner('natural').length);
+    assert.equal(stage.scene.hands[0].result, '+75');
+    assert.ok(!school || stage.scene.joker.text, 'w Szkółce Bolec zawsze komentuje');
+    tidy(stage);
+  }
+});
+
+test('dwa blackjacki to remis, także gdy krupier ma asa na wierzchu', async () => {
+  const stage = await sit(['A♠ K♥ K♦ A♣', 'A♠ A♥ K♦ K♣']), seen = listen(stage);
+  await play(stage, 'deal');
+  assert.equal(stage.game.seat.balance, 1000);
+  await play(stage, 'deal', 'decline');
+  assert.equal(stage.game.seat.balance, 1000);
+  assert.deepEqual(seen, ['push', 'push']);
+  tidy(stage);
+});
+
+test('krupier z blackjackiem zagląda pod kartę i kończy rękę od razu', async () => {
+  const stage = await sit('10♠ K♥ 9♦ A♣'), seen = listen(stage);
+  stage.press('deal');
+  await stage.until(({ whisper }) => whisper);
+  await stage.until(calm);
+  assert.deepEqual(seen, ['house']);
+  assert.equal(stage.game.seat.balance, 950);
+  assert.equal(stage.scene.dealer.shown, '21');
+  tidy(stage);
+});
+
+test('ubezpieczenie: krupier pyta, Bolec żartuje, a rachunek się zgadza', async () => {
+  for (const [name, deck, answer, moves, balance] of [
+    ['wzięte i krupier ma blackjacka', '10♠ A♥ 9♦ K♣', 'insure', [], 1000],
+    ['wzięte na próżno', '10♠ A♥ 9♦ 7♣', 'insure', ['stand'], 1025],
+    ['odrzucone i krupier ma blackjacka', '10♠ A♥ 9♦ K♣', 'decline', [], 950],
+    ['odrzucone słusznie', '10♠ A♥ 9♦ 7♣', 'decline', ['stand'], 1050],
+  ]) {
+    for (const school of [false, true]) {
+      const stage = await sit(deck, { school, asked: undefined });
+      await play(stage, 'deal');
+      assert.equal(stage.scene.phase, 'insurance', name);
+      assert.ok(stage.scene.whisper, 'krupier szepcze');
+      assert.equal(stage.scene.joker.text, find('say.insurance.ask')[0].replace(/\{ins\}/, () => stage.scene.joker.text.match(/\d+(?=%)/)?.[0]), 'za pierwszym razem pada najlepszy żart');
+      assert.ok(!stage.can('hit'), 'na razie nie ma ruchów');
+      await play(stage, answer, ...moves);
+      assert.equal(stage.game.seat.balance, balance, name);
+      tidy(stage, name);
+    }
+  }
+});
+
+test('bez monet na ubezpieczenie kasyno nie pyta', async () => {
+  const stage = await sit('10♠ A♥ 9♦ 7♣', { balance: 50, bet: 50 });
+  await play(stage, 'deal');
+  assert.equal(stage.scene.phase, 'play');
+  await play(stage, 'stand');
+  assert.equal(stage.game.seat.balance, 100);
+});
+
+test('bust kończy rękę, a krupier już nie dobiera', async () => {
+  const stage = await sit('10♠ 6♥ 6♦ 5♣ K♥'), seen = listen(stage);
+  await play(stage, 'deal', 'hit');
+  assert.deepEqual(seen, ['bust']);
+  assert.equal(stage.scene.dealer.cards.length, 2);
+  assert.equal(stage.scene.dealer.shown, '11', 'zakryta karta i tak zostaje pokazana');
+  assert.equal(stage.game.seat.balance, 950);
+  assert.ok(stage.scene.hands[0].cards.every((card) => card.dim));
+  tidy(stage);
+});
+
+test('double: podwójna stawka i dokładnie jedna karta', async () => {
+  for (const [deck, balance, name] of [['6♠ 6♥ 5♦ 10♣ 9♥ K♠', 1100, 'double'], ['6♠ 6♥ 5♦ 10♣ 2♥ 4♠', 900, 'lose'], ['6♠ 6♥ 5♦ 10♣ 9♥ 4♠', 1000, 'push'], ['10♠ 6♥ 5♦ 10♣ 9♥', 900, 'bust']]) {
+    const stage = await sit(deck), seen = listen(stage);
+    await play(stage, 'deal');
+    stage.press('double');
+    await stage.until(({ pot }) => pot === 100);
+    await stage.until(calm);
+    assert.equal(stage.game.seat.balance, balance, name);
+    assert.equal(stage.scene.hands[0].cards.length, 3);
+    assert.deepEqual(seen, [name]);
+    tidy(stage, name);
+  }
+});
+
+test('split do czterech rąk, a piątej nie ma', async () => {
+  for (const device of [DEVICES[0], DEVICES[3], WIDE[0]]) {
+    const stage = await sit('8♠ 6♥ 8♦ 10♦ 8♥ 8♣ 10♠ 9♣ K♥ Q♣ 5♥', { device });
+    await play(stage, 'deal', 'split');
+    assert.equal(stage.scene.hands.length, 2);
+    await play(stage, 'split', 'split');
+    assert.equal(stage.scene.hands.length, 4);
+    assert.equal(stage.game.seat.balance, 800);
+    assert.equal(stage.scene.pot, 200);
+    assert.ok(!stage.can('split'), 'cztery ręce to najwięcej');
+    await play(stage, 'stand', 'stand', 'stand');
+    assert.equal(stage.scene.active, 3);
+    await play(stage, 'stand');
+    assert.equal(stage.scene.phase, 'bet');
+    // krupier: 6 + 10 + 5 = 21, cztery ręce 18, 17, 18, 18 przegrywają
+    assert.equal(stage.game.seat.balance, 800);
+    assert.deepEqual(stage.scene.hands.map((hand) => hand.result), ['-50', '-50', '-50', '-50']);
+    tidy(stage);
+  }
+});
+
+test('split z wynikiem mieszanym, z double i z bustem', async () => {
+  const stage = await sit('8♠ 6♥ 8♦ 10♦ 3♥ K♣ 10♥ 9♠ 5♣'), seen = listen(stage);
+  await play(stage, 'deal', 'split');
+  await play(stage, 'double'); // 8 + 3 + K = 21
+  await play(stage, 'hit'); // 8 + 10 + 9 = bust
+  assert.deepEqual(stage.scene.hands.map((hand) => hand.result), ['0', '-50']);
+  assert.equal(stage.game.seat.balance, 950);
+  assert.deepEqual(seen, ['lose']);
+  tidy(stage);
+});
+
+test('rozdzielone asy dostają po jednej karcie i nie są blackjackiem', async () => {
+  const stage = await sit('A♠ 6♥ A♦ 10♦ K♥ Q♣ K♠'), seen = listen(stage);
+  await play(stage, 'deal', 'split');
+  assert.equal(stage.scene.phase, 'bet', 'gra toczy się sama do końca');
+  assert.equal(stage.game.seat.balance, 1100);
+  assert.deepEqual(seen, ['houseBust']);
+  tidy(stage);
+});
+
+test('remis oddaje stawkę', async () => {
+  const stage = await sit('10♠ 9♥ 9♦ 10♦'), seen = listen(stage);
+  await play(stage, 'deal', 'stand');
+  assert.deepEqual(seen, ['push']);
+  assert.equal(stage.scene.hands[0].result, '0');
+  assert.equal(stage.game.seat.balance, 1000);
+  tidy(stage);
+});
+
+test('21 po dobraniu kończy ruch bez pytania', async () => {
+  const stage = await sit('10♠ 6♥ 6♦ 10♦ 5♣ K♥');
+  await play(stage, 'deal', 'hit');
+  assert.equal(stage.scene.phase, 'bet');
+  assert.equal(stage.game.seat.balance, 1050);
+});
+
+test('stawka: żetony, limit portfela i czyszczenie', async () => {
+  const stage = await sit([], { balance: 180, bet: 10 });
+  stage.press('chip-100');
+  assert.equal(stage.game.seat.bet, 110);
+  await stage.run(0.5);
+  assert.equal(stage.scene.staked, 110);
+  stage.press('chip-100');
+  assert.equal(stage.game.seat.bet, 180, 'dokłada tyle, na ile stać');
+  assert.ok(!stage.can('chip-10'));
+  await stage.run(0.5);
+  stage.press('bet-clear');
+  assert.equal(stage.game.seat.bet, 10);
+  assert.equal(stage.scene.staked, 10);
+  await play(stage, 'deal');
+  await stage.until(({ phase }) => phase !== 'busy');
+  assert.equal(stage.game.seat.round.bet, 10);
+});
+
+test('na co nie stać, tego nie da się kliknąć', async () => {
+  const stage = await sit('8♠ 6♥ 8♦ 10♦', { balance: 60, bet: 50 });
+  await play(stage, 'deal');
+  assert.deepEqual(['hit', 'stand', 'double', 'split'].map((id) => stage.can(id)), [true, true, false, false]);
+});
+
+test('bankructwo: ratunkowa zdrapka oddaje 1000 monet', async () => {
+  for (const device of [DEVICES[0], WIDE[1]]) {
+    const stage = await sit('10♠ 9♥ 6♦ 8♦', { balance: 50, bet: 50, device });
+    await play(stage, 'deal', 'stand');
+    await stage.until(({ paper }) => paper);
+    assert.equal(stage.game.seat.balance, 0);
+    assert.ok(!stage.can('deal'), 'najpierw zdrapka');
+    stage.press('auto');
+    await stage.until(({ paper }) => paper.result > 0.5);
+    stage.press('take');
+    await stage.until(calm);
+    assert.equal(stage.game.seat.balance, 1000);
+    assert.equal(stage.game.seat.session.net, -50);
+    tidy(stage);
+    await play(stage, 'deal');
+  }
+});
+
+test('bankrut, który wróci do stołu, od razu dostaje zdrapkę', async () => {
+  const stage = await sit([], { balance: 0, bet: 10 });
+  assert.equal(stage.scene.paper?.kind, 'rescue');
+});
+
+test('zdrapka po 21 rozdaniach, zdrapana palcem', async () => {
+  for (const device of [DEVICES[3], DEVICES[8], WIDE[5]]) {
+    const stage = await sit('10♠ 9♥ 10♦ 8♦', { played: 20, device });
+    assert.ok(!stage.can('ticket'));
+    await play(stage, 'deal', 'stand');
+    assert.equal(stage.game.seat.tickets, 1);
+    stage.press('ticket');
+    await stage.run(0.8);
+    const { paper } = stage.scene;
+    for (const [fx, fy, w, h] of paper.fields) {
+      stage.scene.tap(paper.x + fx, paper.y + fy);
+      for (let y = 4; y < h; y += 7) for (const x of y % 2 ? [0, w] : [w, 0]) stage.scene.drag(paper.x + fx + x, paper.y + fy + y);
+      stage.scene.drop();
+    }
+    assert.ok(paper.complete, 'wszystkie pola odsłonięte palcem');
+    await stage.run(0.6);
+    const before = stage.game.seat.balance;
+    stage.press('take');
+    await stage.until(calm);
+    assert.equal(stage.game.seat.balance, before + paper.ticket.total);
+    assert.equal(stage.game.seat.tickets, 0);
+    tidy(stage);
+  }
+});
+
+test('przerwana ręka wraca po zamknięciu strony, w każdej fazie', async () => {
+  for (const [name, deck, before, after, balance] of [
+    ['w trakcie ruchu', '10♠ 6♥ 2♦ 10♦ 3♣ 5♥ K♠', ['hit'], ['stand'], 950],
+    ['przy pytaniu o ubezpieczenie', '10♠ A♥ 9♦ 7♣', [], ['decline', 'stand'], 1050],
+    ['po rozdzieleniu', '8♠ 6♥ 8♦ 10♦ 10♥ 9♠ K♣', ['split'], ['stand', 'stand'], 1100],
+  ]) {
+    for (const school of [false, true]) {
+      const stage = await sit(deck, { school });
+      await play(stage, 'deal', ...before);
+      stage.game.seat = new Seat(new Store(stage.store.storage)); // strona wczytana od nowa
+      stage.open(Table, { school });
+      await stage.until(({ phase }) => phase !== 'busy');
+      assert.equal(stage.scene.shown, stage.game.seat.balance, name);
+      assert.equal(stage.scene.pot, stage.game.seat.round.stake, name);
+      await play(stage, ...after);
+      assert.equal(stage.game.seat.balance, balance, `${name}, szkółka: ${school}`);
+      tidy(stage, name);
+    }
+  }
+});
+
+test('strona zamknięta w trakcie animacji niczego nie gubi', async () => {
+  for (let seconds = 0; seconds < 5; seconds += 0.35) {
+    const stage = await sit('10♠ 9♥ 9♦ 8♦');
+    await play(stage, 'deal');
+    stage.press('stand');
+    await stage.run(seconds);
+    stage.game.seat = new Seat(new Store(stage.store.storage));
+    stage.open(Table);
+    await stage.run(0.5);
+    assert.equal(stage.scene.phase, 'bet');
+    assert.equal(stage.game.seat.balance, 1050);
+    tidy(stage);
+  }
+});
+
+test('Szkółka: procenty na przyciskach, korona i rada, a na żywioł nic z tego', async () => {
+  const school = await sit('8♠ 6♥ 8♦ 10♦', SCHOOL);
+  await play(school, 'deal');
+  school.draw();
+  for (const id of ['hit', 'stand', 'double', 'split']) assert.match(school.spots.get(id).label, /\d+%/, id);
+  assert.match(school.spots.get('split').label, new RegExp(find('ui.best')));
+  assert.ok(school.scene.dealer.note.includes('%') && school.scene.hands[0].note.includes('%'), 'procenty przy kartach');
+  assert.match(school.scene.joker.text, /SPLIT/);
+  const wild = await sit('8♠ 6♥ 8♦ 10♦');
+  await play(wild, 'deal');
+  wild.draw();
+  for (const { label } of wild.spots.values()) assert.doesNotMatch(label, /%/);
+  assert.equal(wild.scene.dealer.note + wild.scene.hands[0].note, '');
+  assert.ok(!wild.scene.joker.here, 'Bolca na żywioł nie ma');
+});
+
+test('na żywioł Bolec wpada po wpadce i sam wychodzi', async () => {
+  const stage = await sit(['10♠ 10♥ 9♦ 8♦', '10♠ 6♥ 7♦ 10♦ K♣']);
+  await play(stage, 'deal', 'stand');
+  assert.ok(!stage.scene.joker.here, 'zwyczajna ręka nie jest warta komentarza');
+  await play(stage, 'deal', 'hit');
+  assert.ok(stage.scene.joker.here && stage.scene.joker.text, 'hit na 17 przeciw 6 już tak');
+  await stage.run(14);
+  assert.ok(!stage.scene.joker.here, 'powiedział swoje i poszedł');
+});
+
+test('dotknięcie w trakcie rozdawania przyspiesza karty', async () => {
+  const measure = async (rush) => {
+    const stage = await sit('10♠ 9♥ 5♦ 8♦'), from = stage.game.time;
+    stage.press('deal');
+    await stage.run(0.1);
+    if (rush) stage.scene.rush();
+    await stage.until(({ phase }) => phase === 'play');
+    return stage.game.time - from;
+  };
+  const [usual, fast] = [await measure(false), await measure(true)];
+  assert.ok(usual < 2.4, `zwykłe rozdanie trwa ${usual.toFixed(1)} s`);
+  assert.ok(fast < usual * 0.65, `z dotknięciem ${fast.toFixed(1)} s zamiast ${usual.toFixed(1)} s`);
+});
+
+test('palec, który przyspieszał karty, nie zagra przypadkiem ręki', async () => {
+  const stage = await sit('10♠ 9♥ 5♦ 8♦');
+  stage.press('deal');
+  await stage.run(0.1);
+  stage.scene.rush();
+  await stage.until(({ phase }) => phase === 'play', 5);
+  stage.press('hit');
+  assert.equal(stage.scene.phase, 'play', 'stuknięcie w ułamku sekundy po rozdaniu się nie liczy');
+  await stage.run(0.4);
+  stage.press('hit');
+  assert.notEqual(stage.scene.phase, 'play');
+});
