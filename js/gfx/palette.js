@@ -36,10 +36,8 @@ for (const [ramp, colors] of Object.entries(RAMPS)) {
   });
 }
 
-export const COLORS = RGB.length;
-
 /** Tabela przejść: domyślnie każdy kolor zostaje sobą. */
-export function lut(change = {}) {
+function lut(change = {}) {
   const table = new Uint8Array(256).map((_, i) => i);
   for (const [from, to] of Object.entries(change)) table[C[from]] = C[to];
   return table;
@@ -59,7 +57,7 @@ function step(by, ends) {
 /** Stopień ciemniej; najciemniejsze schodzą do śliwkowej nocy. */
 export const DARKER = step(-1, (ramp) => (ramp === 'n' ? C.n0 : C.n1));
 /** Dwa stopnie ciemniej. */
-export const DARKEST = DARKER.map((c) => DARKER[c]);
+const DARKEST = DARKER.map((c) => DARKER[c]);
 /** Stopień jaśniej; najjaśniejsze zostają. */
 export const LIGHTER = step(1, (ramp, i) => C[ramp + i]);
 /** Tabele o n stopni w dół albo w górę: SHIFT[-2] to dwa stopnie ciemniej. */

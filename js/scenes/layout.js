@@ -4,7 +4,7 @@
  */
 import { CARD_H, CARD_W } from '../art/cards.js';
 
-export const NO_SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
+const NO_SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export function tableLayout({ w, h, portrait, safe = NO_SAFE }) {
   return portrait ? upright(w, h, safe) : wide(w, h, safe);

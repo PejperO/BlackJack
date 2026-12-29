@@ -3,8 +3,6 @@
  * small: teksty i dymki, litery 7 px. royal: tytuły i kwoty, szeryfowa, 10 px, tylko wielkie litery.
  * tiny: cyfry 3x5 na żetony i litery skrótów na przyciski.
  */
-import { C } from '../gfx/palette.js';
-import { Surface } from '../gfx/surface.js';
 
 /** Arkusz: w pierwszym wierszu bloku znaki, pod nimi ich rysunki. Bloki dzieli pusta linia. */
 function sheet(text) {
@@ -75,23 +73,6 @@ export class Font {
       lines.push(line);
     }
     return lines;
-  }
-
-  /**
-   * Napis jako rysunek: kolory wierszami od góry (gradient), kontur i wysunięcie w dół dające grubość.
-   * Rysunek ma margines 3 px u góry na akcenty.
-   */
-  lettering(text, { colors, outline = 'n0', depth = 0, side = 'r1' }) {
-    const pad = 3, w = this.measure(text), face = new Surface(w, this.height + pad + 3);
-    this.draw(face, text, 0, pad, 1);
-    for (let y = 0; y < face.h; y++) {
-      const at = Math.min(colors.length - 1, Math.max(0, Math.floor(((y - pad) / this.height) * colors.length)));
-      for (let x = 0; x < w; x++) if (face.get(x, y)) face.set(x, y, colors[at]);
-    }
-    const s = new Surface(w, face.h + depth);
-    for (let d = depth; d > 0; d--) s.blit(face, 0, d, { map: new Uint8Array(256).fill(C[side]) });
-    s.blit(face, 0, 0);
-    return outline ? s.outlined(outline, true) : s;
   }
 }
 

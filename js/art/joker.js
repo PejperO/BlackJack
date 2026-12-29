@@ -5,8 +5,8 @@
 import { C, swap } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 
-export const JOKER_W = 104;
-export const JOKER_H = 110;
+const JOKER_W = 104;
+const JOKER_H = 110;
 /** Środek twarzy na płótnie Jokera. */
 const CX = 52, CY = 62;
 
@@ -302,7 +302,7 @@ k..k.k..k..k
 };
 
 /** Nastrój: oczy lewe i prawe, brwi lewa i prawa z przesunięciem w pionie, usta. */
-export const MOODS = {
+const MOODS = {
   idle: { eyes: ['open', 'open'], brows: ['flat', 'flat'], lift: [0, 0], mouth: 'smile' },
   smug: { eyes: ['smug', 'smug'], brows: ['flat', 'up'], lift: [2, -1], mouth: 'smirk' },
   happy: { eyes: ['happy', 'happy'], brows: ['up', 'up'], lift: [-1, -1], mouth: 'grin' },

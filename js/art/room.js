@@ -83,7 +83,7 @@ export function wallpaper(s, x0, y0, w, h) {
 }
 
 /** Słoje: poziome smugi o losowej długości. */
-export function wood(s, x0, y0, w, h, { base = 'w2', dark = 'w1', light = 'w3', seed = 7 } = {}) {
+function wood(s, x0, y0, w, h, { base = 'w2', dark = 'w1', light = 'w3', seed = 7 } = {}) {
   const rnd = random(seed);
   s.rect(x0, y0, w, h, base);
   for (let y = y0; y < y0 + h; y++) {

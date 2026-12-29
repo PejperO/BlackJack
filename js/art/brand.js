@@ -31,7 +31,7 @@ export function brandMark({ frame = 'g3', ink = 'g4', fill = 0, cursor = true } 
 }
 
 /** Mały znak 13x13 do stopki. */
-export const markSmall = (frame = 'i2', ink = 'i3') => Surface.from(`
+const markSmall = (frame = 'i2', ink = 'i3') => Surface.from(`
 ..#########..
 .#.........#.
 #...........#
@@ -114,7 +114,7 @@ const LETTERS = {
 ..####..`,
 };
 
-export function wordmark(color = 'i3') {
+function wordmark(color = 'i3') {
   const glyphs = [...'PejperO'].map((ch) => Surface.from(LETTERS[ch], { '#': color }));
   const s = new Surface(glyphs.reduce((w, g) => w + g.w + 1, -1), 11);
   let x = 0;

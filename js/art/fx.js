@@ -118,7 +118,7 @@ function word(text, scale) {
 }
 
 /** Największa skala, przy której wszystkie wiersze mieszczą się w szerokości. */
-export function bannerScale(lines, width, top = 3) {
+function bannerScale(lines, width, top = 3) {
   return [6, 3, 2].find((scale) => scale <= top && lines.every((line) => word(line, scale).w <= width)) || 1;
 }
 

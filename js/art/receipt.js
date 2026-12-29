@@ -25,7 +25,7 @@ const SUIT = {
 };
 
 /** Karta 12x17 do listy rąk. */
-export function miniCard({ rank, suit }) {
+function miniCard({ rank, suit }) {
   return cached(`mini|${rank}|${suit}`, () => {
     const ink = suit === 'heart' || suit === 'diamond' ? 'r3' : 'n1', s = new Surface(12, 17);
     s.panel(0, 0, 12, 17, 'n1', 1).panel(1, 1, 10, 15, 'i4', 1).rect(1, 15, 10, 1, 'i2');

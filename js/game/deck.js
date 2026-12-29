@@ -1,7 +1,7 @@
 /* Talia 52 kart i uczciwe tasowanie. */
 
 export const SUITS = ['spade', 'heart', 'diamond', 'club'];
-export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 
 const pool = new Uint32Array(64);
 let used = pool.length;

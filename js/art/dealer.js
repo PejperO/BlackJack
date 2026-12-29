@@ -4,7 +4,7 @@
 import { Surface } from '../gfx/surface.js';
 
 export const DEALER_W = 74;
-export const DEALER_H = 50;
+const DEALER_H = 50;
 const MID = 36.5;
 
 const mirror = (points) => points.map(([x, y]) => [MID * 2 - x, y]);
@@ -65,14 +65,3 @@ export function drawEyes(s, x, y, { eyes = 'calm', look = [0, 0], clip = null } 
   s.blit(art, x + Math.round(look[0]), top, { clip });
   s.blit(art, x + 13 + Math.round(look[0]), top, { clip, flipX: true });
 }
-
-/** Biała rękawiczka oparta o krawędź stołu. */
-export const GLOVE = Surface.from(`
-...kkk.kkk....
-..kLLIkLLIkkk.
-.kLLIIkLIIkLIk
-kLLIIikIIikIik
-kLLIIIkIIikiik
-kiLIIIiiiiiik.
-.kiiiiiiiiik..
-..kkkkkkkkk...`, { k: 'n0', L: 'i3', I: 'i2', i: 'i1' });

@@ -4,14 +4,14 @@ import { Spring } from '../core/anim.js';
 import { DARKER, FLASH } from '../gfx/palette.js';
 
 const faces = new Map();
-export function faceOf({ rank, suit }, blink = false) {
+function faceOf({ rank, suit }, blink = false) {
   const key = rank + suit + blink;
   if (!faces.has(key)) faces.set(key, drawFace(rank, suit, { blink }));
   return faces.get(key);
 }
 const backs = [];
 /** Rewers; na znaku domu mruga kursor. */
-export const backOf = (cursor = true) => (backs[Number(cursor)] ||= drawBack(cursor));
+const backOf = (cursor = true) => (backs[Number(cursor)] ||= drawBack(cursor));
 
 export class CardActor {
   constructor(card, x, y) {
