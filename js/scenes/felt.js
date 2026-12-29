@@ -29,12 +29,12 @@ export const LOOKS = { lose: swap({ g: 'n' }), bust: swap({ g: 'r', r: 'n' }), p
 /** Sala namalowana dla bieżącego rozmiaru ekranu. Stół i samouczek mają tę samą. */
 const hall = { key: null, rooms: null };
 
-export const pile = () => ({ cards: [], shown: '', result: '', tone: 'neutral', note: '', ink: 'i2', pop: 0, x: 0, y: 0, width: CARD_W, shownWidth: CARD_W });
+export const pile = () => ({ cards: [], closed: false, shown: '', result: '', tone: 'neutral', note: '', ink: 'i2', pop: 0, x: 0, y: 0, width: CARD_W, shownWidth: CARD_W });
 
-/** Ładna suma: "7/17" dla miękkiej ręki. */
-export function score(cards) {
+/** Ładna suma: "7/17" dla miękkiej ręki, a gdy jest już skończona (closed), po prostu "17". */
+function score(cards, closed) {
   const { sum, soft } = total(cards);
-  return soft && sum < 21 && cards.length > 1 ? `${sum - 10}/${sum}` : String(sum);
+  return soft && sum < 21 && cards.length > 1 && !closed ? `${sum - 10}/${sum}` : String(sum);
 }
 
 export class Felt {
@@ -166,8 +166,14 @@ export class Felt {
   /** Przelicza sumę z odkrytych kart. */
   count(hand) {
     const open = hand.cards.filter((card) => card.turn >= 1).map((card) => card.card);
-    hand.shown = open.length ? score(open) : '';
+    hand.shown = open.length ? score(open, hand.closed) : '';
     hand.pop = 1;
+  }
+
+  /** Skończona ręka: as nie ma już dwóch wartości, więc "8/18" zamienia się w "18". Zakryta karta niczego nie zdradza. */
+  close(hand) {
+    hand.closed = true;
+    if (hand.shown.includes('/') && hand.cards.every((card) => card.turn >= 1)) this.count(hand);
   }
 
   /** Karty od razu na stole, bez animacji. */

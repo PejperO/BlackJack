@@ -21,6 +21,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Sprawdzanie w przeglądarkach bez Playwrighta.** Chrome steruje się przez DevTools, a silnikiem Safari przez kilkadziesiąt
   linii Swifta. Dzięki temu projekt nadal nie ma ani jednej zależności.
 - **Uszkodzony albo stary zapis przerwanej ręki jest pomijany.** Wcześniej taki zapis blokował stół na dobre.
+- **Skończona ręka ma jedną sumę.** As w trakcie gry pokazuje obie wartości („8/18"), ale przy rozliczeniu trzeba od razu
+  widzieć, kto wygrał, więc zostaje samo „18".
 - **Bolec nie siedzi na liście rąk.** W pionie zasłaniał karty, a przy krótkiej grze nie było czego przewinąć, żeby odszedł.
   Teraz schodzi po przeczytanym dymku, a stuknięcie w liczbę na paragonie przywołuje go z wyjaśnieniem tej liczby.
 

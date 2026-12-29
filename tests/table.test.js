@@ -91,6 +91,42 @@ test('bust kończy rękę, a krupier już nie dobiera', async () => {
   tidy(stage);
 });
 
+test('as liczy się podwójnie tylko w trakcie gry, a na koniec zostaje jedna suma', async () => {
+  const stage = await sit('A♠ 2♥ 7♦ 2♦ A♣ A♥ 2♠'), labels = () => [stage.scene.dealer.shown, ...stage.scene.hands.map(({ shown }) => shown)];
+  await play(stage, 'deal');
+  await stage.run(0.6);
+  assert.deepEqual(labels(), ['2', '8/18']);
+  stage.press('stand');
+  const house = new Set();
+  for (let i = 0; i < 600 && stage.scene.phase === 'busy'; i++) { house.add(labels()[0]); await stage.run(1 / 60); }
+  await stage.until(calm);
+  assert.deepEqual([...house], ['2', '4', '5/15', '6/16', '8/18'], 'krupier w trakcie pokazuje obie wartości');
+  assert.deepEqual(labels(), ['18', '18']);
+  tidy(stage);
+
+  // po dobraniu na 21 napis czeka, aż karta się odwróci
+  const lucky = await sit('A♠ 9♥ 4♦ 10♦ 6♣');
+  await play(lucky, 'deal');
+  await lucky.run(0.6);
+  lucky.press('hit');
+  const seen = new Set();
+  for (let i = 0; i < 40; i++) {
+    const { hands: [hand] } = lucky.scene;
+    seen.add(hand.shown);
+    if (hand.cards.some((card) => card.turn < 1)) assert.equal(hand.shown, '5/15');
+    await lucky.run(1 / 60);
+  }
+  assert.deepEqual([...seen], ['5/15', '21']);
+
+  // kilka rąk: skończona ma jedną sumę, trwająca obie, także po powrocie do przerwanej gry
+  const many = await sit('8♠ 6♥ 8♦ 10♦ A♣ A♥ 5♠');
+  await play(many, 'deal', 'split', 'stand');
+  await many.run(0.6);
+  assert.deepEqual(many.scene.hands.map(({ shown }) => shown), ['19', '9/19']);
+  many.open(Table, {});
+  assert.deepEqual(many.scene.hands.map(({ shown }) => shown), ['19', '9/19']);
+});
+
 test('double: podwójna stawka i dokładnie jedna karta', async () => {
   for (const [deck, balance, name] of [['6♠ 6♥ 5♦ 10♣ 9♥ K♠', 1100, 'double'], ['6♠ 6♥ 5♦ 10♣ 2♥ 4♠', 900, 'lose'], ['6♠ 6♥ 5♦ 10♣ 9♥ 4♠', 1000, 'push'], ['10♠ 6♥ 5♦ 10♣ 9♥', 900, 'bust']]) {
     const stage = await sit(deck), seen = listen(stage);

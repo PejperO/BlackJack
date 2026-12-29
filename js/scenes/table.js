@@ -79,6 +79,7 @@ export class Table extends Felt {
     this.hands = round.hands.map(({ cards }) => { const hand = pile(); this.put(hand, cards); return hand; });
     this.put(this.dealer, round.dealer, 1);
     this.active = round.active;
+    for (const hand of this.hands.slice(0, this.active)) this.close(hand);
     this.focused = round.hands.length > 1;
     this.pot = round.stake;
     this.open('busy');
@@ -281,6 +282,7 @@ export class Table extends Felt {
     const { seat } = this, { round } = seat, { hands, net } = round, many = hands.length > 1;
     this.focused = false;
     this.arrange();
+    this.close(this.dealer);
     let step = 0;
     for (const [i, { pay, bet }] of hands.entries()) {
       const hand = this.hands[i], gain = pay - bet;
@@ -598,6 +600,7 @@ const STEPS = {
   async turn(table, { hand }) {
     if (table.hands.length < 2) return;
     if (table.active !== hand) await table.clock.wait(420);
+    for (const done of table.hands.slice(0, hand)) table.close(done);
     table.active = hand;
     table.focused = true;
     table.arrange();
@@ -607,6 +610,7 @@ const STEPS = {
   double: (table, { hand }) => table.wager(table.seat.round.hands[hand].bet / 2),
   bust: (table, { hand }) => table.clock.wait(260).then(() => table.bust(hand)),
   async reveal(table) {
+    for (const hand of table.hands) table.close(hand);
     table.focused = false;
     table.arrange();
     table.house.look(0, 1);
