@@ -301,7 +301,7 @@ export class Felt {
       const below = house || this.exhibit, crowd = many && !below, text = crowd && hand.result ? hand.result : hand.shown;
       const art = tag(text, { tone: hand.tone, note: crowd && (at.tight || hand.result) ? '' : hand.note, ink: hand.ink, column: side || crowd });
       const x = side ? hand.x + hand.width + 3 : hand.x + hand.shownWidth / 2 - art.w / 2;
-      const y = hand.y + (side ? (house ? 18 : 6) : below ? CARD_H - 9 : crowd ? 24 : at.sums);
+      const y = hand.y + (side ? (house ? 18 : 6) : crowd ? 24 : CARD_H - 9);
       s.blit(art, Math.max(2, Math.min(s.w - art.w - 2, x)), y - Math.round(hand.pop * 5));
     }
     this.fx.draw(s);

@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { royal10, small7 } from '../js/art/font.js';
 import { layoutSpeech } from '../js/art/ui.js';
+import { CARD_H } from '../js/art/cards.js';
 import { BOOKS } from '../js/i18n/index.js';
+import { tableLayout } from '../js/scenes/layout.js';
+import { DEVICES, screenOf } from './devices.js';
 
 /** Wszystkie teksty jako [ścieżka, tekst]. */
 const walk = (node, path = '') => (typeof node === 'string' ? [[path, node]] : Object.entries(node).flatMap(([key, next]) => walk(next, path ? `${path}.${key}` : key)));
@@ -53,6 +56,19 @@ test('dymki mieszczą się na najmniejszym telefonie', () => {
     for (const [path, text] of walk(book.say)) {
       const tight = layoutSpeech(filled(text), 82).lines.length, usual = layoutSpeech(filled(text), 96).lines.length;
       assert.ok(tight <= 4 && usual <= 4, `${lang} ${path}: ${tight} wierszy na 82 px, ${usual} na 96 px: ${text}`);
+    }
+  }
+});
+
+test('żadna kwestia przy stole nie zasłania sumy kart gracza', () => {
+  for (const device of DEVICES) {
+    const { side, playerY, bubble } = tableLayout(screenOf(device));
+    if (side) continue; // suma leży wtedy obok kart
+    for (const [lang, { say: { menu, summary, ...table } }] of Object.entries(BOOKS)) {
+      for (const [path, text] of walk(table)) {
+        const top = bubble.bottom - layoutSpeech(filled(text), bubble.width).height - 14;
+        assert.ok(top >= playerY + CARD_H + 5, `${device[0]}, ${lang} ${path}: dymek o ${playerY + CARD_H + 5 - top} px za wysoki: ${text}`);
+      }
     }
   }
 });

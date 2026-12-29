@@ -18,7 +18,7 @@ function upright(w, h, safe) {
   const extra = Math.max(0, panelY - safe.top - (26 + 14 + CARD_H + 12 + CARD_H + 9 + 26));
   const arcY = safe.top + 26 + Math.min(40, Math.round(extra * 0.38)), dealerY = arcY + 14;
   const playerY = dealerY + CARD_H + 12 + Math.min(16, Math.round(extra * 0.12));
-  const cx = Math.round(w / 2);
+  const cx = Math.round(w / 2), talk = Math.min(120, w - 78 - 8 - 16), tallest = talk < 86 ? 56 : 46; // cztery albo trzy wiersze
   return {
     portrait: true, tight, cx, arcY, sag: 13, panelY, rows, floor, dealerY, playerY,
     dealerTop: Math.max(safe.top + 1, arcY - 49),
@@ -27,10 +27,10 @@ function upright(w, h, safe) {
     shuffler: [w - 46, Math.max(arcY + 4, safe.top + 39)], candles: [[6, Math.max(arcY - 12, safe.top + 34)]],
     stack: [9, Math.max(dealerY + 41, safe.top + 34 + 40)], ticket: [7, playerY + 26],
     joker: [25, panelY - (tight ? 23 : 27)], jokerFrom: [-76, 14],
-    bubble: { x: 78, bottom: panelY - 4, width: Math.min(120, w - 78 - 8 - 16), tail: 'left' },
+    bubble: { x: 78, bottom: panelY - 4, width: talk, tail: 'left' },
     fan: { width: w - 8, limit: 118, step: 24 }, badges: 'below',
-    // gdzie suma ręki gracza: na małym ekranie obok kart, bo niżej jest dymek
-    side: tight, sums: tight ? CARD_H - 40 : CARD_H - 9,
+    // suma ręki gracza leży pod kartami, a gdy najwyższy dymek by ją zasłonił, to obok nich
+    side: tight || panelY - 4 - tallest < playerY + CARD_H + 5,
     content: Math.min(w, 260),
   };
 }
@@ -51,7 +51,7 @@ function wide(w, h, safe) {
     joker: [jx, panelY - 26], jokerFrom: [-70, 12],
     bubble: { x: side + 10, bottom: panelY - 26 - 48, width: Math.min(140, cx - 70 - side - 26), tail: 'down', tailAt: Math.max(16, jx - side - 14) },
     fan: { width: Math.min(300, w - 170), limit: 130, step: 24 }, badges: 'side',
-    side: true, sums: CARD_H - 17,
+    side: true,
     content: w,
   };
 }
