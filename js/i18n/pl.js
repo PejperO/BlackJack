@@ -207,6 +207,14 @@ export const pl = {
       'Ej, *łapy!*', '*Łaskocze!*', 'Klikaj w przyciski, *nie we mnie*.', 'Za szturchanie *nie płacą*.', 'Mam ci oddać? *No.*', 'Jeszcze raz i *podpowiadam źle*.',
       'Bolec. Nie *guzik*. *Bolec.*', 'Dzwonki są *do ozdoby*.', 'I co, *fajnie ci?*',
     ],
+    // środkowy palec: po ruchu, na który brak słów, i za ciągłe szturchanie
+    finger: {
+      move: [
+        'Nie mam słów. *Mam palec.*', 'Strategię mam w palcu. *W tym.*', 'Za taki ruch należy się *tylko to*.', 'Tak, to dla ciebie. *Zapracowane.*',
+        'Kasyno dziękuje, *a ja pozdrawiam*.', 'Chcesz rady? *Proszę bardzo.*', 'To nie przypadek. *To od serca.*',
+      ],
+      poke: ['Szturchasz? *No to masz.*', 'Prosisz się. *I proszę bardzo.*', 'Oddaję. *Z nawiązką.*', 'Dzwonki się zepsuły. *Palec działa.*'],
+    },
     cat: ['Talia lubi cię *bardziej niż krupier*.', 'Nie rozpieszczaj jej. *Ona tu pracuje.*', 'Talia. Od talii kart. *Sam wymyśliłem.*', 'Mruczy. *To na szczęście. Chyba.*', 'Kot tasuje, my gramy. *Uczciwy podział.*'],
     dealer: ['On nie gada. *Nigdy nie gadał.*', 'Nie zaczepiaj go. *Serio.*', 'Nikt nie widział jego twarzy. *Nawet ja.*', 'Pracuje tu od zawsze. *Dosłownie.*', 'Kiedyś mrugnął. *Do dziś się o tym mówi.*'],
     candle: ['Ciemniej i od razu *ciekawiej*.', 'Oszczędzasz na świecach? *Szanuję.*', 'Zgaś wszystkie, a zobaczysz... *a nie, nic nie zobaczysz*.'],

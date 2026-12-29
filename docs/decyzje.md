@@ -21,6 +21,10 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Bolec przedstawia się pełnym zdaniem**: „tu Bolec", „jestem Bolec". Samo „Siema, Bolec!" brzmiało, jakby tak nazywał się gracz.
 - **Po polsku ZA DUŻO, nie BUST.** Zrozumie to każdy bez słownika. Na środku stołu jeden wiersz, bo dwa zasłaniały karty i sumę.
   Dopisek przy sumie jest przez to szerszy, więc nie wystaje w lewo poza karty: tam sięga dzwonek Bolca.
+- **Bolec ma środkowy palec, ale rzadko.** Pokazuje go po przegranej ręce z ruchem, który kosztował co najmniej 0,4 stawki
+  (dobieranie na 17 i więcej, double na 16), i za czwartym szturchnięciem z rzędu. Częściej przestałoby śmieszyć.
+- **Palec wskazujący wyleciał.** W tej skali każdy pojedynczy palec wygląda jak środkowy, także z odstawionym kciukiem.
+  Przy powitaniach i radach Bolec celuje w stół pistoletem z palców.
 
 ## 2026-12-29, od działającej gry do gotowej
 

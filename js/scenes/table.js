@@ -596,7 +596,7 @@ export class Table extends Felt {
       this.clock.wait(900).then(() => { if (this.phase !== 'insurance') this.whisper = ''; });
       if (this.phase === 'insurance') this.whisper = t('dealer.insurance');
     }
-    if (what === 'joker') this.remark({ topic: 'poke', mood: 'angry' });
+    if (what === 'joker') this.remark(this.joker.prodded('poke'));
     else if (chatty && ['cat', 'dealer', 'candle'].includes(what) && Math.random() < 0.6) this.remark({ topic: what, mood: 'wink' });
   }
 

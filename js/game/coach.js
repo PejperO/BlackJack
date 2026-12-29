@@ -5,7 +5,7 @@
  */
 import { total, worth } from './deck.js';
 import { insuranceOdds } from './odds.js';
-import { CLOSE } from './strategy.js';
+import { CLOSE, DISGRACE } from './strategy.js';
 
 const percent = (p) => Math.round(p * 100);
 const oneOf = (list, random) => list[Math.floor(random() * list.length)];
@@ -63,6 +63,7 @@ export function verdict(seat, random = Math.random) {
   const say = (topic, mood) => ({ topic, mood, params });
   if (round.natural) return round.dealerNatural ? say('natural.push', 'sad') : say('natural.win', 'shock');
   if (round.dealerNatural) return round.insurance ? say('insurance.saved', 'wink') : say('natural.house', 'sad');
+  if (net < 0 && bad?.loss >= DISGRACE) return say('finger.move', 'rude');
   if (worst === 'blunder' && bad) return net > 0 ? say('blunder.win', 'smug') : net < 0 ? say('blunder.lose', 'angry') : say('push.bad', 'smug');
   if (worst === 'slip' && bad && net !== 0) return net > 0 ? say('slip.win', 'wink') : say('slip.lose', 'smug');
   if (net === 0) return hands.length > 1 ? say('splitted.mixed', 'idle') : say('push.good', 'idle');
@@ -88,6 +89,7 @@ export function cameo(seat, random = Math.random) {
   const odds = notes.filter((note) => note.move in LABEL).map((note) => note.win), chance = odds.length ? Math.min(...odds) : 1;
   const params = { net: Math.abs(net), streak, best: bad ? LABEL[bad.best] : '', win: percent(chance) };
   const say = (topic, mood) => ({ topic, mood, params });
+  if (net < 0 && bad?.loss >= DISGRACE) return say('finger.move', 'rude');
   if (worst === 'blunder' && bad && net !== 0) return net > 0 ? say('wild.win', 'smug') : say('wild.lose', 'angry');
   if (net > 0 && chance < 0.27) return say('wild.longshot', 'shock');
   if (net >= 500) return say('wild.big', 'shock');

@@ -2,19 +2,26 @@
 import { HORNS, drawJoker } from '../art/joker.js';
 import { drawBubble, layoutSpeech, speechLength } from '../art/ui.js';
 import { audio } from '../core/audio.js';
-import { Spring } from '../core/anim.js';
+import { Spring, ease } from '../core/anim.js';
 import { opener, quip } from '../i18n/index.js';
 
 const FRAME = 1 / 15; // klatki jak w ręcznie rysowanej animacji
-/** Ręce do nastroju, liczone od środka twarzy. */
+/** Ręce do nastroju: [rękawiczka, odstęp od środka twarzy, w dół]. front: ta od strony stołu. */
 const HANDS = {
   idle: {},
-  smug: { right: ['up', 24, 3] },
+  smug: { front: ['aim', 21, 6] },
   happy: { right: ['thumb', 24, 5] },
-  wink: { right: ['up', 24, 3] },
-  shock: { left: ['open', -40, 8], right: ['open', 24, 8] },
+  wink: { front: ['aim', 21, 6] },
+  shock: { left: ['open', 24, 8], right: ['open', 24, 8] },
   angry: {},
-  sad: { left: ['open', -40, 14], right: ['open', 24, 14] },
+  sad: { left: ['open', 24, 14], right: ['open', 24, 14] },
+  rude: { right: ['finger', 23, -2] },
+  cheeky: { right: ['finger', 23, -2] },
+};
+/** Ruch dłoni w sekundę po odezwaniu się: palec wyjeżdża jak na korbkę, pistolet odskakuje po strzale. */
+const GESTURES = {
+  finger: (t) => 22 * (1 - ease.back(Math.min(1, t / 0.5))),
+  aim: (t) => (t > 0.12 && t < 0.26 ? -4 : 0),
 };
 
 export class JokerActor {
@@ -30,6 +37,9 @@ export class JokerActor {
     this.typed = 0;
     this.tilt = tilt;
     this.width = 110;
+    this.since = 0;
+    this.prods = 0;
+    this.prodAt = -99;
   }
 
   get talking() { return Boolean(this.speech) && this.typed < this.length; }
@@ -52,6 +62,13 @@ export class JokerActor {
     audio.play('bells');
   }
 
+  /** Odpowiedź na szturchanie. Kto nie przestaje, dostaje ją bez słów. */
+  prodded(topic) {
+    this.prods = this.time - this.prodAt < 8 ? this.prods + 1 : 1;
+    this.prodAt = this.time;
+    return this.prods % 4 ? { topic, mood: 'angry' } : { topic: 'finger.poke', mood: 'cheeky' };
+  }
+
   /** Kwestia na temat: { topic, mood, params }. first: najlepsza z listy, na pierwszy raz. */
   quip({ topic, mood = 'idle', params, first = false }) { this.say(first ? opener(topic, params) : quip(topic, params), mood); }
 
@@ -60,8 +77,10 @@ export class JokerActor {
     this.text = text;
     this.typed = 0;
     this.quiet = 0;
+    this.since = 0;
     this.setWidth(this.width);
     this.poke(40);
+    if (HANDS[mood].right?.[0] === 'finger') audio.play('crank');
   }
 
   setWidth(width) {
@@ -76,6 +95,7 @@ export class JokerActor {
 
   update(dt) {
     this.time += dt;
+    this.since += dt;
     this.show.update(dt);
     this.hop.update(dt);
     if (this.talking) {
@@ -102,10 +122,13 @@ export class JokerActor {
   render() {
     const mouth = this.talking ? ['talk', 'small', 'talk', null][Math.floor(this.time * 11) % 4] : null;
     const limit = (v) => Math.max(-9, Math.min(9, Math.round(v)));
+    const { front, ...hands } = HANDS[this.mood];
+    if (front) hands[this.tilt < 0 ? 'left' : 'right'] = front;
+    for (const [side, [name, gap, down]] of Object.entries(hands)) hands[side] = [name, gap, down + Math.round(GESTURES[name]?.(this.since) || 0)];
     const art = drawJoker({
       mood: this.mood, mouth, blink: this.blinkAt < 0,
       sway: this.sway.map(([x, y]) => [limit(x.value), limit(y.value)]),
-      ...HANDS[this.mood],
+      ...hands,
     });
     this.frame = art.rotated(this.tilt + Math.max(-6, Math.min(6, this.show.speed * 2.2)), 52, 100);
   }

@@ -170,6 +170,13 @@ export const en = {
     },
     idle: ['Hello? *Cards are getting cold.*', 'Take your time, the dealer has *all eternity*.', 'I can hum if that *helps*.', 'Meeting started, *huh?*', 'The cat\'s asleep. *You don\'t have to be.*', 'Blink twice if you *need help*.', 'The candles are burning down, *you know?*', 'Thinking hurts? *It passes.*'],
     poke: ['Hey, *hands off!*', '*That tickles!*', 'Tap the buttons, *not me*.', 'Poking *doesn\'t pay*.', 'Want one back? *Thought so.*', 'Once more and *I\'ll advise you wrong*.', 'Bolec. Not a *button*. *Bolec.*', 'The bells are *decorative*.', 'Having *fun, are we?*'],
+    finger: {
+      move: [
+        'No words. *Just a finger.*', 'Strategy at my fingertips. *This one.*', 'That move deserves *exactly this*.', 'Yes, it\'s for you. *You earned it.*',
+        'The casino says thanks. *I say this.*', 'Want advice? *Here you go.*', 'It\'s no accident. *It\'s from the heart.*',
+      ],
+      poke: ['Poke, poke? *There you go.*', 'You asked for it. *Enjoy.*', 'Poking back. *With interest.*', 'The bells broke. *The finger works.*'],
+    },
     cat: ['Shuffles likes you *more than the dealer does*.', 'Don\'t spoil her. *She works here.*', 'Shuffles. *I named her myself.*', 'She\'s purring. *That\'s lucky. I think.*', 'The cat shuffles, we play. *Fair split.*'],
     dealer: ['He doesn\'t talk. *Never has.*', 'Don\'t tease him. *Seriously.*', 'Nobody has seen his face. *Not even me.*', 'He\'s worked here forever. *Literally.*', 'He winked once. *We still talk about it.*'],
     candle: ['Darker and instantly *more interesting*.', 'Saving on candles? *Respect.*', 'Put them all out and you\'ll see... *well, nothing*.'],

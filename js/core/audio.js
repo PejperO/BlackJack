@@ -160,6 +160,12 @@ export const SOUNDS = {
   bust(a) { a.hiss(1400, { to: 90, type: 'lowpass', decay: 0.4, gain: 0.4 }); a.tone(260, { to: 48, type: 'sawtooth', decay: 0.42, gain: 0.13, cut: 900 }); },
   /** Głos Bolca: krótkie mruknięcie na literę. */
   voice(a, code = 0) { a.tone(250 + (code % 11) * 17, { to: 235 + (code % 7) * 24, type: 'square', decay: 0.045, gain: 0.09, cut: 1800 }); },
+  /** Palec wyjeżdżający na korbkę: terkot, gwizdek w górę i pyk. */
+  crank(a) {
+    for (let i = 0; i < 6; i++) a.hiss(2600, { at: i * 0.055, decay: 0.012, gain: 0.12 });
+    a.tone(420, { to: 1250, type: 'sine', attack: 0.04, decay: 0.32, gain: 0.09 });
+    a.tone(760, { to: 1100, at: 0.37, decay: 0.06, gain: 0.14 });
+  },
   bells(a) { for (let i = 0; i < 6; i++) a.tone([3136, 3520, 4186, 4699][i % 4] * rand(0.98, 1.02), { type: 'sine', at: rand(0, 0.22), decay: 0.14, gain: 0.035 }); },
   purr(a) { for (let i = 0; i < 26; i++) for (const [f, gain] of [[150, 0.3], [700, 0.12]]) a.hiss(f, { at: i * 0.044, attack: 0.012, decay: 0.03, gain: gain * Math.sin(((i + 1) / 27) * Math.PI) }); },
   /** Zdmuchnięta i zapalona świeca. */

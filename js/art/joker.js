@@ -139,25 +139,46 @@ kLIIkLIIkLIIkLIik
 kLIikLIikLIikLIik
 kIIikIIikIIikIiik
 .kkk.kkk.kkk.kkk.`,
-  // palec wskazujący w górę: uwaga, mówię
-  up: `
-..kkk.........
-.kLLLk........
-.kLLIk........
-.kLLIk........
-.kLLIk........
-.kLLIk........
-.kLLIkkkkkkk..
-.kLLIkLLkLLkk.
-kkLLIkLIkLIkLk
-kLLLLkkkkkkkIk
-kLLLLLLLLkLLIk
-kLLLkkkkkkLIik
-.kLLLLLLLIIik.
-..kLLLLIIIik..
-..kYYYYYYYGk..
-..kYWYYYYGGk..
-...kkkkkkkk...`,
+  // pistolet z palców, wycelowany w stół: mrugnięcie do gracza
+  aim: `
+.....kkk...........
+....kLLLk..........
+....kLLIk..........
+....kLLIkkkkkkkkk..
+...kLLLLLLLLLLLLLk.
+...kLLLLLLLLLLLLIk.
+...kLLLLLIkkkkkkk..
+...kLLLLLLLLIk.....
+...kLLLLIkkkk......
+...kLLLLLLLLIk.....
+...kLLLLIkkkk......
+....kLLLLLIIk......
+.....kYYYYYYGk.....
+.....kYWYYYGGk.....
+......kkkkkkk......`,
+  // środkowy palec: na najgorsze ruchy i dla tych, co szturchają
+  finger: `
+.......kkk.......
+......kLLLk......
+......kLLIk......
+......kLLIk......
+......kLLIk......
+......kLLIk......
+......kLLIk......
+......kLLIk......
+..kkkkkLLIkkkkk..
+.kLLLkkLLIkLLkLk.
+.kLLIkkLLIkLIkLIk
+.kLLIkkLLIkLIkLIk
+.kkkkkLLLLkkkkkk.
+kLLLLLLLLLLLLLLIk
+kLLkkkLLLLLLLLLIk
+kLLLLLkLLLLLLLIik
+.kkkkkLLLLLLLIik.
+...kLLLLLLLLIik..
+...kYYYYYYYYYGk..
+...kYWYYYYYYGGk..
+....kkkkkkkkkk...`,
   // kciuk w górę
   thumb: `
 .....kkk......
@@ -310,6 +331,8 @@ const MOODS = {
   shock: { eyes: ['wide', 'wide'], brows: ['up', 'up'], lift: [-2, -2], mouth: 'shock' },
   angry: { eyes: ['smug', 'smug'], brows: ['angry', 'angry'], lift: [3, 3], mouth: 'wavy' },
   sad: { eyes: ['open', 'open'], brows: ['sad', 'sad'], lift: [-1, -1], mouth: 'wavy' },
+  rude: { eyes: ['smug', 'smug'], brows: ['angry', 'angry'], lift: [3, 3], mouth: 'grin' },
+  cheeky: { eyes: ['happy', 'happy'], brows: ['up', 'up'], lift: [-1, -1], mouth: 'grin' },
 };
 
 const sprite = (rows) => Surface.from(rows, LEGEND);
@@ -367,7 +390,7 @@ export const HORNS = [
  * Rysuje Jokera.
  * sway: wychylenie dzwonków [[dx, dy], ...] w kolejności HORNS; blink: zamknięte oczy;
  * mouth: usta inne niż w nastroju (mówienie); look: przesunięcie oczu;
- * left, right: rękawiczka [nazwa, x, y] po danej stronie, liczona od środka twarzy. Rękaw sam do niej sięga.
+ * left, right: rękawiczka [nazwa, x, y] po danej stronie. x: odstęp od środka twarzy, y: w dół. Rękaw sam do niej sięga.
  */
 export function drawJoker({ mood = 'idle', blink = false, mouth = null, sway = null, look = 0, left = null, right = null } = {}) {
   const s = new Surface(JOKER_W, JOKER_H), { eyes: eyeSet, brows: browSet, lift, mouth: rest } = MOODS[mood];
@@ -383,11 +406,11 @@ export function drawJoker({ mood = 'idle', blink = false, mouth = null, sway = n
     s.blit(BELL, CX + tip[0] + dx - 5, CY + tip[1] + dy - 2);
   };
   const arm = (hand, side) => {
-    const [name, hx, hy] = hand, glove = hands[name];
-    const wrist = [CX + hx + glove.w / 2, CY + hy + glove.h - 1], shoulder = [CX + side * 21, CY + 37];
+    const [name, gap, down] = hand, glove = hands[name], x = CX + (side < 0 ? -gap - glove.w : gap), y = CY + down;
+    const wrist = [x + glove.w / 2, y + glove.h - 1], shoulder = [CX + side * 21, CY + 37];
     const elbow = [Math.max(shoulder[0] * side, wrist[0] * side) * side + side * 5, CY + 50];
     limb(shoulder, elbow, wrist, 6.5, 4.6, side < 0 ? RED : BLUE);
-    s.blit(glove, CX + hx, CY + hy, { flipX: side < 0 });
+    s.blit(glove, x, y, { flipX: side < 0 });
   };
 
   horn(0);

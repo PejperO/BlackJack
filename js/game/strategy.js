@@ -59,6 +59,8 @@ export function chart(cards, dealer, can) {
 export const CLOSE = 0.02;
 /** Od tej różnicy ruch jest mocno wbrew strategii. */
 export const BLUNDER = 0.08;
+/** A od tej Bolcowi brakuje słów: dobieranie na 17 i więcej, double na 16. */
+export const DISGRACE = 0.4;
 
 /**
  * Pełny obraz decyzji: szanse na każdy dozwolony ruch i ten, który radzi strategia.

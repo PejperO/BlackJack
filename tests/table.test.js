@@ -398,6 +398,15 @@ test('Bolec nie zasłania sumy ani dopisku na żadnym telefonie', async () => {
   }
 });
 
+test('Bolec szturchany bez przerwy pokazuje palec, a zaczepiony od święta tylko burczy', async () => {
+  const poke = async (stage) => { const [x, y] = stage.scene.face; stage.scene.tap(x, y); await stage.run(1); return stage.scene.joker.mood; };
+  const pushy = await sit([], SCHOOL), moods = [];
+  for (let i = 0; i < 5; i++) moods.push(await poke(pushy));
+  assert.deepEqual(moods, ['angry', 'angry', 'angry', 'cheeky', 'angry']);
+  const calmer = await sit([], SCHOOL);
+  for (let i = 0; i < 5; i++) { assert.equal(await poke(calmer), 'angry'); await calmer.run(9); }
+});
+
 test('na żywioł Bolec wpada po wpadce i sam wychodzi', async () => {
   const stage = await sit(['10♠ 10♥ 9♦ 8♦', '10♠ 6♥ 7♦ 10♦ K♣']);
   await play(stage, 'deal', 'stand');

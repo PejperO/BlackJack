@@ -112,6 +112,16 @@ test('komentarz po ręce odróżnia ruch od szczęścia', () => {
   assert.equal(topic('10♠ 10♥ 10♦ K♦', ['stand']), 'push.good');
 });
 
+test('środkowy palec tylko po kompromitacji, która się zemściła', () => {
+  for (const comment of [verdict, cameo]) {
+    const line = (text, moves) => comment(after(text, moves), never);
+    assert.deepEqual([line('10♠ 6♥ 9♦ 8♣ K♣', ['hit'])].map(({ topic, mood }) => [topic, mood]), [['finger.move', 'rude']], 'dobieranie na 19');
+    assert.equal(line('10♠ 10♥ 6♦ 8♦ 5♣ K♣', ['double']).topic === 'finger.move', false, 'gdy weszło, wystarczy docinek');
+    assert.equal(line('10♠ 6♥ 9♦ 10♦ 2♣ K♣', ['hit']).topic.endsWith('.win'), true);
+    assert.equal(line('10♠ 6♥ 5♦ 10♦ K♣', ['hit']).topic.endsWith('.lose'), true, 'zwykła wpadka');
+  }
+});
+
 test('na żywioł Bolec wychodzi tylko w wyjątkowych sytuacjach', () => {
   const topic = (text, moves, data) => cameo(after(text, moves, data), never)?.topic ?? null;
   assert.equal(topic('10♠ 10♥ 9♦ 8♦', ['stand']), null);

@@ -160,7 +160,7 @@ export class Menu {
   }
 
   tap(x, y) {
-    if (this.joker.hit(...this.at.joker, x, y)) { this.joker.quip({ topic: 'menu.poke', mood: 'angry' }); return; }
+    if (this.joker.hit(...this.at.joker, x, y)) { this.joker.quip(this.joker.prodded('menu.poke')); return; }
     const candle = this.candles.hit(this.at.candles, x, y);
     if (candle >= 0) audio.play(this.candles.toggle(candle) ? 'match' : 'puff');
   }
