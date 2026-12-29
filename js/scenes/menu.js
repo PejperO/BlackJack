@@ -46,7 +46,8 @@ export class Menu {
     const lights = [], foot = h - safe.bottom - 17;
     this.front = new Surface(w, h);
     if (portrait) {
-      const tight = usable < 316, tileH = tight ? 37 : 46, gap = tight ? 3 : 4, tw = Math.min(w - 12, 250), y0 = foot - 3 - 3 * tileH - 2 * gap, sill = y0 + 8;
+      // wąski ekran z dużym logo potrzebuje niższych kafelków, bo inaczej czapka Bolca wchodzi na literę K
+      const tight = usable < (scale === 3 && w < 200 ? 326 : 316), tileH = tight ? 37 : 46, gap = tight ? 3 : 4, tw = Math.min(w - 12, 250), y0 = foot - 3 - 3 * tileH - 2 * gap, sill = y0 + 8;
       const room = y0 - safe.top - 50; // między górą ekranu a dymkiem
       at.logo = [Math.round((w - title.w) / 2), safe.top + Math.max(17, Math.round((room - title.h) / 2) + 6)];
       this.window = [Math.max(14, Math.round(w / 2 - 120)), safe.top > 12 ? safe.top - 4 : 8, 0, 0];

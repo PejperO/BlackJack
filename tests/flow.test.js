@@ -123,6 +123,26 @@ test('język: przełącznik w menu działa od razu i zostaje na następny raz', 
   assert.equal(language(), 'pl');
 });
 
+test('w menu Bolec nie zasłania logo na żadnym telefonie', async () => {
+  for (const device of DEVICES) {
+    const stage = new Stage(device);
+    stage.start(SCENES, 'menu');
+    await stage.run(1.5);
+    const { at: { logo: [x, y], title, joker: [jx, jy] }, joker: { frame } } = stage.scene;
+    let ink = 0, hidden = 0;
+    // ostatnia litera słowa JACK, czyli prawy dolny róg logo
+    for (let j = Math.round(title.h * 0.55); j < title.h; j++) {
+      for (let i = Math.round(title.w * 0.66); i < title.w; i++) {
+        if (!title.get(i, j)) continue;
+        const fx = x + i - (jx - 52), fy = y + j - (jy - 62);
+        ink++;
+        if (fx >= 0 && fy >= 0 && fx < frame.w && fy < frame.h && frame.get(fx, fy)) hidden++;
+      }
+    }
+    assert.ok(hidden / ink < 0.2, `${device[0]}: zasłonięte ${Math.round((hidden / ink) * 100)}% litery K`);
+  }
+});
+
 test('podsumowanie: przewijanie, same błędy, powrót i brak wyjścia poza paragon', async () => {
   for (const device of [DEVICES[0], DEVICES[6], WIDE[0], WIDE[5]]) {
     const stage = new Stage(device, { balance: 5000 }), { seat } = stage.game;
