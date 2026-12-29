@@ -22,8 +22,8 @@ if (shots) mkdirSync(shots, { recursive: true });
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /** Serwer gry na podanym porcie. root: skąd bierze pliki. */
-async function serve(port, root = ROOT) {
-  const server = spawn(process.execPath, [join(root, 'tools/serve.mjs'), String(port)], { stdio: 'ignore' });
+async function serve(port, root = ROOT, ...more) {
+  const server = spawn(process.execPath, [join(root, 'tools/serve.mjs'), String(port), ...more], { stdio: 'ignore' });
   process.once('exit', () => server.kill());
   for (let i = 0; i < 60; i++) { try { await fetch(`http://localhost:${port}/`); return server; } catch { await sleep(50); } }
   throw new Error(`serwer na porcie ${port} nie wstał`);
@@ -335,17 +335,16 @@ async function rescue({ page, url, ok, shot }) {
   await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 }
 
-/** Nowa wersja na serwerze: wchodzi przy powrocie do menu, a nie dopiero przy następnym otwarciu gry. */
+/** Nowa wersja na serwerze takim jak GitHub Pages: wchodzi przy powrocie do menu, a nie dopiero przy następnym otwarciu gry. */
 async function update({ page, ok, port }) {
   const copy = mkdtempSync(join(tmpdir(), 'blackjack-copy-')), url = `http://localhost:${port + 1}/`, words = join(copy, 'js/i18n/pl.js');
   for (const path of ['js', 'icons', 'tools/serve.mjs', 'index.html', 'style.css', 'sw.js', 'manifest.webmanifest']) cpSync(join(ROOT, path), join(copy, path), { recursive: true });
-  const server = await serve(port + 1, copy), title = () => page.eval("import('./js/i18n/index.js').then(({ t }) => t('ui.deal'))");
+  const server = await serve(port + 1, copy, '--live'), title = () => page.eval("import('./js/i18n/index.js').then(({ t }) => t('ui.deal'))");
   try {
     await page.open(`${url}?lang=pl`);
     await page.eval('dev.offline(true)');
     writeFileSync(words, readFileSync(words, 'utf8').replace("deal: 'ROZDAJ'", "deal: 'NOWOŚĆ'"));
-    await page.reload();
-    await page.ready();
+    await page.again();
     const before = await title();
     await page.tap(195, 300);
     await page.press('tile-wild');
@@ -387,6 +386,7 @@ const PORT = 8031, SETS = [
   ['safari', Safari, {}, [retreat]],
   ['safari', Safari, {}, [visit, cheat]],
   ['safari', Safari, {}, [summary, shop]],
+  ['safari', Safari, {}, [update], PORT + 4],
 ], LAST = [['chrome', Chrome, {}, [smooth]], ['safari', Safari, {}, [smooth]]];
 const names = SETS.map(([name]) => name), only = args.filter((arg) => !names.includes(arg));
 const wanted = args.length > only.length ? args : process.platform === 'darwin' ? ['chrome', 'safari'] : ['chrome'];

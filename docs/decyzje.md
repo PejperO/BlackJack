@@ -45,6 +45,11 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   żarty, choćby było ich tysiąc. Lista leży pod osobnym kluczem, więc żart nie przepisuje całego zapisu gry.
 - **Po 40 rękach Bolec zauważa, że miało być pięć minut, a po 120 radzi przerwę.** Raz na 40 rąk i jednym zdaniem, bez okienek.
   Żarty o passach nie namawiają do odrabiania strat, przeciwnie, przypominają, że karty nie mają pamięci.
+- **Adres modułu ma odcisk wydania.** Aktualizacja przy powrocie do menu działała w Chrome, ale na iPhonie ta sama karta dalej
+  uruchamiała starą grę, ile razy by jej nie odświeżyć: Safari trzyma moduły z `modulepreload`, dopóki karta żyje. Testerzy mogli
+  więc nie widzieć tego, o co sami prosili. Teraz `sw.js` zapisuje stronę z mapą importów, w której każdy moduł ma nowy adres po
+  każdej zmianie. Wydania się nie mieszają, a gra dalej nie potrzebuje builda. Znalazł to dopiero symulator, bo lokalny serwer
+  pomija `modulepreload`. Dlatego aktualizację sprawdzamy na serwerze z `--live`, który podaje pliki tak jak GitHub Pages.
 - **Wykres ma najwyżej 120 punktów.** Gdy się zapełni, zostaje co drugi, więc zapis nie rośnie z liczbą rozegranych rąk.
 
 ## 2026-12-29, przed oficjalnym wydaniem
@@ -120,8 +125,7 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Stosik mieści dziewięć żetonów, nie osiem.** Stawka 490 miała wszystkie żetony dopiero w liczbie, a nie w stosiku. Znalazł to
   losowy gracz z testów.
 - **Serwer do pracy pomija `modulepreload`, a GitHub Pages nie.** Safari po odświeżeniu dalej grało w starą wersję, więc poprawka
-  wyglądała na telefonie, jakby nie działała. Na prawdziwej stronie lista zostaje, bo skraca pierwsze wczytanie, a gracz dostanie
-  nową wersję po ponownym otwarciu karty. Do tego czasu ma cały stary komplet, bo na liście są wszystkie moduły.
+  wyglądała na telefonie, jakby nie działała. Na prawdziwej stronie lista zostaje, bo skraca pierwsze wczytanie.
 - **Najpierw testerzy, potem portfolio.** Autor woli szybko puścić grę do ludzi i zbierać uwagi, niż szlifować ją dalej po cichu.
 - **Krótki adres `/bj` mieszka w portfolio, nie w tym repo.** Autor chciał krótkiego linku do rozsyłania. Zewnętrzny skracacz
   ukryłby, że gra jest od niego, a na domenie były już takie skróty (`/poker`, `/tysiac`). W repo PejperO.github.io jest

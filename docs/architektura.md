@@ -59,7 +59,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   okiem, ale trafiają do konsoli, a `check.mjs` pilnuje, żeby konsola była czysta.
 - `sw.js` nie ma własnej listy plików: czyta odnośniki z `index.html`, w tym `modulepreload`. Nowe pliki pobiera w całości
   dopiero kilka sekund po otwarciu gry i podmienia komplet naraz. Gdy coś się zmieniło, wysyła stronie `fresh`, a ta wczytuje się
-  od nowa przy najbliższym powrocie do menu.
+  od nowa przy najbliższym powrocie do menu. Strona w pamięci nie jest kopią `index.html`: zamiast `modulepreload` ma mapę importów,
+  która dokleja do adresu każdego modułu odcisk wydania (`stamp`).
 
 ## Dodawanie rzeczy
 
@@ -112,6 +113,7 @@ gdy strona jest w porządku. Pracę bez sieci sprawdza się w prawdziwym Chrome.
 
 `tools/serve.mjs` podaje stronę bez `modulepreload`, żeby po zmianie w kodzie wystarczyło odświeżyć. Safari trzyma takie moduły
 także po odświeżeniu i nie pyta o nie serwera, dopóki nie zamknie się karty. Test na telefonie potrafi przez to sprawdzać stary kod.
+Na żywej stronie odpowiada za to odcisk wydania w `sw.js`, a pilnuje tego `check.mjs update` na serwerze z `--live`.
 
 Gra uruchomiona z ikony to dla iPhone'a osobny program: inne okno, bez pasków Safari i z własnym zapisem. W symulatorze dodaje się
 ją przez „Udostępnij" i „Do ekranu głównego", a świeży kod wczytuje `xcrun simctl terminate <UDID> com.apple.webapp`.

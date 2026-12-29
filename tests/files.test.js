@@ -65,26 +65,35 @@ function worker(files) {
   };
 }
 
+/** Odcisk wydania z zapamiętanej strony. Musi go mieć w adresie każdy moduł, inaczej Safari po aktualizacji uruchomi te, które już zna. */
+function mark(page, list) {
+  const { imports } = JSON.parse(page.match(/<script type="importmap">(.*?)<\/script>/)[1]), [, print] = page.match(/ src="js\/main\.js\?(\w+)"/);
+  assert.deepEqual(imports, Object.fromEntries(list.map((path) => [`./${path}`, `./${path}?${print}`])));
+  assert.doesNotMatch(page, /modulepreload/, 'z pamięci nie ma po co wczytywać z wyprzedzeniem');
+  return print;
+}
+
 test('praca bez internetu: komplet plików, nowa wersja przy następnym otwarciu, sprzątanie', async () => {
   const files = { '': html, 'images/og.png': 'obrazek' };
   for (const [, path] of html.matchAll(/(?:href|src)="([^":]+)"/g)) files[path] = `${path} v1`;
   const game = worker(files);
   await game.install();
   assert.equal(game.saved.size, Object.keys(files).length - 1, 'wszystko oprócz obrazka do udostępniania');
-  await game.open('');
+  const page = await game.open(''), first = mark(page, modules());
   assert.deepEqual(game.told, [], 'pierwszy zapis i brak zmian to nie nowina');
-  for (const path of modules()) assert.equal(await game.open(path), `${path} v1`);
+  for (const path of modules()) assert.equal(await game.open(`${path}?${first}`), `${path} v1`);
 
   game.net.up = false;
-  assert.equal(await game.open(''), html, 'strona bez sieci');
-  assert.equal(await game.open('index.html?go=menu'), html);
+  assert.equal(await game.open(''), page, 'strona bez sieci');
+  assert.equal(await game.open('index.html?go=menu'), page);
   assert.equal(await game.open('js/main.js'), 'js/main.js v1', 'nieudane sprawdzanie niczego nie psuje');
 
   game.net.up = true;
   files['js/main.js'] = 'js/main.js v2';
   files[''] = html.replace('<link rel="modulepreload" href="js/scenes/menu.js">\n', '');
-  assert.equal(await game.open(''), html, 'najpierw wersja z pamięci');
+  assert.equal(await game.open(''), page, 'najpierw wersja z pamięci');
   assert.equal(await game.open('js/main.js'), 'js/main.js v2', 'a po chwili nowa');
+  assert.notEqual(mark(await game.open(''), modules().filter((path) => path !== 'js/scenes/menu.js')), first, 'nowe wydanie, nowe adresy');
   assert.ok(![...game.saved.keys()].some((url) => url.endsWith('menu.js')), 'niepotrzebny plik zniknął');
   assert.deepEqual(game.told.splice(0), ['https://pejpero.com/BlackJack/ fresh'], 'strona gry wie o nowej wersji, a inne strony z domeny nie');
 

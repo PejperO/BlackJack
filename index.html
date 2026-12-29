@@ -107,10 +107,11 @@ function help(event) {
   if (event && event.target !== window && event.target.tagName !== 'SCRIPT') return; // brak ikony to jeszcze nie awaria
   document.getElementById('help').hidden = false;
 }
-// zapisana kopia gry też mogła się popsuć, więc następna próba bierze wszystko z sieci
+// zapisana kopia gry też mogła się popsuć, więc następna próba bierze wszystko z sieci, z pominięciem pamięci przeglądarki
 function retry() {
-  var again = function () { location.reload(); };
-  if (window.caches) caches.delete('blackjack').then(again, again); else again();
+  var again = function () { location.reload(); }, files = [].slice.call(document.querySelectorAll('link[rel^=module], script[src]'));
+  var anew = function () { return Promise.all(files.map(function (el) { return fetch(el.href || el.src, { cache: 'reload' }); })); };
+  if (window.caches) caches.delete('blackjack').then(anew).then(again, again); else again();
 }
 addEventListener('error', help, true);
 </script>
