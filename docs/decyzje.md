@@ -18,6 +18,7 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   na co dzień, a fanfary nie gryzą się z akordem, który akurat gra.
 - **Poziomy w LUFS:** blackjack -14, wygrana -19, przegrana -21, żetony -23, muzyka średnio -24, kliknięcie -30, najechanie -31.
   Głuche stuki (karta, STAND, pieczątka) mają też składnik powyżej 1 kHz, bo inaczej na telefonie znikały.
+- **Bolec przedstawia się pełnym zdaniem**: „tu Bolec", „jestem Bolec". Samo „Siema, Bolec!" brzmiało, jakby tak nazywał się gracz.
 
 ## 2026-12-29, od działającej gry do gotowej
 

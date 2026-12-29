@@ -210,7 +210,7 @@ export const pl = {
     dealer: ['On nie gada. *Nigdy nie gadał.*', 'Nie zaczepiaj go. *Serio.*', 'Nikt nie widział jego twarzy. *Nawet ja.*', 'Pracuje tu od zawsze. *Dosłownie.*', 'Kiedyś mrugnął. *Do dziś się o tym mówi.*'],
     candle: ['Ciemniej i od razu *ciekawiej*.', 'Oszczędzasz na świecach? *Szanuję.*', 'Zgaś wszystkie, a zobaczysz... *a nie, nic nie zobaczysz*.'],
     welcome: {
-      first: ['Siema, *Bolec* jestem. Klikaj *ROZDAJ*, a ja podpowiem.'],
+      first: ['Siema, jestem *Bolec*. Klikaj *ROZDAJ*, a ja podpowiem.'],
       any: [
         'Postaw coś i *ROZDAJ*. Będę patrzył ci na ręce.', 'Znowu ty! Krupier się ucieszył. *Po swojemu.*', 'Stawka, *ROZDAJ*, reszta to matma.', 'Bolec na posterunku. *Rozdawaj!*',
         'Dziś uczymy się *wygrywać mądrze*.', 'Krzesło jeszcze ciepłe. *Siadaj.*',
@@ -221,7 +221,7 @@ export const pl = {
       graduate: ['No to teraz *na serio*. Klikaj *ROZDAJ*.', 'Teoria za nami. *Stawka i jazda!*'],
     },
     lesson: {
-      goal: ['Siema, *Bolec!* Kto bliżej *21*, ten bierze monety.'],
+      goal: ['Siema, tu *Bolec!* Kto bliżej *21*, ten bierze monety.'],
       values: ['Ile warte są karty? *Dotknij i zobacz.*'],
       number: ['Zwykła karta: *tyle, ile na niej stoi*.'],
       face: ['Walet, dama, król: *każdy po 10*.'],
