@@ -43,7 +43,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - Wyjątek w pętli albo w scenariuszu łapie `recover` w `main.js` i stawia scenę od nowa z zapisu. Błędów nie widać przez to gołym
   okiem, ale trafiają do konsoli, a `check.mjs` pilnuje, żeby konsola była czysta.
 - `sw.js` nie ma własnej listy plików: czyta odnośniki z `index.html`, w tym `modulepreload`. Nowe pliki pobiera w całości
-  dopiero kilka sekund po otwarciu gry i podmienia komplet naraz, więc nowa wersja pokazuje się przy następnym wejściu.
+  dopiero kilka sekund po otwarciu gry i podmienia komplet naraz. Gdy coś się zmieniło, wysyła stronie `fresh`, a ta wczytuje się
+  od nowa przy najbliższym powrocie do menu.
 
 ## Dodawanie rzeczy
 

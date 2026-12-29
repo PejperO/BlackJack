@@ -112,6 +112,8 @@ function transition(dt) {
   if (!change.done && change.age > SHUT) {
     change.done = true;
     change.age = SHUT;
+    // za zasuniętą kurtyną wchodzi też nowa wersja gry, więc nikomu nie przerywa ręki
+    if (fresh && change.next === 'menu' && name !== 'splash') { stopped = true; location.reload(); return 1; }
     show(change.next, change.options);
   }
   if (change.age > SHUT + 0.62) game.change = null;
@@ -189,6 +191,10 @@ canvas.addEventListener('wheel', (event) => { touched = performance.now(); curre
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) audio.sleep(); else if (audio.ctx) audio.unlock(); });
 for (const type of ['focus', 'pageshow', 'storage']) addEventListener(type, comeBack);
+
+// sw.js daje znać, że w pamięci leży już nowa wersja
+let fresh = false;
+navigator.serviceWorker?.addEventListener('message', ({ data }) => { if (data === 'fresh') fresh = true; });
 
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
   // skróty dla testów, a bez pracy offline, żeby przy zmianach nie wracały stare pliki

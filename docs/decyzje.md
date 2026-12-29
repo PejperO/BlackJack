@@ -17,6 +17,9 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   `index.html` jest celowo w starym JavaScripcie, bo ma zadziałać tam, gdzie reszta nie działa.
 - **Po sześciu godzinach przerwy zaczyna się nowe posiedzenie.** Na telefonie grę się zamyka, zamiast klikać PODSUMUJ, więc jeden
   paragon potrafił zbierać ręce z całego tygodnia. Przerwana ręka czeka mimo to.
+- **Nowa wersja wchodzi przy powrocie do menu.** Wcześniej poprawkę było widać dopiero przy drugim otwarciu gry. Teraz `sw.js`
+  mówi stronie, że pobrał coś nowego, a ta wczytuje się od nowa za zasuniętą kurtyną. Ręki nikomu nie przerywa, a okienka
+  „odśwież stronę" nie trzeba.
 - **Zdrapka jest zapisana, zanim ktoś ją zdrapie.** Wcześniej wyjście i powrót losowały nową, więc dało się wybrać najlepszą.
 
 ## 2026-12-29, gra na żywo

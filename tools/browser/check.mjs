@@ -5,7 +5,8 @@
  * Bez nazw sprawdza wszystko w obu. Zestawy idą równolegle, całość trwa około pół minuty.
  */
 import { spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Chrome } from './chrome.mjs';
@@ -16,9 +17,11 @@ const TABLE = 'dev.scenes.table';
 const args = process.argv.slice(2), at = args.indexOf('--shots'), shots = at < 0 ? null : resolve(args.splice(at, 2)[1]);
 if (shots) mkdirSync(shots, { recursive: true });
 
-/** Serwer gry na podanym porcie. */
-async function serve(port) {
-  const server = spawn(process.execPath, [fileURLToPath(new URL('../serve.mjs', import.meta.url)), String(port)], { stdio: 'ignore' });
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+
+/** Serwer gry na podanym porcie. root: skąd bierze pliki. */
+async function serve(port, root = ROOT) {
+  const server = spawn(process.execPath, [join(root, 'tools/serve.mjs'), String(port)], { stdio: 'ignore' });
   process.once('exit', () => server.kill());
   for (let i = 0; i < 60; i++) { try { await fetch(`http://localhost:${port}/`); return server; } catch { await sleep(50); } }
   throw new Error(`serwer na porcie ${port} nie wstał`);
@@ -306,6 +309,33 @@ async function rescue({ page, url, ok, shot }) {
   await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 }
 
+/** Nowa wersja na serwerze: wchodzi przy powrocie do menu, a nie dopiero przy następnym otwarciu gry. */
+async function update({ page, ok, port }) {
+  const copy = mkdtempSync(join(tmpdir(), 'blackjack-copy-')), url = `http://localhost:${port + 1}/`, words = join(copy, 'js/i18n/pl.js');
+  for (const path of ['js', 'icons', 'tools/serve.mjs', 'index.html', 'style.css', 'sw.js', 'manifest.webmanifest']) cpSync(join(ROOT, path), join(copy, path), { recursive: true });
+  const server = await serve(port + 1, copy), title = () => page.eval("import('./js/i18n/index.js').then(({ t }) => t('ui.deal'))");
+  try {
+    await page.open(`${url}?lang=pl`);
+    await page.eval('dev.offline(true)');
+    writeFileSync(words, readFileSync(words, 'utf8').replace("deal: 'ROZDAJ'", "deal: 'NOWOŚĆ'"));
+    await page.reload();
+    await page.ready();
+    const before = await title();
+    await page.tap(195, 300);
+    await page.press('tile-wild');
+    await page.scene('table');
+    await sleep(7500); // sw.js zagląda na serwer po sześciu sekundach
+    ok('w trakcie gry nic się nie zmienia', before === 'ROZDAJ' && await title() === 'ROZDAJ' && await page.eval('dev.now()') === 'table');
+    await page.press('exit');
+    await page.until("typeof dev === 'object' && dev.now() === 'splash'");
+    ok('po wyjściu do menu działa już nowa wersja', await title() === 'NOWOŚĆ');
+    await page.eval('dev.offline(false)');
+  } finally {
+    server.kill();
+    rmSync(copy, { recursive: true, force: true });
+  }
+}
+
 /* ---------- przebieg ---------- */
 
 // najdłuższe, czyli stół i Wstecz, idą osobno, a reszta zestawów trwa mniej więcej tyle co one
@@ -317,6 +347,7 @@ const PORT = 8031, SETS = [
   ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
   ['chrome', Chrome, {}, [rescue]],
+  ['chrome', Chrome, {}, [update], PORT + 2],
   ['safari', Safari, {}, [table]],
   ['safari', Safari, {}, [retreat]],
   ['safari', Safari, {}, [visit, cheat, summary]],

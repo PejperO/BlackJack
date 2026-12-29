@@ -43,13 +43,13 @@ test('gra nie sięga do obcych serwerów i nie wpisuje kolorów z ręki', () => 
 
 /** Udaje przeglądarkę wokół sw.js: pamięć, sieć i zdarzenia. */
 function worker(files) {
-  const saved = new Map(), on = {}, wait = [], scope = 'https://pejpero.com/BlackJack/', href = (key) => new URL(key.url || key, scope).href.split('?')[0];
+  const saved = new Map(), on = {}, wait = [], told = [], scope = 'https://pejpero.com/BlackJack/', href = (key) => new URL(key.url || key, scope).href.split('?')[0];
   const cache = {
     put: async (key, value) => { saved.set(href(key), await value.text()); }, match: async (key) => (saved.has(href(key)) ? new Response(saved.get(href(key))) : undefined),
     keys: async () => [...saved.keys()].map((url) => ({ url })), delete: async (key) => saved.delete(href(key)),
   };
   const asked = [], net = { up: true };
-  const self = { addEventListener: (type, listener) => { on[type] = listener; }, skipWaiting() {}, registration: { scope }, location: new URL(`${scope}sw.js`), clients: { claim: async () => {} } };
+  const self = { addEventListener: (type, listener) => { on[type] = listener; }, skipWaiting() {}, registration: { scope }, location: new URL(`${scope}sw.js`), clients: { claim: async () => {}, matchAll: async () => [scope, 'https://pejpero.com/'].map((url) => ({ url, postMessage: (text) => told.push(`${url} ${text}`) })) } };
   const fetch = async (key) => {
     const path = href(key).slice(scope.length);
     asked.push(path);
@@ -59,7 +59,7 @@ function worker(files) {
   new Function('self', 'caches', 'fetch', 'setTimeout', read('sw.js'))(self, { open: async (name) => { assert.equal(name, 'blackjack'); return cache; } }, fetch, (done) => done());
   const event = (more = {}) => ({ ...more, waitUntil: (promise) => wait.push(promise), respondWith(answer) { this.answer = answer; } });
   return {
-    saved, asked, net,
+    saved, asked, net, told,
     install: async () => { on.install(event()); await Promise.all(wait.splice(0)); },
     open: async (path) => { const e = event({ request: { method: 'GET', url: scope + path } }); on.fetch(e); const answer = await e.answer; await Promise.all(wait.splice(0)); return answer?.text(); },
   };
@@ -71,6 +71,8 @@ test('praca bez internetu: komplet plików, nowa wersja przy następnym otwarciu
   const game = worker(files);
   await game.install();
   assert.equal(game.saved.size, Object.keys(files).length - 1, 'wszystko oprócz obrazka do udostępniania');
+  await game.open('');
+  assert.deepEqual(game.told, [], 'pierwszy zapis i brak zmian to nie nowina');
   for (const path of modules()) assert.equal(await game.open(path), `${path} v1`);
 
   game.net.up = false;
@@ -84,9 +86,11 @@ test('praca bez internetu: komplet plików, nowa wersja przy następnym otwarciu
   assert.equal(await game.open(''), html, 'najpierw wersja z pamięci');
   assert.equal(await game.open('js/main.js'), 'js/main.js v2', 'a po chwili nowa');
   assert.ok(![...game.saved.keys()].some((url) => url.endsWith('menu.js')), 'niepotrzebny plik zniknął');
+  assert.deepEqual(game.told.splice(0), ['https://pejpero.com/BlackJack/ fresh'], 'strona gry wie o nowej wersji, a inne strony z domeny nie');
 
   delete files['style.css'];
   files['js/main.js'] = 'js/main.js v3';
   await game.open('');
   assert.equal(await game.open('js/main.js'), 'js/main.js v2', 'niepełny komplet nie wchodzi do pamięci');
+  assert.deepEqual(game.told, []);
 });
