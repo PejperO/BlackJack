@@ -25,6 +25,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   widzieć, kto wygrał, więc zostaje samo „18".
 - **Bolec nie siedzi na liście rąk.** W pionie zasłaniał karty, a przy krótkiej grze nie było czego przewinąć, żeby odszedł.
   Teraz schodzi po przeczytanym dymku, a stuknięcie w liczbę na paragonie przywołuje go z wyjaśnieniem tej liczby.
+- **Bolec ustępuje kilku rękom.** W pionie się schyla, w poziomie odsuwa w bok. Przy czterech rękach na laptopie jego dzwonek
+  zasłaniał minus i „-500" wyglądało jak wygrana.
 
 ## 2026-12-29, po uwagach do testu stylu
 

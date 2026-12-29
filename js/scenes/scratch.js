@@ -117,10 +117,10 @@ export class Scratch {
   }
 
   draw(s, ui) {
-    const { table, ticket: { fields, total } } = this, { at, joker } = table;
+    const { table, ticket: { fields, total } } = this, { at } = table;
     s.tint(0, 0, s.w, s.h, DARKER).tint(0, 0, s.w, s.h, DARKER, 0.5);
     table.drawJoker(s);
-    joker.drawSpeech(s, at.bubble, at.joker[1] + 10);
+    table.drawSpeech(s);
     const x = this.x, y = this.y - Math.round(this.drop.value * (this.h + 40)), sub = t(`ticket.${this.kind}`, { n: TICKET_EVERY });
     const base = paper(this.w, this.h, t('ticket.title'), sub, this.fields);
     s.shadow(base, x + 3, y + 5).blit(base, x, y);

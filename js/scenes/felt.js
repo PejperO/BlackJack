@@ -263,7 +263,7 @@ export class Felt {
     this.house.update(dt);
     this.candles.update(dt);
     this.joker.update(dt);
-    this.duck.target = this.hands.length > 1 && !this.exhibit ? 1 : 0;
+    this.duck.target = this.leeway;
     this.duck.update(dt);
     for (const name of ['shine', 'bright', 'gloom']) this[name] = Math.max(0, this[name] - dt);
     for (const hand of this.piles) {
@@ -319,10 +319,24 @@ export class Felt {
     small7.draw(s, text, left + 4, y + 16, 'g4');
   }
 
-  /** Gdy na stole leży kilka rąk, Bolec w pionie schyla się, żeby ich nie zasłaniać. */
-  drawJoker(s) {
-    const { at: { joker: [x, y], jokerFrom, portrait, panelY } } = this, duck = portrait ? this.duck.value : 0;
-    this.joker.draw(s, x - duck * 6, y + duck * 13, jokerFrom, { clip: [0, 0, s.w, panelY] });
+  /** Ile pikseli Bolec ustępuje, gdy na stole leży kilka rąk: w pionie się schyla, w poziomie odsuwa w bok. */
+  get leeway() {
+    const { at, hands } = this;
+    if (hands.length < 2 || this.exhibit) return 0;
+    return at.portrait ? 13 : Math.max(0, at.joker[0] + 50 - Math.min(...hands.map(({ x }) => x)));
+  }
+
+  /** Gdzie teraz jest twarz Bolca. */
+  get face() {
+    const { at: { joker: [x, y], portrait } } = this, by = Math.round(this.duck.value);
+    return portrait ? [x - (by >> 1), y + by] : [x - by, y];
+  }
+
+  drawJoker(s) { this.joker.draw(s, ...this.face, this.at.jokerFrom, { clip: [0, 0, s.w, this.at.panelY] }); }
+
+  drawSpeech(s) {
+    const { at: { bubble, joker }, face: [x, y] } = this, { tailAt } = bubble;
+    this.joker.drawSpeech(s, tailAt ? { ...bubble, tailAt: Math.max(16, tailAt + x - joker[0]) } : bubble, y + 10);
   }
 
   /** Wszystko, co lata nad stołem: żetony, liczby, napisy i dymki. */
@@ -335,7 +349,7 @@ export class Felt {
       royal10.center(s, text, x, y - up, ink);
     }
     if (this.whisper) drawWhisper(s, this.whisper, at.cx, Math.max(at.arcY - 15, at.dealerTop + 25));
-    this.joker.drawSpeech(s, at.bubble, at.joker[1] + 10);
+    this.drawSpeech(s);
     if (this.banner) {
       const { lines, age, look, hold, top } = this.banner;
       if (!drawBanner(s, lines, at.cx, (at.dealerY + CARD_H + at.playerY) / 2, age, { map: look, hold, top })) this.banner = null;
@@ -350,7 +364,7 @@ export class Felt {
       this.fx.hearts(at.shuffler[0] + 14, at.shuffler[1] - 12);
       return 'cat';
     }
-    if (this.joker.hit(...at.joker, x, y)) { this.joker.poke(150); return 'joker'; }
+    if (this.joker.hit(...this.face, x, y)) { this.joker.poke(150); return 'joker'; }
     const card = this.piles.flatMap((hand) => hand.cards).reverse().find((actor) => actor.contains(x, y));
     if (card) { card.bump(120); audio.play('land'); return 'card'; }
     const candle = this.candles.hit(at.candles, x, y);

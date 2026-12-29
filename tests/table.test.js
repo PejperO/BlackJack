@@ -216,6 +216,17 @@ test('stawka: żetony, limit portfela i czyszczenie', async () => {
   assert.equal(stage.game.seat.round.bet, 10);
 });
 
+test('Bolec ustępuje miejsca czterem rękom na każdym szerokim ekranie', async () => {
+  for (const device of WIDE) {
+    const stage = await sit('8♠ 6♥ 8♦ 10♦ 8♣ 8♥ 2♠ 3♦ 5♣ 4♠ 2♥ 10♣ 9♥ 3♣ 9♦', { school: true, balance: 5000, device }), { scene } = stage;
+    await play(stage, 'deal', 'split', 'split', 'split', 'hit', 'hit');
+    await stage.run(1.5, { draw: 10 });
+    assert.equal(scene.hands.length, 4);
+    assert.ok(scene.joker.here && scene.face[0] >= stage.screen.safe.left + 25, `${device[0]}: Bolec za ekranem`);
+    assert.ok(scene.face[0] + 46 <= Math.min(...scene.hands.map(({ x }) => x)), `${device[0]}: Bolec zasłania pierwszą rękę`);
+  }
+});
+
 test('na co nie stać, tego nie da się kliknąć', async () => {
   const stage = await sit('8♠ 6♥ 8♦ 10♦', { balance: 60, bet: 50 });
   await play(stage, 'deal');
