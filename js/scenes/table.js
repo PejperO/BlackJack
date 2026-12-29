@@ -1,568 +1,623 @@
 /*
- * Stół. W teście stylu da się już zagrać rękę: obstawić, dobierać, stać i podwajać.
- * Rozdzielanie par, dokładne szanse i podsumowanie dojdą w pełnej grze.
+ * Stół: prowadzi rozdanie od stawki do wypłaty. Zasady i portfel ma game/seat.js, salę i efekty felt.js.
+ * Fazy: bet (stawka, także zaraz po wyniku), busy (lecą karty), insurance (krupier pyta), play (ruch gracza).
  */
-import { CardActor } from '../actors/card.js';
-import { Shuffler } from '../actors/cat.js';
-import { JokerActor } from '../actors/joker.js';
-import { CARD_H, CARD_W } from '../art/cards.js';
-import { CHIPS, COIN, change, chipSide, chipTop } from '../art/chips.js';
+import { CARD_H } from '../art/cards.js';
+import { CHIPS, COIN, change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
-import { Particles, drawBanner, rays } from '../art/fx.js';
-import { CANDLE, FLAMES, lamp } from '../art/props.js';
-import { curtain, glow, panel, table, valance, wallpaper } from '../art/room.js';
-import { badge, button, drawBubble, plaque } from '../art/ui.js';
+import { TICKET_ICON } from '../art/ticket.js';
+import { button, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
-import { Clock, Spring } from '../core/anim.js';
-import { freshDeck, roughOdds, total, worth } from '../game/rough.js';
-import { C, swap } from '../gfx/palette.js';
+import { Spring } from '../core/anim.js';
+import { cameo, hint, insuranceQuip, money, reaction, verdict, welcome } from '../game/coach.js';
+import { spell, total } from '../game/deck.js';
+import { insuranceOdds } from '../game/odds.js';
+import { TICKET_EVERY } from '../game/seat.js';
+import { find, quip, t } from '../i18n/index.js';
+import { DARKER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
+import { corner } from './corner.js';
+import { Felt, LOOKS, pile, tops } from './felt.js';
+import { Scratch } from './scratch.js';
 
-const LIMITS = { min: 10, max: 500 };
-const tops = CHIPS.map(chipTop);
-const sides = CHIPS.map((chip) => [0, 3, 5].map((turn) => chipSide(chip, turn)));
-const LAMP = lamp();
-const LOOKS = { lose: swap({ g: 'n' }), bust: swap({ g: 'r', r: 'n' }), push: swap({ g: 'b', r: 'b' }) };
-const MOVES = [
-  { id: 'hit', ramp: 'e', label: 'HIT', sub: 'dobierz', keys: ['h'] },
-  { id: 'stand', ramp: 'r', label: 'STAND', sub: 'zostań', keys: ['s'] },
-  { id: 'double', ramp: 'g', label: 'DOUBLE', sub: 'podwój', keys: ['d'] },
-  { id: 'split', ramp: 'b', label: 'SPLIT', sub: 'rozdziel', keys: ['p'] },
-];
-const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+const MOVES = [['hit', 'e', 'h'], ['stand', 'r', 's'], ['double', 'g', 'd'], ['split', 'b', 'p']];
+const MUTE = { button: () => ({ hot: false, down: false }), announce() {} };
+const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `-${-n}` : '0');
 
-const TIPS = {
-  hit: ['No, ja bym klikał *HIT*.', '*HIT*, śmiało. Stanie tu to proszenie się o kłopoty.', 'Dobieraj, *HIT*. Matma nie gryzie.'],
-  stand: ['Stój, *STAND*. Niech krupier się poci.', 'Ręce przy sobie i *STAND*.', '*STAND*. Teraz jego problem.'],
-  double: ['*DOUBLE!* Takich okazji się nie przepuszcza.', 'Podwajaj, *DOUBLE*, póki gorące!'],
-};
-const VERDICTS = {
-  goodWin: ['No i *tak się to robi*. Książkowo.', 'Statystyka się kłania. *Piękny ruch.*'],
-  goodLoss: ['Uuaa, nie pykło! Ale *statystyka mówi*, że zrobiłeś dobrze.', 'Pech, nie błąd. Zagrałbym *tak samo*.'],
-  badWin: ['Udało się, ale to *czyste szczęście*. Nieładnie.', 'Wygrana jest, ale *ruch był zły*. Ja to widziałem.'],
-  badLoss: ['No, *zbambusiłeś*. Było słuchać Jokera.', 'I po co to było? *Matma ostrzegała.*'],
-  blackjack: ['*BLACKJACK!* Tego się nie uczy, to się ma.'],
-  push: ['Remis. *Nikt nie płacze*, gramy dalej.'],
-};
-
-export class Table {
+export class Table extends Felt {
   constructor(game) {
-    this.game = game;
-    this.clock = new Clock();
-    this.fx = new Particles();
-    this.shuffler = new Shuffler();
-    this.joker = new JokerActor();
-    this.balance = 1000;
-    this.shownBalance = 1000;
-    this.bet = 50;
+    super(game);
     this.pop = new Spring(0, { stiffness: 300, damping: 11 }); // podskok licznika monet
-    this.reset();
-  }
-
-  reset() {
-    this.player = { cards: [], shown: null, tone: 'neutral' };
-    this.dealer = { cards: [], shown: null, tone: 'neutral' };
-    this.old = [];
+    this.flying = new Set();
     this.phase = 'bet';
-    this.banner = null;
-    this.odds = null;
-    this.stake = 0;
-    this.labels = [];
-    this.shine = 0;
+    this.shown = this.staked = 0;
+    this.voice = '';
   }
 
-  get busy() {
-    return this.clock.busy || this.fx.busy || this.joker.busy || this.shuffler.busy || Boolean(this.banner) || this.pop.moving
-      || [...this.player.cards, ...this.dealer.cards, ...this.old].some((card) => card.moving);
-  }
+  get seat() { return this.game.seat; }
 
-  enter({ school = false } = {}) {
-    this.clock.clear();
-    this.reset();
-    this.school = school;
-    this.joker.hush();
-    this.joker.show.jump(0);
-    this.place();
-    if (school) {
-      this.clock.wait(500).then(() => {
-        this.joker.enter();
-        this.joker.say('Postaw coś i klikaj *ROZDAJ*. Będę patrzył ci na ręce.', 'smug', this.at.bubble);
-      });
-    }
-  }
+  get busy() { return super.busy || this.pop.moving || this.flying.size > 0 || Boolean(this.paper?.busy); }
 
-  leave() { this.clock.clear(); }
-
-  /* ---------- układ i tło ---------- */
-
-  resize(screen) {
-    this.screen = screen;
-    const { w, h, portrait } = screen, at = this.at = {};
-    const s = this.back = new Surface(w, h);
-    if (portrait) {
-      const tight = h < 318;
-      Object.assign(at, { row1: tight ? 27 : 31, row2: tight ? 22 : 25, arcY: tight ? 32 : 42, sag: 13 });
-      at.panelY = h - (at.row1 + at.row2 + 17);
-      at.dealerY = at.arcY + 14;
-      at.shuffler = [w - 45, at.arcY + 3];
-      wallpaper(s, 0, 0, w, at.arcY + 24);
-    } else {
-      Object.assign(at, { row1: 31, row2: 0, arcY: 33, sag: 20, panelY: h - 46 });
-      at.dealerY = Math.round(at.arcY + 11 + Math.max(0, (at.panelY - at.arcY - 146) * 0.35));
-      at.shuffler = [w - 104, at.arcY + 8];
-      wallpaper(s, 0, 0, w, at.arcY + 30);
-      for (const x of [66, w - 128]) glow(s, x + 4, at.arcY - 16, 30, 30, { soft: 1, strength: 0.8 });
-    }
-    table(s, {
-      arcY: at.arcY, sag: at.sag, bottom: at.panelY,
-      light: { x: w / 2, y: (at.dealerY + at.panelY) / 2, rx: portrait ? w * 0.62 : w * 0.42, ry: (at.panelY - at.arcY) * 0.56 },
-    });
-    if (this.felt) s.px.forEach((c, i) => { s.px[i] = this.felt[c]; });
-    panel(s, at.panelY, h - at.panelY);
-
-    this.front = null;
-    if (!portrait) {
-      const side = curtain(44, at.panelY + 1, 0.6);
-      this.front = new Surface(w, h).blit(side, 0, 0).blit(side, w - side.w, 0, { flipX: true }).blit(valance(w, 12), 0, 0);
-      // panel przykrywa dół kotar
-    }
-    this.place();
-  }
-
-  /** Miejsca zależne od trybu: w Szkółce z boku stoi Joker. */
-  place() {
-    if (!this.screen) return;
-    const { at, school, screen: { w, h, portrait } } = this;
-    at.cx = Math.round(w / 2) + (school ? (portrait ? 8 : 16) : 0);
-    if (portrait) {
-      const free = at.panelY - at.dealerY - CARD_H * 2, corner = school ? 68 : 8;
-      at.playerY = at.dealerY + CARD_H + Math.max(8, Math.min(30, Math.round((free - corner) * (school ? 0.8 : 0.55))));
-      at.joker = [25, at.panelY - 27];
-      at.jokerFrom = [-76, 14];
-      at.bubble = w - 78 - 18;
-      at.bubbleBox = [78, Math.min(at.panelY - 60, at.playerY + CARD_H + 7)];
-      at.tail = { tail: 'left', tailAt: 26 };
-      at.stack = [w - 30, at.playerY + CARD_H - 30];
-    } else {
-      at.playerY = at.panelY - CARD_H - 7;
-      at.joker = [76, at.panelY - 26];
-      at.jokerFrom = [-70, 12];
-      at.bubble = Math.min(132, Math.round(w / 2) - 116);
-      at.bubbleBox = [50, at.arcY + 13];
-      at.tail = { tail: 'down', tailAt: 34 };
-      at.stack = [at.cx + 104, at.playerY + CARD_H - 16];
-    }
-    at.spawn = [at.shuffler[0] - 4, at.shuffler[1] + 2];
-    at.balance = [4, 4];
+  enter({ school = false, graduate = false } = {}) {
+    const { seat } = this, first = !seat.store.get('met');
+    this.settleDown();
+    this.clean();
+    this.candles.light();
+    Object.assign(this, { school, paper: null, tip: null, aside: false, keep: false, asked: 0 });
+    this.joker.vanish();
+    this.shown = seat.balance;
+    this.staked = seat.bet;
+    this.open('bet');
+    const hello = graduate ? { topic: 'welcome.graduate', mood: 'happy' } : welcome(seat, { first });
+    this.warm();
+    if (seat.playing) this.resume();
     this.arrange(true);
-    this.joker.setWidth(at.bubble);
+    if (seat.broke) { this.rescue(); return; }
+    if (!school) { if (seat.playing) this.proceed(); return; }
+    seat.store.set({ met: true });
+    this.clock.wait(450).then(() => {
+      this.joker.enter();
+      this.joker.quip(hello);
+      return this.clock.wait(seat.playing ? 2400 : 0);
+    }).then(() => { if (seat.playing && this.phase === 'busy') this.proceed(); });
   }
 
-  /** Rozkłada karty rąk; sprężyny dowiozą je na miejsce. */
-  arrange(now = false) {
-    const lay = (hand, y, wide) => {
-      const n = hand.cards.length, step = n < 2 ? 0 : Math.min(n === 2 ? wide : 20, Math.floor(74 / (n - 1)));
-      const left = Math.round(this.at.cx - (CARD_W + step * (n - 1)) / 2);
-      hand.right = left + CARD_W + step * (n - 1);
-      hand.y = y;
-      hand.cards.forEach((card, i) => {
-        card.moveTo(left + i * step, y);
-        if (now) { card.x.jump(card.x.target); card.y.jump(y); }
-      });
-    };
-    lay(this.dealer, this.at.dealerY, CARD_W + 3);
-    lay(this.player, this.at.playerY, 24);
+  leave() { super.leave(); this.settleDown(); }
+
+  /** Przerywa animacje, które dotyczą tylko wyglądu, i pokazuje stan końcowy. */
+  settleDown() {
+    this.clock.clear();
+    this.flying.clear();
+    this.chips?.clear();
+    this.pop.jump(0);
+    this.shown = this.seat.balance;
   }
+
+  /** Ręka przerwana zamknięciem strony wraca na stół dokładnie taka, jaka była. */
+  resume() {
+    const { round } = this.seat;
+    this.hands = round.hands.map(({ cards }) => { const hand = pile(); this.put(hand, cards); return hand; });
+    this.put(this.dealer, round.dealer, 1);
+    this.active = round.active;
+    this.focused = round.hands.length > 1;
+    this.pot = round.stake;
+    this.open('busy');
+  }
+
+  open(phase) {
+    this.phase = phase;
+    this.hurry = false;
+    this.guard = this.game.time + 0.35; // palec, który stukał w poprzedni guzik, nie trafi przypadkiem w nowy
+  }
+
+  /** Muzyka gęstnieje z każdą wygraną z rzędu. */
+  warm() { audio.scene('table', Math.max(0, Math.min(3, this.seat.session.streak - 1))); }
+
+  /** Dotknięcie w trakcie rozdawania przyspiesza karty. */
+  rush() { if (this.phase === 'busy') this.hurry = true; }
+
+  /* ---------- stawka ---------- */
+
+  chip(i, box) {
+    if (this.phase !== 'bet' || this.game.time < this.guard) return;
+    const changed = this.seat.raise(CHIPS[i].value);
+    if (!changed) { audio.play('push'); return; }
+    const [x, y] = this.at.stack, from = [box[0] + 13, box[1] + 14], bet = this.seat.bet;
+    audio.play('chip');
+    this.toss(i, from, [x + 11, y - Math.min(8, change(this.staked).length) * 4], 200).then(() => { this.staked = Math.max(this.staked, Math.min(bet, this.seat.bet)); });
+  }
+
+  clearBet() {
+    if (this.phase !== 'bet' || this.game.time < this.guard) return;
+    this.seat.clearBet();
+    this.staked = this.seat.bet;
+    audio.play('chip');
+  }
+
+  async deal() {
+    const { seat, school } = this;
+    if (this.phase !== 'bet' || this.game.time < this.guard || this.paper) return;
+    if (seat.broke) { this.rescue(); return; }
+    this.settleDown();
+    const all = seat.bet === seat.balance && seat.bet >= 200, events = seat.deal(this.deck());
+    this.sweep();
+    this.open('busy');
+    this.staked = this.pot = seat.round.bet;
+    this.shown -= seat.round.bet;
+    this.voice = '';
+    this.tip = null;
+    this.keep = all && !school;
+    if (school) this.joker.hush();
+    else if (all) this.speak({ topic: 'wild.allin', mood: 'shock' });
+    else this.joker.leave();
+    this.cat.shuffle();
+    this.house.feel('calm', 0);
+    audio.play('chip');
+    await this.clock.wait(this.gone.length ? 330 : 240);
+    await this.run(events);
+  }
+
+  /** Ustawiona talia do testów; undefined to uczciwe tasowanie. */
+  deck() { return this.game.rig?.(); }
 
   /* ---------- przebieg ręki ---------- */
 
-  chip(i) {
-    if (this.phase !== 'bet') return;
-    const next = Math.min(LIMITS.max, this.bet + CHIPS[i].value, this.balance);
-    audio.play(next === this.bet ? 'push' : 'chip');
-    this.bet = next;
+  async run(events) {
+    for (const event of events) { await this.beat(event); await STEPS[event.type](this, event); }
+    if (this.seat.playing) { await this.clock.wait(270); this.proceed(); }
   }
 
-  clearBet() { if (this.phase === 'bet') { this.bet = LIMITS.min; audio.play('chip'); } }
+  /** Pauza przed zdarzeniem. Korzysta z niej samouczek. */
+  beat() {}
 
-  async deal() {
-    if (this.phase !== 'bet' || this.bet > this.balance) return;
-    this.sweep();
-    this.phase = 'deal';
-    this.banner = null;
-    this.joker.hush();
-    if (!this.school) this.joker.leave();
-    this.good = true;
-    this.stake = this.bet;
-    this.balance -= this.bet;
-    this.shownBalance = this.balance;
-    this.deck = freshDeck();
-    this.shuffler.shuffle();
-    audio.play('chip');
-    await this.clock.wait(this.old.length ? 330 : 240);
-    await this.give(this.player);
-    await this.give(this.dealer);
-    await this.give(this.player);
-    await this.give(this.dealer, { hidden: true });
-    await this.clock.wait(260);
-    if (total(this.player.cards.map((c) => c.card)).sum === 21) return this.finish();
-    if (total(this.dealer.cards.map((c) => c.card)).sum === 21) return this.finish();
-    this.turn();
-  }
-
-  /** Karta z szuflera na stół. */
-  async give(hand, { hidden = false } = {}) {
-    const actor = new CardActor(this.deck.pop(), ...this.at.spawn);
-    hand.cards.push(actor);
-    this.arrange();
-    audio.play('slide');
-    actor.bump(120);
-    this.clock.wait(250).then(() => {
-      audio.play('land');
-      this.fx.puff(actor.x.target, actor.y.target + CARD_H - 2, CARD_W);
-      return hidden ? null : this.reveal(hand, actor);
-    });
-    await this.clock.wait(hidden ? 150 : 210); // następna karta rusza, zanim ta się odwróci
-  }
-
-  async reveal(hand, actor) {
-    audio.play('flip');
-    await actor.flip(this.clock);
-    const open = hand.cards.filter((card) => card.turn >= 1).map((card) => card.card), sum = total(open);
-    hand.shown = sum.soft && sum.sum < 21 && open.length > 1 ? `${sum.sum - 10}/${sum.sum}` : String(sum.sum);
-    hand.pop = 1;
-    if (hand === this.player) audio.play('count', this.player.cards.length - 1);
+  proceed() {
+    if (this.seat.round.phase === 'insurance') this.ask();
+    else this.turn();
   }
 
   turn() {
-    this.phase = 'play';
-    const mine = this.player.cards.map((c) => c.card);
-    if (this.school) {
-      this.odds = roughOdds(mine, this.dealer.cards[0].card);
-      if (mine.length > 2 && this.odds.best === 'double') this.odds.best = this.odds.hit.ev > this.odds.stand.ev ? 'hit' : 'stand';
-      this.joker.say(pickOne(TIPS[this.odds.best]), this.odds.best === 'double' ? 'happy' : 'smug', this.at.bubble);
-    } else {
-      this.odds = roughOdds(mine, this.dealer.cards[0].card, 500);
-    }
+    const { seat, school } = this, { round } = seat, hand = this.hands[this.active], { cards } = round.hand;
+    this.open('play');
+    this.voice = [round.hands.length > 1 ? t('voice.split', { n: round.active + 1, of: round.hands.length }) : '',
+      t('voice.hand', { cards: spell(cards), sum: total(cards).sum, up: round.up.rank })].join(' ');
+    if (school) this.advise(hand);
   }
 
-  async move(id) {
-    if (this.phase !== 'play') return;
-    const { odds } = this;
-    // w tym teście za zły ruch uznajemy stratę ponad 8% stawki względem najlepszego
-    if (odds && odds[id].ev < odds[odds.best].ev - 0.08) this.good = false;
-    this.phase = 'wait';
-    this.odds = null;
-    this.joker.hush();
-    if (id === 'double') {
-      this.balance -= this.stake;
-      this.shownBalance = this.balance;
-      this.stake *= 2;
-      audio.play('chip');
-    }
-    if (id !== 'stand') {
-      await this.give(this.player);
-      await this.clock.wait(330);
-    }
-    const { sum } = total(this.player.cards.map((c) => c.card));
-    if (sum > 21) return this.finish();
-    if (id === 'hit' && sum < 21) return this.turn();
-    return this.dealerTurn();
+  /** Szkółka: procenty przy kartach i rada w dymku. */
+  advise(hand) {
+    const { advice, round } = this.seat, line = hint(round, advice), percent = (p) => `${t('ui.bust')} ${Math.round(p * 100)}%`;
+    if (advice.bust > 0) Object.assign(hand, { note: percent(advice.bust), ink: advice.bust > 0.5 ? 'r5' : 'i2' });
+    Object.assign(this.dealer, { note: percent(advice.dealerBust), ink: advice.dealerBust > 0.35 ? 'e5' : 'i2' });
+    this.tip = { text: quip(line.topic, line.params), mood: line.mood };
+    this.joker.enter();
+    this.joker.say(this.tip.text, this.tip.mood);
   }
 
-  async dealerTurn() {
+  async act(move) {
+    const { seat, school } = this;
+    if (this.phase !== 'play' || !seat.options()[move]) return;
+    const events = seat.act(move), { grade } = seat.notes.at(-1);
+    this.open('busy');
+    this.tip = null;
+    for (const hand of this.piles) hand.note = '';
+    if (school) this.react(grade);
+    if (move === 'stand') audio.play('stand');
+    await this.run(events);
+  }
+
+  /** Mina Bolca zaraz po ruchu. */
+  react(grade) {
+    const line = reaction(grade);
+    if (line) this.joker.quip(line);
+    else { this.joker.hush(); this.joker.mood = 'wink'; }
+  }
+
+  /** Krupier pyta o ubezpieczenie, a Bolec ma na ten temat zdanie w każdym trybie. */
+  ask() {
+    this.open('insurance');
+    this.whisper = t('dealer.insurance');
+    this.voice = t('voice.ask');
+    this.house.feel('sharp', 60);
+    this.house.look(0, 1);
+    audio.play('ask');
+    const { store, round } = this.seat, first = !store.get('asked');
+    store.set({ asked: true });
+    this.speak({ ...insuranceQuip(round.hands[0].cards), first });
+  }
+
+  async insure(yes) {
+    if (this.phase !== 'insurance') return;
+    const events = this.seat.insure(yes), { insurance } = this.seat.round;
+    this.open('busy');
+    this.whisper = '';
+    this.house.feel('calm', 0);
+    this.joker.quip({ topic: yes ? 'insurance.took' : 'insurance.declined', mood: yes ? 'sad' : 'happy' });
+    if (yes) await this.wager(insurance);
+    await this.clock.wait(420);
+    await this.run(events);
+  }
+
+  /** Dokłada monety z portfela do stawki na stole. */
+  async wager(amount) {
+    const [x, y] = this.at.stack, [bx, by] = this.at.hud;
+    this.shown -= amount;
+    this.pop.speed = -40;
+    await this.toss(change(amount)[0] ?? 0, [bx + 12, by + 10], [x + 11, y - 12], 230);
+    this.pot += amount;
+  }
+
+  /** Podgląd karty krupiera pod spodem, z zaglądaniem. */
+  async peek(blackjack) {
     const hole = this.dealer.cards[1];
-    await this.clock.wait(120);
-    await this.reveal(this.dealer, hole);
-    await this.clock.wait(300);
-    while (total(this.dealer.cards.map((c) => c.card)).sum < 17) {
-      await this.give(this.dealer);
-      await this.clock.wait(330);
+    this.house.feel('sharp', 1.4);
+    this.house.look(0.3, 1);
+    this.house.lean(3);
+    hole.raise.target = 6;
+    this.whisper = t('dealer.silence');
+    audio.play('peek');
+    await this.clock.wait(620);
+    this.whisper = '';
+    this.house.lean(0);
+    hole.raise.target = 0;
+    if (blackjack) this.house.feel('wide', 1.6);
+    await this.clock.wait(blackjack ? 180 : 60);
+  }
+
+  async split(i) {
+    const from = this.hands[i], to = pile(), { bet } = this.seat.round;
+    to.cards = [from.cards.pop()];
+    this.hands.splice(i + 1, 0, to);
+    this.active = i;
+    this.focused = true;
+    for (const hand of [from, to]) this.count(hand);
+    audio.play('slide');
+    this.arrange();
+    await this.wager(bet);
+    await this.clock.wait(160);
+  }
+
+  /** Ręka przebiła 21. */
+  async bust(i) {
+    const hand = this.hands[i];
+    hand.tone = 'bad';
+    hand.pop = 1;
+    for (const card of hand.cards) card.dim = true;
+    audio.play('bust');
+    if (this.hands.length > 1) {
+      this.label('BUST', hand.x + hand.shownWidth / 2, hand.y + 20, 'r5');
+      this.game.shake(2, 0.2);
+      await this.clock.wait(380);
+      return;
     }
-    return this.finish();
+    this.show('bust', { look: LOOKS.bust, hold: 0.85 });
+    this.gloomy(true);
+    await this.clock.wait(420);
   }
 
-  async finish() {
-    this.phase = 'end';
-    const mine = this.player.cards.map((c) => c.card), his = this.dealer.cards.map((c) => c.card);
-    const a = total(mine).sum, b = total(his).sum;
-    const natural = a === 21 && mine.length === 2, hisNatural = b === 21 && his.length === 2;
-    if (this.dealer.cards[1].turn < 1 && a <= 21) { await this.reveal(this.dealer, this.dealer.cards[1]); await this.clock.wait(260); }
-    if (natural && !hisNatural) await this.celebrate('blackjack');
-    else if (a > 21) await this.fail('bust');
-    else if (b > 21 || a > b) await this.celebrate('win');
-    else if (a === b) await this.tie();
-    else await this.fail('lose');
-    this.phase = 'bet';
-    if (this.bet > this.balance) this.bet = Math.max(LIMITS.min, Math.floor(this.balance / 10) * 10);
-    if (this.balance < LIMITS.min) this.balance = this.shownBalance = 1000;
-  }
+  /* ---------- wynik ---------- */
 
-  /** Wygrana nabija się po kolei: karta, karta, suma, mnożnik, monety. */
-  async celebrate(kind) {
-    const natural = kind === 'blackjack', pay = Math.round(this.stake * (natural ? 2.5 : 2));
-    this.dealer.cards.forEach((card) => { card.dim = true; });
+  async settle() {
+    const { seat } = this, { round } = seat, { hands, net } = round, many = hands.length > 1;
+    this.focused = false;
+    this.arrange();
     let step = 0;
-    for (const card of this.player.cards) {
-      card.bump(150);
-      card.flash = 0.07;
-      this.label(`+${worth(card.card)}`, card.x.target + CARD_W / 2, card.y.target - 6);
-      audio.play('count', step++);
-      await this.clock.wait(natural ? 190 : 125);
+    for (const [i, { pay, bet }] of hands.entries()) {
+      const hand = this.hands[i], gain = pay - bet;
+      Object.assign(hand, { note: signed(gain), result: signed(gain), ink: gain > 0 ? 'g4' : gain < 0 ? 'r5' : 'i3' });
+      if (gain > 0) step = await this.tally(hand, { slow: round.natural, step });
+      else {
+        hand.tone = gain < 0 ? 'bad' : 'neutral';
+        hand.pop = 1;
+        for (const card of hand.cards) card.dim = gain < 0;
+        if (many) { audio.play(gain < 0 ? 'stand' : 'push'); await this.clock.wait(190); }
+      }
     }
-    this.player.tone = 'gold';
-    this.player.pop = 1;
-    if (natural) {
-      await this.clock.wait(170);
-      this.game.shake(5, 0.4);
-      this.shine = 2.6;
-      this.fx.confetti(this.at.cx, this.at.playerY + 10, 46);
-      this.shuffler.wake(3);
-      this.fx.hearts(this.at.shuffler[0] + 14, this.at.shuffler[1] - 14);
-    } else this.shine = 1.1;
-    this.banner = { text: natural ? 'BLACKJACK!' : 'WYGRANA!', age: 0 };
-    audio.play(kind);
-    this.fx.sparks(this.player.cards[0].x.target, this.at.playerY, this.player.right - this.player.cards[0].x.target, CARD_H, natural ? 26 : 12);
-    this.verdict(natural ? 'blackjack' : this.good ? 'goodWin' : 'badWin');
-    await this.clock.wait(natural ? 620 : 300);
-    await this.payout(pay, natural ? 16 : 9);
+    const house = total(round.dealer).sum;
+    if (house > 21) Object.assign(this.dealer, { tone: 'bad', pop: 1 });
+    if (net > 0) for (const card of this.dealer.cards) card.dim = true;
+    this.voice = `${t('voice.house', { cards: spell(round.dealer), sum: house })} ${net ? t(net > 0 ? 'voice.win' : 'voice.lose', { net: Math.abs(net) }) : t('voice.push')} ${t('voice.balance', { balance: seat.balance })}`;
+
+    if (net > 0) this.celebrate(round, house);
+    else if (net < 0) this.fail(round);
+    else this.tie(round);
+    const line = this.comment();
+    if (line) this.speak(line);
+    this.warm();
+    this.keep = false;
+    this.open('bet');
+    this.asked = 0;
+    await this.collect(round);
+    this.reward();
   }
 
-  /** Monety lecą z żetonów do licznika, każda go podbija. */
+  /** Komentarz Bolca po ręce. W trybie na żywioł zwykle go nie ma. */
+  comment() { return this.school ? verdict(this.seat) : cameo(this.seat); }
+
+  celebrate(round, house) {
+    const { net, bet, hands, natural } = round, big = natural || net >= bet * 3 || net >= 400;
+    this.show(natural ? 'natural' : hands.some((hand) => hand.doubled) ? 'double' : house > 21 ? 'houseBust' : 'win', { hold: natural ? 1.9 : 1 });
+    audio.play(natural ? 'blackjack' : 'win', this.seat.session.streak);
+    this.party(big);
+  }
+
+  fail(round) {
+    if (round.hands.length === 1 && round.hands[0].result === 'bust') return; // napis i dźwięk już były
+    const house = round.dealerNatural;
+    this.show(house ? 'house' : 'lose', { look: LOOKS.lose, hold: 0.85, top: 2 });
+    audio.play('lose');
+    this.gloomy(house);
+  }
+
+  tie(round) {
+    this.show(round.hands.length > 1 || round.cover ? 'even' : 'push', { look: LOOKS.push, hold: 0.8, top: 2 });
+    audio.play('push');
+    this.game.buzz(20);
+  }
+
+  /** Monety: wygrane lecą do licznika, przegrane zgarnia krupier. */
+  async collect(round) {
+    const { pay, net, natural } = round, [x, y] = this.at.stack;
+    if (!pay) {
+      const chips = change(this.pot).slice(0, 5);
+      await this.clock.wait(260);
+      this.pot = 0;
+      await Promise.all(chips.map(async (chip, i) => { await this.clock.wait(i * 45); await this.toss(chip, [x + 11, y - i * 4], [this.at.cx, this.at.arcY + 4], 260); }));
+    } else {
+      await this.clock.wait(natural ? 620 : 260);
+      await this.payout(pay, natural ? 16 : net > 0 ? 9 : 4);
+    }
+    this.staked = this.seat.bet;
+  }
+
   async payout(amount, coins) {
-    const from = this.shownBalance, [sx, sy] = this.at.stack, [bx, by] = this.at.balance;
-    this.balance += amount;
-    const flights = Array.from({ length: coins }, async (_, i) => {
+    const from = this.shown, [sx, sy] = this.at.stack, [bx, by] = this.at.hud;
+    this.pot = 0;
+    await Promise.all(Array.from({ length: coins }, async (_, i) => {
       await this.clock.wait(i * 55);
-      const coin = { x: sx + 8, y: sy - 4 };
-      const bend = [sx - 30 - Math.random() * 50, sy - 70 - Math.random() * 30];
+      const coin = { x: sx + 11, y: sy - 4, t: 0 }, bend = [sx + 60 + Math.random() * 50, (sy + by) / 2 - 10 + Math.random() * 30];
       this.flying.add(coin);
       await this.clock.run(430, (t) => {
         const u = 1 - t;
-        coin.x = u * u * sx + 2 * u * t * bend[0] + t * t * (bx + 8);
-        coin.y = u * u * sy + 2 * u * t * bend[1] + t * t * (by + 8);
+        coin.x = u * u * (sx + 11) + 2 * u * t * bend[0] + t * t * (bx + 9);
+        coin.y = u * u * (sy - 4) + 2 * u * t * bend[1] + t * t * (by + 9);
         coin.t = t;
       });
       this.flying.delete(coin);
-      this.shownBalance = Math.round(from + (amount * (i + 1)) / coins);
+      this.shown = Math.round(from + (amount * (i + 1)) / coins);
       this.pop.speed = 60;
       audio.play('coin', i);
-    });
-    this.stake = 0;
-    await Promise.all(flights);
-    this.shownBalance = this.balance;
+    }));
+    this.shown = this.seat.balance;
   }
 
-  flying = new Set();
-
-  async fail(kind) {
-    this.player.tone = 'bad';
-    this.player.pop = 1;
-    this.player.cards.forEach((card) => { card.dim = true; });
-    if (kind === 'bust') this.game.shake(3, 0.3);
-    audio.play(kind);
-    this.banner = { text: kind === 'bust' ? 'FURA!' : 'NIE TYM RAZEM', age: 0, look: LOOKS[kind], scale: kind === 'bust' ? 2 : 1 };
-    this.stake = 0;
-    this.verdict(this.good ? 'goodLoss' : 'badLoss');
-    await this.clock.wait(500);
+  /** Po rozliczeniu: zdrapka na nowy start albo za wytrwałość. */
+  reward() {
+    const { seat } = this;
+    if (seat.broke) { this.clock.wait(500).then(() => this.rescue()); return; }
+    if (seat.tickets > 0 && seat.played % TICKET_EVERY === 0) {
+      audio.play('ticket');
+      this.speak({ topic: 'ticket.bonus', mood: 'happy', params: { n: TICKET_EVERY } });
+    }
   }
 
-  async tie() {
-    audio.play('push');
-    this.banner = { text: 'REMIS', age: 0, look: LOOKS.push };
-    this.verdict('push');
-    this.balance += this.stake;
-    this.shownBalance = this.balance;
-    this.stake = 0;
-    await this.clock.wait(400);
-  }
+  rescue() { this.scratch('rescue'); }
 
-  /** W Szkółce Joker komentuje zawsze. Na żywioł wpada tylko wtedy, gdy ruch był zły. */
-  verdict(kind) {
-    if (!this.school && !kind.startsWith('bad')) return;
-    const mood = { goodWin: 'happy', goodLoss: 'sad', badWin: 'smug', badLoss: 'angry', blackjack: 'shock', push: 'idle' }[kind];
+  scratch(kind) {
+    if (this.paper) return;
     this.joker.enter();
-    this.joker.say(pickOne(VERDICTS[kind]), mood, this.at.bubble);
+    if (kind === 'rescue') this.joker.quip({ topic: 'ticket.rescue', mood: 'wink' }); else this.joker.hush();
+    this.paper = new Scratch(this, kind, (sum) => {
+      this.paper = null;
+      const before = this.shown;
+      this.seat.claim(kind, sum);
+      this.shown = before;
+      this.staked = this.seat.bet;
+      this.speak({ topic: 'ticket.done', mood: 'happy', params: { total: sum } });
+      this.payout(sum, 12);
+      this.open('bet');
+    });
+    this.paper.resize(this.screen);
   }
 
-  label(text, x, y) { this.labels.push({ text, x, y, age: 0 }); }
+  /* ---------- Bolec ---------- */
 
-  /** Stare karty zjeżdżają ze stołu. */
-  sweep() {
-    this.old = [...this.player.cards, ...this.dealer.cards];
-    this.old.forEach((card, i) => { card.moveTo(-90 - i * 6, this.at.dealerY - 30); card.dim = false; });
-    if (this.old.length) audio.play('slide');
-    this.player = { cards: [], shown: null, tone: 'neutral' };
-    this.dealer = { cards: [], shown: null, tone: 'neutral' };
-    this.labels = [];
-  }
+  speak(line) { this.joker.enter(); this.joker.quip(line); this.aside = false; }
 
-  /** Efekty na żądanie z panelu testowego. */
-  async preview(kind) {
-    this.clock.clear();
-    this.flying.clear();
-    this.reset();
-    this.stake = this.bet;
-    this.balance = this.shownBalance;
-    const hands = {
-      win: [['K', 'heart'], ['Q', 'spade'], ['9', 'club'], ['8', 'diamond']],
-      blackjack: [['A', 'spade'], ['K', 'heart'], ['10', 'club'], ['7', 'diamond']],
-      bust: [['J', 'club'], ['6', 'heart'], ['Q', 'diamond'], ['8', 'spade'], ['9', 'diamond']],
-      push: [['10', 'heart'], ['9', 'spade'], ['K', 'club'], ['9', 'heart']],
-    }[kind].map(([rank, suit]) => ({ rank, suit }));
-    const [a, b, c, d, e] = hands;
-    const put = (hand, cards) => { hand.cards = cards.filter(Boolean).map((card) => Object.assign(new CardActor(card, 0, 0), { turn: 1 })); };
-    put(this.player, [a, b, e]);
-    put(this.dealer, [c, d]);
-    this.arrange(true);
-    for (const hand of [this.player, this.dealer]) hand.shown = String(total(hand.cards.map((card) => card.card)).sum);
-    this.good = kind !== 'bust' || Math.random() < 0.5;
-    this.phase = 'end';
-    await this.clock.wait(260);
-    await this.finish();
+  /** Wtrącenie: po chwili w dymku wraca rada, bo jest ważniejsza. */
+  remark(line) { this.speak(line); this.aside = Boolean(this.tip) && this.phase === 'play'; }
+
+  listen() {
+    const { joker, school, phase } = this;
+    if (!joker.here || joker.talking || this.paper) return;
+    if (this.aside && joker.quiet > 2.4) {
+      this.aside = false;
+      if (this.tip && phase === 'play') { joker.say(this.tip.text, this.tip.mood); joker.typed = joker.length; }
+    }
+    if (!school) {
+      if (!this.keep && phase !== 'insurance' && joker.quiet > (phase === 'bet' ? 4.5 : 1.3)) joker.leave();
+    } else if (joker.quiet > 16 && this.asked < 3 && phase !== 'busy') {
+      this.asked++;
+      this.remark({ topic: 'idle', mood: 'idle' });
+    }
   }
 
   /* ---------- klatka ---------- */
 
+  resize(screen) { super.resize(screen); this.paper?.resize(screen); }
+
   update(dt) {
-    this.clock.update(dt);
-    this.fx.update(dt);
-    this.shuffler.update(dt);
-    this.joker.update(dt);
+    super.update(dt);
     this.pop.update(dt);
-    this.shine = Math.max(0, this.shine - dt);
-    for (const hand of [this.player, this.dealer]) {
-      hand.pop = Math.max(0, (hand.pop || 0) - dt * 5);
-      for (const card of hand.cards) card.update(dt);
-    }
-    for (const card of this.old) card.update(dt);
-    this.old = this.old.filter((card) => card.x.value > -60);
-    for (const label of this.labels) label.age += dt;
-    this.labels = this.labels.filter((label) => label.age < 0.7);
-    if (this.banner) this.banner.age += dt;
+    this.paper?.update(dt);
+    this.listen();
   }
 
   draw(s, ui) {
-    const { at, screen: { w, portrait } } = this, t = this.game.time;
-    s.px.set(this.back.px);
-    if (!portrait) for (const x of [66, w - 128]) s.blit(CANDLE, x, at.arcY - 13).blit(FLAMES[[0, 1, 2, 1][Math.floor(t * 7 + x) % 4]], x, at.arcY - 20);
-    s.blit(LAMP, Math.round(w / 2 - LAMP.w / 2 + Math.sin(t * 0.9) * 0.8), portrait ? at.arcY - 38 : at.arcY - 30);
-    this.shuffler.draw(s, ...at.shuffler);
-    if (this.shine > 0) rays(s, at.cx, at.playerY + CARD_H / 2, t * 0.9, Math.min(1, this.shine * 2) * (portrait ? 105 : 125));
-
-    this.drawPrint(s);
-    this.drawStack(s);
-    for (const card of this.old) card.draw(s, t);
-    for (const hand of [this.dealer, this.player]) {
-      for (const card of hand.cards) card.draw(s, t);
-      if (hand.shown) {
-        const art = badge(hand.shown, hand.tone);
-        s.blit(art, hand.right + 3, hand.y + (hand === this.dealer ? 32 : 5) - Math.round(hand.pop * 5));
-      }
-    }
-    this.fx.draw(s);
-    this.joker.draw(s, ...at.joker, at.jokerFrom, { clip: [0, 0, w, at.panelY] });
-    if (this.front) s.blit(this.front, 0, 0);
-    this.drawPanel(s, ui);
-
-    for (const { text, x, y, age } of this.labels) {
-      const up = Math.round(14 * Math.min(1, age * 4));
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) royal10.center(s, text, x + dx, y - up + dy, 'n0');
-      royal10.center(s, text, x, y - up, 'g4');
-    }
-    if (this.banner) {
-      const { text, age, look, scale = 2 } = this.banner;
-      drawBanner(s, text, at.cx, at.playerY - 7 * scale - 6, age, { scale, map: look });
-    }
-    if (this.joker.speech && this.joker.show.value > 0.6) {
-      drawBubble(s, ...at.bubbleBox, this.joker.speech, { shown: Math.floor(this.joker.typed), ...at.tail });
-    }
-    this.drawBalance(s, t);
-    for (const { x, y, t: at2 = 0 } of this.flying) s.blit(COIN[Math.floor(at2 * 12) % 4], x - 4, y - 4);
+    const over = this.paper ? MUTE : ui;
+    ui.announce(this.spoken);
+    this.drawRoom(s);
+    if (!this.dealer.cards.length && !this.gone.length) this.drawPrint(s);
+    if (this.phase === 'bet' && !this.pot && !this.flying.size && !this.dealer.cards.length) this.pot = this.staked;
+    this.drawCards(s);
+    this.drawTicket(s, over);
+    this.drawBeads(s);
+    this.drawJoker(s);
+    this.drawPanel(s, over);
+    this.drawHud(s, over);
+    this.drawAir(s);
+    for (const { x, y, t: at } of this.flying) s.blit(COIN[Math.floor(at * 12) % 4], x - 4, y - 4);
+    this.paper?.draw(s, ui);
   }
+
+  /** Dla czytnika ekranu: co na stole i co mówi Bolec. */
+  get spoken() { return [this.voice, this.joker.text?.replaceAll('*', '')].filter(Boolean).join(' '); }
 
   /** Zasady nadrukowane na suknie, jak na prawdziwym stole. */
   drawPrint(s) {
-    if (this.player.cards.length || this.old.length) return;
-    const { at } = this, y = Math.round((at.dealerY + at.playerY + CARD_H) / 2) - 12, ink = this.felt ? this.felt[C.e4] : C.e4;
-    royal10.center(s, 'BLACKJACK', at.cx, y - 6, ink);
-    small7.center(s, 'płaci 3 do 2', at.cx, y + 10, ink);
-    small7.center(s, 'krupier dobiera do 17', at.cx, y + 21, ink);
+    const { at } = this, y = Math.round((at.dealerY + at.playerY + CARD_H) / 2) - 12;
+    royal10.center(s, t('felt.title'), at.cx, y - 6, 'e4');
+    small7.center(s, t('felt.pays'), at.cx, y + 10, 'e4');
+    small7.center(s, t('felt.stands'), at.cx, y + 21, 'e4');
   }
 
-  drawStack(s) {
-    const [x, y] = this.at.stack, amount = this.stake || (this.phase === 'bet' ? this.bet : 0);
-    if (!amount) return;
-    const list = change(amount), shown = list.slice(0, 9);
-    s.shadow(sides[0][0], x + 1, y + 2);
-    shown.forEach((chip, i) => s.blit(sides[chip][(i * 7) % 3], x + (i % 3 === 1 ? 1 : 0), y - i * 4));
-    const text = String(amount), w = small7.measure(text) + 8;
-    s.blit(plaque(w, 13, { edge: 'g2' }), x + 11 - w / 2, y + 13);
-    small7.draw(s, text, Math.round(x + 11 - w / 2) + 4, y + 16, 'g4');
-  }
-
-  drawBalance(s, t) {
-    const [x, y] = this.at.balance, text = String(this.shownBalance).replace(/\B(?=(\d{3})+$)/g, ' ');
-    const w = royal10.measure(text) + 24, lift = Math.round(Math.max(-1, Math.min(3, this.pop.value)));
-    s.blit(plaque(w, 19), x, y - lift);
-    s.blit(COIN[this.pop.moving ? Math.floor(t * 14) % 4 : 0], x + 5, y + 5 - lift);
-    royal10.draw(s, text, x + 17, y + 6 - lift, 'n0');
-    royal10.draw(s, text, x + 17, y + 5 - lift, this.pop.moving ? 'g5' : 'g4');
-  }
-
-  drawPanel(s, ui) {
-    const { at, screen: { w, portrait }, phase, odds } = this, y = at.panelY + 12;
-    if (phase === 'bet') {
-      const wide = portrait ? w - 12 : 104, span = portrait ? 38 : 34;
-      const total4 = span * 4 + 20, x0 = portrait ? Math.round((w - total4) / 2) + 3 : Math.round((w - total4 - wide - 8) / 2);
-      CHIPS.forEach((chip, i) => {
-        const off = this.bet + chip.value > this.balance && this.bet >= this.balance;
-        const box = [x0 + i * span, y + 1, 26, 28], state = ui.button(`chip-${chip.value}`, box, `Dołóż ${chip.value}`, () => this.chip(i), { off, keys: [String(i + 1)] });
-        const lift = state.down ? -1 : state.hot ? 2 : 0;
-        s.shadow(tops[i], box[0] + 2, box[1] + 3).blit(tops[i], box[0] + 1, box[1] + 1 - lift);
-      });
-      const cx = x0 + 4 * span, state = ui.button('bet-clear', [cx, y + 5, 20, 20], `Stawka od nowa: ${LIMITS.min}`, () => this.clearBet(), { keys: ['c'] });
-      s.blit(plaque(20, 20, { fill: state.hot ? 'r2' : 'n1', edge: 'g2' }), cx, y + 5 + (state.down ? 1 : 0));
-      small7.center(s, '×', cx + 10, y + 11 + (state.down ? 1 : 0), 'g4');
-      const box = portrait ? [6, y + at.row1 + 2, w - 12, at.row2] : [cx + 28, y, wide, at.row1];
-      const deal = ui.button('deal', box, `Rozdaj za ${this.bet}`, () => this.deal(), { keys: [' ', 'enter'] });
-      s.blit(button({ w: box[2], h: box[3], ramp: 'g', label: 'ROZDAJ', ...deal }), box[0], box[1]);
-      return;
-    }
-    const off = phase !== 'play', two = this.player.cards.length === 2;
-    const cols = portrait ? 2 : 4, bw = portrait ? Math.floor((w - 12 - 3) / 2) : Math.min(94, Math.floor((w - 100) / 4));
-    const x0 = Math.round((w - bw * cols - 3 * (cols - 1)) / 2);
-    MOVES.forEach((info, i) => {
-      const row = portrait ? i >> 1 : 0, col = portrait ? i & 1 : i;
-      const box = [x0 + col * (bw + 3), y + row * (at.row1 + 2), bw, row ? at.row2 : at.row1];
-      const closed = off || info.id === 'split' || (info.id === 'double' && (!two || this.balance < this.stake));
-      const percent = this.school && odds && !closed ? odds[info.id].win : null;
-      const best = this.school && !closed && odds?.best === info.id;
-      const state = ui.button(info.id, box, percent === null ? `${info.label}, ${info.sub}` : `${info.label}, ${info.sub}, szansa ${percent}%`, () => this.move(info.id), { off: closed, keys: info.keys });
-      const art = button({ w: box[2], h: box[3], ...info, sub: row ? '' : info.sub, small: portrait && row === 1, percent, best, off: closed, ...state });
-      s.blit(art, box[0], box[1]);
-      if (best) {
-        // korona nad ruchem zgodnym ze strategią
-        const hop = Math.round(Math.abs(Math.sin(this.game.time * 4)) * 2);
-        s.blit(MARK, box[0] + Math.round(box[2] / 2) - 6, box[1] - 6 - hop);
-      }
+  /** Ostatnie wyniki jako paciorki: widać passę, a nie trzeba nic czytać. */
+  drawBeads(s) {
+    const last = this.seat.session.hands.slice(-12), { at } = this;
+    if (this.joker.here || !last.length || !at.portrait) return;
+    const x0 = Math.round(at.cx - (last.length * 9 - 2) / 2), y = at.panelY - 14;
+    last.forEach(({ net }, i) => {
+      const [edge, fill] = net > 0 ? ['g2', 'g4'] : net < 0 ? ['r1', 'r3'] : ['n3', 'i1'];
+      s.panel(x0 + i * 9, y, 7, 7, 'n0', 2).panel(x0 + i * 9 + 1, y + 1, 5, 5, edge, 1).rect(x0 + i * 9 + 2, y + 2, 3, 3, fill).set(x0 + i * 9 + 2, y + 2, net > 0 ? 'g5' : net < 0 ? 'r4' : 'i2');
     });
   }
 
-  tap(x, y) {
-    if (this.shuffler.hit(...this.at.shuffler, x, y)) {
-      this.shuffler.pet();
-      this.fx.hearts(this.at.shuffler[0] + 14, this.at.shuffler[1] - 12);
-      return;
-    }
-    const card = [...this.dealer.cards, ...this.player.cards].reverse().find((actor) => actor.contains(x, y));
-    if (card) { card.bump(120); audio.play('land'); return; }
-    const [jx, jy] = this.at.joker;
-    if (this.joker.show.target && Math.abs(x - jx) < 26 && Math.abs(y - jy) < 45) this.joker.poke(150);
+  drawTicket(s, ui) {
+    if (!this.seat.tickets || this.phase !== 'bet') return;
+    const [x, y] = this.at.ticket, state = ui.button('ticket', [x, y, TICKET_ICON.w, TICKET_ICON.h], `${t('ticket.title')}: ${this.seat.tickets}`, () => { this.settleDown(); this.scratch('bonus'); }, { keys: ['z'] });
+    const time = this.game.time % 2.4, tilt = time < 0.5 ? Math.sin(time * 38) * 6 : 0, art = tilt ? TICKET_ICON.rotated(tilt) : TICKET_ICON;
+    s.shadow(art, x + 1, y + 2).blit(art, x, y - (state.hot ? 2 : 0) + (state.down ? 1 : 0));
   }
+
+  drawHud(s, ui) {
+    const { game: { time }, at, pop } = this, [x, y] = at.hud, text = money(this.shown);
+    const w = royal10.measure(text) + 24, up = Math.round(Math.max(-1, Math.min(3, pop.value)));
+    s.blit(plaque(w, 21), x, y - up);
+    s.blit(COIN[pop.moving ? Math.floor(time * 14) % 4 : 0], x + 5, y + 5 - up);
+    royal10.draw(s, text, x + 17, y + 5 - up, 'n0');
+    royal10.draw(s, text, x + 17, y + 4 - up, pop.moving ? 'g5' : 'g4');
+    // pasek do następnej zdrapki
+    const full = w - 8, part = Math.round(full * this.progress);
+    s.rect(x + 4, y + 17 - up, full, 1, 'n0').rect(x + 4, y + 17 - up, part, 1, 'g3');
+    if (part) s.set(x + 3 + part, y + 17 - up, 'g5');
+    corner(s, ui, this.game, at.icons, { exit: () => this.exit(), exitLabel: this.exitLabel });
+  }
+
+  /** Jaka część drogi do następnej zdrapki już za nami. */
+  get progress() { return (this.seat.played % TICKET_EVERY) / TICKET_EVERY; }
+
+  get exitLabel() { return t(this.seat.session.count && !this.seat.playing ? 'ui.sumLabel' : 'ui.menuLabel'); }
+
+  exit() { this.game.go(this.seat.session.count && !this.seat.playing ? 'summary' : 'menu', { school: this.school }); }
+
+  drawPanel(s, ui) { if (this.phase === 'bet') this.drawBets(s, ui); else if (this.phase === 'insurance') this.drawInsurance(s, ui); else this.drawMoves(s, ui); }
+
+  drawBets(s, ui) {
+    const { at, seat } = this, { portrait, rows: [r1, r2] } = at, y = at.panelY + 12, played = seat.session.count > 0;
+    const inner = at.content - 12, span = portrait ? Math.min(44, Math.floor((inner - 26) / 4)) : 34, tray = span * 4 + 20;
+    const sumW = played ? (portrait ? Math.round(inner * 0.4) : 88) : 0, dealW = portrait ? inner - (played ? sumW + 3 : 0) : 104;
+    const all = portrait ? inner : tray + 8 + dealW + (played ? sumW + 8 : 0), left = Math.round(at.cx - all / 2);
+    const x0 = portrait ? Math.round(at.cx - tray / 2) + 3 : left + (played ? sumW + 8 : 0);
+    CHIPS.forEach((chip, i) => {
+      const off = seat.bet >= seat.limit, box = [x0 + i * span, y + Math.round((r1 - 29) / 2), 26, 28];
+      const state = ui.button(`chip-${chip.value}`, box, t('ui.chip', { value: chip.value }), () => this.chip(i, box), { off, keys: [String(i + 1)] });
+      const up = state.down ? -1 : state.hot ? 2 : 0;
+      s.shadow(tops[i], box[0] + 2, box[1] + 3).blit(tops[i], box[0] + 1, box[1] + 1 - up, { map: off ? DARKER : null });
+    });
+    const cx = x0 + 4 * span, cy = y + Math.round((r1 - 20) / 2), clear = ui.button('bet-clear', [cx, cy, 20, 20], t('ui.clear', { min: 10 }), () => this.clearBet(), { keys: ['c', 'backspace'] });
+    s.blit(plaque(20, 20, { fill: clear.hot ? 'r2' : 'n1', edge: 'g2' }), cx, cy + (clear.down ? 1 : 0));
+    small7.center(s, '×', cx + 10, cy + 6 + (clear.down ? 1 : 0), 'g4');
+    const line = portrait ? [y + r1 + 2, r2] : [y, r1];
+    if (played) {
+      const box = [left, line[0], sumW, line[1]], state = ui.button('sum', box, t('ui.sumLabel'), () => { if (this.game.time > this.guard) this.game.go('summary', { school: this.school }); }, { keys: ['q'] });
+      s.blit(button({ w: box[2], h: box[3], ramp: 'n', label: t('ui.sum'), small: true, ...state }), box[0], box[1]);
+    }
+    const box = [left + all - dealW, line[0], dealW, line[1]], state = ui.button('deal', box, t('ui.dealLabel', { bet: seat.bet }), () => this.deal(), { keys: [' ', 'enter'] });
+    s.blit(button({ w: box[2], h: box[3], ramp: 'g', label: t('ui.deal'), best: !state.down && this.game.time % 2.6 < 0.16, ...state }), box[0], box[1]);
+  }
+
+  /** Miejsca na przyciski ruchów: w pionie dwa rzędy po dwa, w poziomie jeden rząd. */
+  slots(count) {
+    const { at } = this, { portrait, rows: [r1, r2] } = at, y = at.panelY + 12, cols = portrait ? 2 : count;
+    const w = portrait ? Math.floor((at.content - 12 - 3) / 2) : Math.min(count === 2 ? 130 : 108, Math.floor((at.content - 21) / 4)), x0 = Math.round(at.cx - (w * cols + 3 * (cols - 1)) / 2);
+    return Array.from({ length: count }, (_, i) => {
+      const row = portrait ? i >> 1 : 0, col = portrait ? i & 1 : i;
+      return [x0 + col * (w + 3), y + row * (r1 + 2), w, row ? r2 : r1];
+    });
+  }
+
+  /** Które ruchy działają, jakie mają szanse i nad którym jest korona. */
+  choices() {
+    const { seat, school, phase } = this, play = phase === 'play', advice = school && play ? seat.advice : null;
+    return { can: play ? seat.options() : {}, advice, wanted: advice?.best };
+  }
+
+  drawMoves(s, ui) {
+    const { can, advice, wanted } = this.choices(), slots = this.slots(4);
+    MOVES.forEach(([move, ramp, key], i) => {
+      const box = slots[i], off = !can[move], [label, sub] = find(`moves.${move}`), low = this.at.portrait && i > 1;
+      const percent = advice && !off ? Math.round(advice.moves[move].win * 100) : null, best = !off && wanted === move;
+      const name = percent === null ? `${label}, ${sub}` : `${t('ui.odds', { label, sub, percent })}${best ? `, ${t('ui.best')}` : ''}`;
+      const state = ui.button(move, box, name, () => this.act(move), { off, keys: [key] });
+      s.blit(button({ w: box[2], h: box[3], ramp, label, sub: low ? '' : sub, small: low, percent, best, off, hint: this.game.hover ? key.toUpperCase() : '', ...state }), box[0], box[1]);
+      if (best) this.crown(s, box);
+    });
+  }
+
+  drawInsurance(s, ui) {
+    const { seat, school, at } = this, { round } = seat, slots = this.slots(2), odds = school ? Math.round(insuranceOdds(round.hands[0].cards).win * 100) : null;
+    [['insure', 'n', 'i', true], ['decline', 'r', 'n', false]].forEach(([id, ramp, key, yes], i) => {
+      const box = slots[i], [label, sub] = [0, 1].map((n) => find(`moves.${id}`)[n].replace('{cost}', round.bet / 2));
+      const percent = odds === null ? null : yes ? odds : 100 - odds;
+      const state = ui.button(id, box, `${label}, ${sub}`, () => this.insure(yes), { keys: [key] });
+      s.blit(button({ w: box[2], h: box[3], ramp, label, sub, percent, best: school && !yes, hint: this.game.hover ? key.toUpperCase() : '', ...state }), box[0], box[1]);
+      if (school && !yes) this.crown(s, box);
+    });
+    if (at.portrait) small7.center(s, t('felt.cover'), at.cx, at.panelY + 12 + at.rows[0] + Math.round((at.rows[1] - 7) / 2) + 1, 'i2');
+  }
+
+  /** Korona nad ruchem zgodnym ze strategią. */
+  crown(s, [x, y, w]) { s.blit(CROWN, x + Math.round(w / 2) - 6, y - 6 - Math.round(Math.abs(Math.sin(this.game.time * 4)) * 2)); }
+
+  /* ---------- dotyk ---------- */
+
+  tap(x, y) {
+    if (this.paper) { this.paper.press(x, y); return; }
+    const what = this.touch(x, y), chatty = this.school && this.joker.here && this.phase !== 'busy';
+    if (what === 'dealer') {
+      this.whisper = t('dealer.silence');
+      this.clock.wait(900).then(() => { if (this.phase !== 'insurance') this.whisper = ''; });
+      if (this.phase === 'insurance') this.whisper = t('dealer.insurance');
+    }
+    if (what === 'joker') this.remark({ topic: 'poke', mood: 'angry' });
+    else if (chatty && ['cat', 'dealer', 'candle'].includes(what) && Math.random() < 0.6) this.remark({ topic: what, mood: 'wink' });
+  }
+
+  drag(x, y) { this.paper?.drag(x, y); }
+
+  drop() { this.paper?.lift(); }
 }
 
-const MARK = Surface.from(`
+/** Jak pokazać kolejne zdarzenia z game/round.js. */
+const STEPS = {
+  async card(table, { to, card, hidden, slow }) {
+    await table.give(to === 'dealer' ? table.dealer : table.hands[to], card, { hidden, slow });
+    // krupier dobiera wolniej, bo wtedy jest na co patrzeć
+    if (to === 'dealer' && table.seat.round.open && table.dealer.cards.length > 2) await table.clock.wait(330);
+  },
+  peek: (table, { blackjack }) => table.clock.wait(230).then(() => table.peek(blackjack)),
+  async turn(table, { hand }) {
+    if (table.hands.length < 2) return;
+    if (table.active !== hand) await table.clock.wait(420);
+    table.active = hand;
+    table.focused = true;
+    table.arrange();
+    await table.clock.wait(160);
+  },
+  split: (table, { hand }) => table.split(hand),
+  double: (table, { hand }) => table.wager(table.seat.round.hands[hand].bet / 2),
+  bust: (table, { hand }) => table.clock.wait(260).then(() => table.bust(hand)),
+  async reveal(table) {
+    table.focused = false;
+    table.arrange();
+    table.house.look(0, 1);
+    await table.clock.wait(table.seat.round.dealer.length > 2 ? 260 : 200);
+    await table.reveal(table.dealer, table.dealer.cards[1], 230);
+    await table.clock.wait(260);
+  },
+  settle: (table) => table.settle(),
+};
+
+const CROWN = Surface.from(`
 k...kk...k..
 Wk.kWWk.kWk.
 WWkWWWWkWWk.

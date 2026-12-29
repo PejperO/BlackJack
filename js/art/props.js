@@ -1,4 +1,4 @@
-/* Rzeczy ruchome i stojące w sali: szufler, kot, świece, lampa. */
+/* Rzeczy ruchome i stojące w sali: szufler, kot, świece. */
 import { Surface } from '../gfx/surface.js';
 
 const LEGEND = {
@@ -72,26 +72,6 @@ export const CAT = [
     .replace('...kbpbbqqbbbpbbkb', '...kbkkkqqkkkbbbkb')),
 ];
 
-export const CANDLE = sprite(`
-..kkkkk..
-.kLLLIik.
-.kLIIIik.
-.kLIIIdk.
-.kLIIIdk.
-.kLIIIdk.
-.kLIIIdk.
-.kLIIIdk.
-.kLIIIdk.
-kkkkkkkkk
-kWYYYYYGk
-kkGYYYGkk
-..kkYkk..
-...kYk...
-..kkYkk..
-.kWYYYGk.
-kWYYYYGGk
-kkkkkkkkk`);
-
 export const FLAMES = [`
 ....q....
 ...qY....
@@ -118,27 +98,114 @@ export const FLAMES = [`
 ...YOY...
 ....k....`].map(sprite);
 
-/** Witrażowa lampa nad stołem. */
-export function lamp() {
-  const w = 76, h = 34, s = new Surface(w, h), mid = (w - 1) / 2;
-  const glass = [['r2', 'r3', 'r4'], ['g2', 'g3', 'g4'], ['e2', 'e3', 'e4'], ['g2', 'g3', 'g4']];
-  const half = (y) => 7 + 29 * Math.sin(Math.min(1, (y - 5) / 22) * Math.PI * 0.5) ** 1.15;
-  for (let y = 6; y < 27; y++) {
-    const r = half(y);
-    for (let x = Math.ceil(mid - r); x <= mid + r; x++) {
-      const u = (x - mid) / r, slice = Math.floor((Math.asin(Math.max(-1, Math.min(1, u))) / Math.PI + 0.5) * 9.99);
-      const edge = Math.floor((Math.asin(Math.max(-1, Math.min(1, (x + 1 - mid) / r))) / Math.PI + 0.5) * 9.99) !== slice;
-      const row = y < 13 ? 0 : y < 20 ? 1 : 2, pane = glass[(slice + row * 2) % 4];
-      const seam = y === 13 || y === 20;
-      const light = Math.abs(u) < 0.3 && y > 14 ? 2 : Math.abs(u) > 0.8 ? 0 : 1;
-      s.set(x, y, edge || seam ? 'g0' : pane[Math.min(2, light + (y > 22 && Math.abs(u) < 0.8 ? 1 : 0))]);
-    }
-  }
-  const out = s.outlined('n0').crop(1, 1, w, h);
-  // zwieńczenie i mosiężna obręcz z frędzlami
-  out.panel(mid - 6, 2, 13, 5, 'n0', 1).panel(mid - 5, 3, 11, 3, 'g3', 1).rect(mid - 4, 3, 5, 1, 'g5');
-  out.rect(mid - 1, 0, 3, 3, 'g2').rect(mid - 1, 0, 1, 3, 'g4');
-  out.panel(0, 26, w, 4, 'n0', 1).rect(1, 27, w - 2, 1, 'g4').rect(1, 28, w - 2, 1, 'g2');
-  for (let x = 3; x < w - 3; x += 3) out.rect(x, 30, 1, 2 + (x % 2), 'g3').rect(x, 32 + (x % 2), 1, 1, 'g1');
-  return out;
+/** Trzy świece stopione w jedną grupę. Płomienie rysuje się osobno w punktach WICKS. */
+export const CANDLES = sprite(`
+...........kkkkkk...........
+..........kLLIIiik..........
+..........kLIIIiik..........
+..........kLLIIiik..........
+..........kLIIIidk..........
+..kkkkkk..kLIIIiik..........
+.kLLIIiik.kLIIIiik..........
+.kLIIIiik.kLIIIidk..........
+.kLLIIiik.kLIIIiik.kkkkkk...
+.kLIIIidk.kLLIIiikkLLIIiik..
+.kLIIIiik.kLIIIiikkLIIIiik..
+.kLIIIiik.kLIIIiikkLIIIidk..
+.kLLIIiikkkLIIIidkkLLIIiik..
+.kLIIIiikIkLIIIiikkLIIIiik..
+.kLIIIiikIkLLIIiikILIIIiikk.
+kILIIIiiIIILIIIiiIIIIIIiiIik
+kIIIIiiiIIIIIIIiiiIIIIiiiiik
+.kiiiidiiiiiiiidiiiiiiidiik.
+..kkkkkkkkkkkkkkkkkkkkkkkk..`);
+/** Knoty świec: środek i góra płomienia względem CANDLES. */
+export const WICKS = [[13, 0], [4, 5], [21, 8]];
+
+/** Jedna świeca na mosiężnym talerzyku. */
+export const CANDLE = sprite(`
+..kkkkkk..
+.kLLIIiik.
+.kLIIIiik.
+.kLLIIiik.
+.kLIIIidk.
+.kLLIIiik.
+.kLIIIiik.
+.kLIIIiik.
+.kLLIIidk.
+.kLIIIiik.
+kkkkkkkkkk
+kWYYYYYYGk
+.kkWYGGkk.
+..kkkkkk..`);
+export const WICK = [[5, 0]];
+
+/**
+ * Ręka w białej rękawiczce, która wysuwa świecę przez szparę w kurtynie. out: od 0 do 1, jak daleko wystaje.
+ * (x, y): miejsce w szparze na wysokości nadgarstka. Zwraca, gdzie jest knot.
+ */
+const FIST = sprite(`
+....kkkkkkkk....
+...kLLLIkLIIk...
+..kLLLIkLLIIik..
+.kkkkkkkkLIIIik.
+kLLLLLLIkLIIIiik
+.kkkkkkkkIIIIiik
+kLLLLLIIkIIIIiik
+.kkkkkkkkIIIiiik
+kLLLLIIikIIIiidk
+.kkkkkkkkIIiiidk
+.kLLIIiikIiiiidk
+..kkkkkkkiiiidk.
+....kiiiiiiidk..
+.....kkkkkkkk...`);
+export function drawArm(s, x, y, out = 1) {
+  const reach = Math.round(30 * out), hand = x - reach, clip = [0, 0, x + 2, s.h];
+  // szpara w kurtynie i rękaw z mankietem
+  for (let j = -22; j < 26; j++) { const w = Math.round(3.4 * out * Math.cos((j / 26) * 1.45)); s.rect(x - w, y + j, w * 2, 1, 'n0'); }
+  s.rect(hand + 10, y - 7, Math.max(0, reach - 10), 15, 'n0');
+  const inside = [0, 0, x, s.h], sleeve = new Surface(40, 13).panel(0, 0, 40, 13, 'n1', 1).rect(0, 0, 40, 1, 'n3').rect(0, 1, 40, 2, 'n2').rect(0, 11, 40, 2, 'n0');
+  sleeve.rect(1, 0, 4, 13, 'i2').rect(1, 0, 4, 2, 'i3').rect(1, 11, 4, 2, 'i1').rect(2, 6, 2, 2, 'g4');
+  s.blit(sleeve, hand + 11, y - 6, { clip: inside });
+  // świecznik: trzon w pięści, talerzyk i świeca nad nią
+  s.rect(hand + 2, y - 14, 6, 24, 'n0').rect(hand + 3, y - 14, 4, 23, 'g3').rect(hand + 3, y - 14, 1, 23, 'g4').rect(hand + 6, y - 14, 1, 23, 'g2');
+  s.panel(hand + 1, y + 8, 8, 5, 'n0', 2).rect(hand + 2, y + 9, 6, 2, 'g3').rect(hand + 2, y + 9, 3, 1, 'g4');
+  s.blit(FIST, hand - 3, y - 8, { clip });
+  s.blit(CANDLE, hand, y - 27);
+  return [hand + WICK[0][0], y - 27];
+}
+
+/** Płomienie strzelające w górę przy wygranej. */
+const TALL = [`
+....q....
+....q....
+...qY....
+...qYq...
+...YWq...
+..qYWYq..
+..qWWYq..
+..qWOWYq.
+.qYOOWYq.
+.qWOOOWq.
+..WOOOW..
+...YOY...
+....k....`, `
+.....q...
+....q....
+....Yq...
+...qYq...
+...qWY...
+..qYWYq..
+..qYWWq..
+.qYWOWq..
+.qYWOOYq.
+.qWOOOWq.
+..WOOOW..
+...YOY...
+....k....`].map(sprite);
+
+/** Płomień nad knotem. t w sekundach, seed rozjeżdża fazy, tall: strzela w górę. */
+export function drawFlame(s, x, y, t, seed = 0, tall = false) {
+  if (tall) { s.blit(TALL[Math.floor(t * 13 + seed) % 2], x - 4, y - 13); return; }
+  s.blit(FLAMES[[0, 1, 2, 1, 0, 2][Math.floor(t * 8 + seed * 1.7) % 6]], x - 4, y - 8);
 }

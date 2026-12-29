@@ -1,8 +1,9 @@
-/* Joker jako aktor: wychyla się zza krawędzi, mruga, gada w dymku, a dzwonki bujają się za ruchem. */
-import { HORNS, JOKER_H, JOKER_W, drawJoker } from '../art/joker.js';
-import { layoutSpeech, speechLength } from '../art/ui.js';
+/* Bolec, czyli Joker: wychyla się zza krawędzi, mruga, gada w dymku, a dzwonki bujają się za ruchem. */
+import { HORNS, drawJoker } from '../art/joker.js';
+import { drawBubble, layoutSpeech, speechLength } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring } from '../core/anim.js';
+import { opener, quip } from '../i18n/index.js';
 
 const FRAME = 1 / 15; // klatki jak w ręcznie rysowanej animacji
 /** Ręce do nastroju, liczone od środka twarzy. */
@@ -17,44 +18,56 @@ const HANDS = {
 };
 
 export class JokerActor {
-  constructor() {
+  constructor({ tilt = 7 } = {}) {
     this.show = new Spring(0, { stiffness: 120, damping: 13 });
     this.sway = HORNS.map(() => [new Spring(0, { stiffness: 90, damping: 5 }), new Spring(0, { stiffness: 90, damping: 5 })]);
+    this.hop = new Spring(0, { stiffness: 260, damping: 12 });
     this.mood = 'idle';
     this.time = 0;
     this.tick = 0;
     this.blinkAt = 2;
     this.speech = null;
     this.typed = 0;
-    this.tilt = 7;
+    this.tilt = tilt;
+    this.width = 110;
   }
 
-  get talking() { return this.speech && this.typed < this.length; }
+  get talking() { return Boolean(this.speech) && this.typed < this.length; }
 
-  get busy() { return this.show.moving || this.talking; }
+  get busy() { return this.show.moving || this.talking || this.hop.moving; }
 
-  enter() { if (!this.show.target) { this.show.target = 1; audio.play('bells'); } }
+  get here() { return this.show.target > 0; }
 
-  leave() { this.show.target = 0; this.speech = null; }
+  enter() { if (!this.here) { this.show.target = 1; audio.play('bells'); } }
+
+  leave() { this.show.target = 0; this.hush(); }
+
+  /** Natychmiast znika, np. przy wejściu na scenę. */
+  vanish() { this.show.jump(0); this.hush(); }
 
   /** Szturchnięcie: dzwonki podskakują. */
   poke(force = 90) {
     for (const [x, y] of this.sway) { x.speed += (Math.random() - 0.5) * force * 2; y.speed -= force * (0.5 + Math.random()); }
+    this.hop.speed = force * 0.5;
     audio.play('bells');
   }
 
-  say(text, mood = 'idle', width = 110) {
+  /** Kwestia na temat: { topic, mood, params }. first: najlepsza z listy, na pierwszy raz. */
+  quip({ topic, mood = 'idle', params, first = false }) { this.say(first ? opener(topic, params) : quip(topic, params), mood); }
+
+  say(text, mood = 'idle') {
     this.mood = mood;
     this.text = text;
-    this.setWidth(width);
     this.typed = 0;
+    this.quiet = 0;
+    this.setWidth(this.width);
     this.poke(40);
   }
 
   setWidth(width) {
+    this.width = width;
     if (!this.text) return;
     this.speech = layoutSpeech(this.text, width);
-    this.speechWidth = width;
     this.length = speechLength(this.speech);
     this.letters = this.speech.lines.flat().map((word) => word.text).join(' ');
   }
@@ -64,12 +77,13 @@ export class JokerActor {
   update(dt) {
     this.time += dt;
     this.show.update(dt);
+    this.hop.update(dt);
     if (this.talking) {
       const before = Math.floor(this.typed);
-      this.typed = Math.min(this.length, this.typed + dt * 48);
+      this.typed = Math.min(this.length, this.typed + dt * 52);
       const at = Math.floor(this.typed);
       if (at > before && at % 2 === 0 && /[\p{L}\d]/u.test(this.letters[at] || '')) audio.play('voice', this.letters.charCodeAt(at));
-    }
+    } else this.quiet = (this.quiet || 0) + dt;
     this.sway.forEach(([x, y], i) => {
       x.target = Math.sin(this.time * 1.5 + i * 1.9) * 1.3 - this.show.speed * 1.6 + (this.talking ? Math.sin(this.time * 13 + i) * 1.2 : 0);
       y.target = Math.sin(this.time * 2.1 + i) * 0.7 + (this.talking ? Math.cos(this.time * 15 + i) : 0);
@@ -81,7 +95,7 @@ export class JokerActor {
     this.tick += dt;
     if (this.tick > FRAME || !this.frame) {
       this.tick %= FRAME;
-      this.render();
+      if (this.here || this.show.moving || !this.frame) this.render();
     }
   }
 
@@ -96,12 +110,19 @@ export class JokerActor {
     this.frame = art.rotated(this.tilt + Math.max(-6, Math.min(6, this.show.speed * 2.2)), 52, 100);
   }
 
-  /** (x, y): gdzie ma być środek twarzy, gdy Joker jest w pełni wychylony; from: skąd wyjeżdża. */
+  /** (x, y): gdzie ma być środek twarzy, gdy Bolec jest w pełni wychylony; from: skąd wyjeżdża. */
   draw(s, x, y, from = [-70, 10], options) {
-    if (!this.frame || (this.show.value < 0.02 && !this.show.target)) return;
-    const hidden = 1 - this.show.value, bob = Math.round(Math.sin(this.time * 2.3) * 1.2);
+    if (!this.frame || (this.show.value < 0.02 && !this.here)) return;
+    const hidden = 1 - this.show.value, bob = Math.round(Math.sin(this.time * 2.3) * 1.2) - Math.round(Math.max(-3, this.hop.value));
     s.blit(this.frame, x - 52 + from[0] * hidden, y - 62 + from[1] * hidden + bob, options);
   }
-}
 
-export { JOKER_W, JOKER_H };
+  /** Dymek rośnie w górę od bottom, więc krótka kwestia zostaje przy ustach. mouth: wysokość ust na ekranie. */
+  drawSpeech(s, { x, bottom, tail, tailAt }, mouth) {
+    if (!this.speech || this.show.value < 0.6) return;
+    const h = this.speech.height + 14, y = bottom - h;
+    drawBubble(s, x, y, this.speech, { shown: Math.floor(this.typed), tail, tailAt: tailAt ?? Math.max(9, Math.min(h - 14, mouth - y)) });
+  }
+
+  hit(jx, jy, x, y) { return this.here && Math.abs(x - jx) < 28 && y > jy - 48 && y < jy + 34; }
+}

@@ -5,16 +5,29 @@ import { RGB } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 
 /** Najmniejszy obszar, w którym układ się mieści. Od niego zależy, jak duży może być piksel. */
-const MIN = { portrait: [180, 276], landscape: [384, 212] };
+export const MIN = { portrait: [180, 276], landscape: [384, 212] };
+
+/** Rozmiar siatki dla ekranu o podanej liczbie pikseli. */
+export function grid(dw, dh) {
+  const portrait = dh > dw, [mw, mh] = MIN[portrait ? 'portrait' : 'landscape'];
+  const pixel = Math.max(1, Math.floor(Math.min(dw / mw, dh / mh)));
+  return { portrait, pixel, w: Math.ceil(dw / pixel), h: Math.ceil(dh / pixel) };
+}
 
 export class Screen {
-  constructor(canvas) {
+  constructor(canvas, controls) {
     this.canvas = canvas;
+    this.controls = controls;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.colors = new Uint32Array(256);
     RGB.forEach(([r, g, b], i) => { this.colors[i] = (255 << 24 | b << 16 | g << 8 | r) >>> 0; });
     this.listeners = [];
+    // wcięcia na notch i pasek domowy telefonu: gra rysuje tło pod nimi, ale nie kładzie tam przycisków
+    this.probe = document.createElement('i');
+    this.probe.style.cssText = 'position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    canvas.parentElement.append(this.probe);
     new ResizeObserver(() => this.fit()).observe(canvas.parentElement);
+    addEventListener('resize', () => this.fit());
     this.fit();
   }
 
@@ -23,19 +36,23 @@ export class Screen {
   fit() {
     const box = this.canvas.parentElement, dpr = window.devicePixelRatio || 1;
     const dw = Math.max(1, Math.round(box.clientWidth * dpr)), dh = Math.max(1, Math.round(box.clientHeight * dpr));
-    const portrait = dh > dw;
-    const [mw, mh] = MIN[portrait ? 'portrait' : 'landscape'];
-    const pixel = Math.max(1, Math.floor(Math.min(dw / mw, dh / mh)));
-    const w = Math.ceil(dw / pixel), h = Math.ceil(dh / pixel);
-    this.unit = pixel / dpr; // piksel gry w jednostkach CSS
-    if (this.surface && this.surface.w === w && this.surface.h === h) return;
-    Object.assign(this, { w, h, portrait, surface: new Surface(w, h) });
-    this.canvas.width = w;
-    this.canvas.height = h;
-    this.canvas.style.width = `${w * this.unit}px`;
-    this.canvas.style.height = `${h * this.unit}px`;
-    this.image = this.ctx.createImageData(w, h);
-    this.out = new Uint32Array(this.image.data.buffer);
+    const { portrait, pixel, w, h } = grid(dw, dh), unit = pixel / dpr; // piksel gry w jednostkach CSS
+    const style = getComputedStyle(this.probe);
+    const [top, right, bottom, left] = ['Top', 'Right', 'Bottom', 'Left'].map((side) => Math.ceil(parseFloat(style[`padding${side}`]) / unit) || 0);
+    const key = [w, h, unit, top, right, bottom, left].join();
+    if (this.key === key) return;
+    Object.assign(this, { key, unit, w, h, portrait, safe: { top, right, bottom, left } });
+    if (!this.surface || this.surface.w !== w || this.surface.h !== h) {
+      this.surface = new Surface(w, h);
+      this.canvas.width = w;
+      this.canvas.height = h;
+      this.image = this.ctx.createImageData(w, h);
+      this.out = new Uint32Array(this.image.data.buffer);
+    }
+    // niepełny piksel gry wystaje po równo z obu stron, żeby obraz był na środku
+    const x = `${-Math.floor((w * pixel - dw) / 2) / dpr}px`, y = `${-Math.floor((h * pixel - dh) / 2) / dpr}px`;
+    Object.assign(this.canvas.style, { width: `${w * unit}px`, height: `${h * unit}px`, left: x, top: y });
+    Object.assign(this.controls.style, { left: x, top: y });
     for (const listener of this.listeners) listener();
   }
 

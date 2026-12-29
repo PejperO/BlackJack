@@ -1,8 +1,6 @@
 /* Kolory karciane: małe do rogów kart, duże na środek. */
 import { Surface } from '../gfx/surface.js';
 
-export const SUITS = ['spade', 'heart', 'diamond', 'club'];
-
 /** ink: kolor rangi i znaku; light i dark: światło i cień na dużym znaku. */
 export const INK = {
   spade: { ink: 'n2', light: 'n4', dark: 'n0' },

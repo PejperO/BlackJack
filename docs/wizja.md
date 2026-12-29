@@ -1,51 +1,69 @@
 # Wizja
 
-Spisane z opisu autora gry (2026-12-29). To jest punkt odniesienia, gdy trzeba o czymś zdecydować.
+Spisane z opisu autora gry i jego uwag po teście stylu (2026-12-29). To jest punkt odniesienia, gdy trzeba o czymś
+zdecydować.
 
 ## Po co
 
 Chwilowy zabijacz czasu zamiast doomscrollingu: na telefonie albo na służbowym laptopie w oczekiwaniu na spotkanie.
-Ma być szybko, kolorowo i z maksimum dopaminy, bo inaczej nie zastąpi scrollowania.
+Ma być szybko i z maksimum dopaminy, bo inaczej nie zastąpi scrollowania.
+
+**Telefon to nasz IMAX.** Wersja mobilna jest dopieszczona do ostatniej śrubki, bo scrolluje się na telefonie. Desktop ma
+działać i dobrze wyglądać, ale to nie on dyktuje układ.
 
 ## Klimat
 
-- Paleta **royal casino**, grafika **cosy pixel art**. Unikatowa, estetyczna, przyjemna dla oka.
-- Gra nie udaje realizmu.
-- Animacje też w pixel arcie. Efekty dźwiękowe jak w kasynie.
+- Paleta **royal casino**, grafika **cosy pixel art**. Unikatowa, estetyczna, przyjemna dla oka, bez udawania realizmu.
+- Lekko przygaszona i **tajemnicza, z sekretem w powietrzu**: świece zamiast lampy, mrok na brzegach, krupier bez twarzy.
+- Animacje też w pixel arcie. Efekty dźwiękowe jak w kasynie, muzyka w tle, stonowany stuk przy najechaniu na przycisk.
 - Autor bardzo lubi **Balatro**. Bierzemy z niego czucie, nie wygląd: nikt nie może powiedzieć „wygląda jak Balatro".
-  Co bierzemy, a czego nie, jest w `styl.md`.
+  Drugi wzór to **Scritchy Scratchy**: fizyczna przyjemność zdrapywania. Co bierzemy, a czego nie, jest w `styl.md`.
+- Znak **PejperO** (terminal w ramce) ma być w grze, ale w naszych pikselach: rewers kart jako znak wodny, kurtyna na
+  dzień dobry, stopka menu.
+- Słownictwo kasynowe. Nikt przy stole nie mówi „fura", więc przebicie to **BUST**.
 
 ## Uczciwość
 
 Prawdziwe losowanie kart z talii. Zakładamy automatyczny szufler: talia jest świeżo potasowana co rękę, więc żadnych
 siedmiu talii i liczenia kart.
 
+## Zasady stołu
+
+- Split działa. Double też, także po splicie.
+- Ubezpieczenie: kasyno pyta, a Bolec na to, że **z zabezpieczeniem to nie ma zabawy**.
+- **Surrendera nie ma i nie będzie.** Surrender jest dla słabych.
+
+## Bolec
+
+Joker ma na imię **Bolec**. Siedzi z boku, gada w dymkach i ma mieć **bogato** dialogów, żeby się nie powtarzał. Ton: motywuje,
+trochę przeszkadza i trashtalkuje, a przy okazji uczy. Miły dla oka, wychyla się zza krawędzi ekranu.
+
 ## Ekran powitalny
 
-Gra wita pytaniem, co właściwie chcemy robić. Trzy kafelki od góry:
+Gra wita pytaniem, co właściwie chcemy robić. W rogu przełącznik języka na angielski. Trzy kafelki od góry:
 
 ### 1. Graj na żywioł
 
-Tryb domyślny, czysta gra kasynowa bez podpowiedzi i bez procentów. Jokera na ekranie nie ma. Pojawia się dopiero na
+Tryb domyślny, czysta gra kasynowa bez podpowiedzi i bez procentów. Bolca na ekranie nie ma. Pojawia się dopiero na
 koniec ręki, i to tylko w wyjątkowych sytuacjach:
 
 - zagranie mocno wbrew strategii: „no, zbambusiłeś",
 - akcja z niskimi szansami, która jednak weszła.
 
-Ton: motywacja albo trashtalk. Na koniec podsumowanie jak w Szkółce i do tego przegląd zagranych rąk, żeby je sobie
-przypomnieć i zobaczyć, co poszło dobrze, a co źle.
+Na koniec podsumowanie jak w Szkółce i do tego przegląd zagranych rąk, żeby je sobie przypomnieć i zobaczyć, co poszło
+dobrze, a co źle.
 
 ### 2. Szkółka
 
-Normalna gra, ale przy każdym ruchu widać procenty według standardowej strategii: hit daje tyle, stand tyle.
-Z boku ekranu **wychyla się Joker**, miła dla oka postać, i w dymkach:
+Normalna gra, ale przy każdym ruchu i przy kartach widać procenty według standardowej strategii: hit daje tyle, stand tyle.
+Bolec w dymkach:
 
 - podpowiada przed ruchem: „no, ja bym klikał hit",
 - po dobrym ruchu, który nie wszedł: „uuaa, nie pykło, ale statystyka mówi, że zrobiłeś dobrze",
 - po słabym ruchu, który wszedł: „udało się, ale ruch zły, czyste szczęście, mimo wygranej to nieładnie".
 
-Ma motywować, trochę przeszkadzać i trashtalkować, a przy okazji uczyć procentów na żywioł, w trakcie gry.
-Wyjście przyciskiem **Podsumuj**: szybka ocena, czy grało się dobrze, czy źle, i jak to wyszło matematycznie.
+Uczy procentów na żywioł, w trakcie gry. Wyjście przyciskiem **Podsumuj**: szybka ocena, czy grało się dobrze, czy źle,
+i jak to wyszło matematycznie.
 
 ### 3. Co to wgl jest BJ
 
@@ -58,9 +76,10 @@ się podwajać i śledzić zyski i straty.
 
 ## Jak pracujemy
 
-- Najpierw test palety i grafiki na localhoście. Autor patrzy, ewentualnie poprawiamy, i dopiero na tej podstawie powstaje
-  całość, ciurkiem do końca.
+- Styl jest zaakceptowany, więc teraz ciurkiem do gotowego produktu. Cel: możliwie blisko perfekcji.
 - Przerywać autorowi tylko przy ważnych decyzjach, które dużo zmieniają, albo gdy naprawdę nie da się iść dalej.
-- Bez pośpiechu i bez oszczędzania na testach. Można delegować podwykonawcom i pisać własne skrypty.
+- **Nie przytakiwać.** Autor chce szczerej opinii z powodami, także gdy się z nim nie zgadzamy.
+- Porządne testy przed oddaniem: przypadki testowe, jednostkowe, integracyjne, ręczne i QA, z wymuszaniem blackjacka,
+  remisu i innych rzadkich sytuacji. Poprawić, co wyszło, i przetestować jeszcze raz.
 - Commity naturalne i przemyślane. Wszystko sprawdzone na localhoście, zanim cokolwiek zostanie wypchnięte.
-- Dopiero gotowa gra: push, włączenie GitHub Pages w repo i wpis w portfolio.
+- Dopiero gotowa gra i zgoda autora: push, włączenie GitHub Pages w repo i wpis w portfolio.

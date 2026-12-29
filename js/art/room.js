@@ -2,7 +2,7 @@
  * Sala: tapeta, okno z nocnym niebem, kotary, boazeria i stół.
  * Wszystko maluje się raz na rozmiar ekranu, a ruchome rzeczy dochodzą na wierzch w każdej klatce.
  */
-import { DARKER, LIGHTER } from '../gfx/palette.js';
+import { DARKER, LIGHTER, SHIFT } from '../gfx/palette.js';
 import { Surface, dither } from '../gfx/surface.js';
 
 /** Powtarzalna losowość, żeby słoje i gwiazdy nie skakały przy zmianie rozmiaru okna. */
@@ -29,6 +29,27 @@ export function glow(s, cx, cy, rx, ry, { table = LIGHTER, soft = 0.5, strength 
     for (let x = Math.max(x0, Math.floor(cx - rx)); x < Math.min(x0 + w, s.w, cx + rx); x++) {
       const d = Math.sqrt(((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2);
       if (d < 1 && dither(x, y, Math.min(1, (1 - d) / soft) * strength)) s.px[y * s.w + x] = table[s.px[y * s.w + x]];
+    }
+  }
+  return s;
+}
+
+/**
+ * Oświetlenie: im dalej od świec, tym niżej na rampie. Każde światło to { x, y, rx, ry, power }.
+ * ambient: ile światła jest wszędzie. Skala: 1 to kolor namalowany, 0 to trzy stopnie ciemniej.
+ */
+export function illuminate(s, lights, { ambient = 0.25, clip = null, scale = 1 } = {}) {
+  const [x0, y0, w, h] = clip || [0, 0, s.w, s.h];
+  for (let y = Math.max(0, y0); y < Math.min(s.h, y0 + h); y++) {
+    for (let x = Math.max(0, x0); x < Math.min(s.w, x0 + w); x++) {
+      let light = ambient;
+      for (const l of lights) {
+        const dx = (x - l.x) / (l.rx * scale), dy = (y - l.y) / (l.ry * scale), d = dx * dx + dy * dy;
+        if (d < 1) light += l.power * (1 - d) * (1 - d * 0.35);
+      }
+      const level = Math.max(-3, Math.min(1, -3 + light * 3)), low = Math.floor(level);
+      const shift = low + (dither(x, y, level - low) ? 1 : 0), at = y * s.w + x;
+      if (shift) s.px[at] = SHIFT[Math.min(1, shift)][s.px[at]];
     }
   }
   return s;
@@ -77,8 +98,8 @@ export function wood(s, x0, y0, w, h, { base = 'w2', dark = 'w1', light = 'w3', 
   return s;
 }
 
-/** Okno z półokrągłą górą. Zwraca rysunek z przezroczystością poza ramą. */
-export function nightWindow(w, h, seed = 3) {
+/** Okno z półokrągłą górą. Zwraca rysunek z przezroczystością poza ramą. moon: [x, y, promień]. */
+export function nightWindow(w, h, { seed = 3, moon = null } = {}) {
   const s = new Surface(w, h), rnd = random(seed), mid = (w - 1) / 2, archH = Math.min(w * 0.36, h * 0.42);
   const inside = (x, y, inset) => {
     if (x < inset || x > w - 1 - inset || y > h - 1 - inset || y < inset) return false;
@@ -105,10 +126,10 @@ export function nightWindow(w, h, seed = 3) {
   }
 
   // księżyc z poświatą
-  const mx = Math.round(w * 0.8), my = Math.round(archH * 0.86), mr = 9;
-  glow(s, mx, my, mr + 17, mr + 17, { soft: 0.9, strength: 0.9, clip: [6, 6, w - 12, h - 12] });
-  s.ellipse(mx, my, mr, mr, 'i2').ellipse(mx - 1, my - 1, mr - 1, mr - 1, 'i3').ellipse(mx - 2, my - 2, mr - 4, mr - 4, 'i4');
-  s.ellipse(mx + 3, my + 2, 2, 2, 'i2').ellipse(mx - 3, my + 4, 1.4, 1.4, 'i2').ellipse(mx + 2, my - 5, 1.4, 1.4, 'i2');
+  const [mx, my, mr] = moon || [Math.round(w * 0.8), Math.round(archH * 0.86), 9], k = mr / 9;
+  for (const [grow, strength] of [[34, 0.5], [17, 0.9]]) glow(s, mx, my, mr + grow, mr + grow, { soft: 0.9, strength, clip: [6, 6, w - 12, h - 12] });
+  s.ellipse(mx, my, mr, mr, 'i2').ellipse(mx - k, my - k, mr - k, mr - k, 'i3').ellipse(mx - 2 * k, my - 2 * k, mr - 4 * k, mr - 4 * k, 'i4');
+  for (const [cx, cy, cr] of [[3, 2, 2], [-3, 4, 1.4], [2, -5, 1.4], [-5, -2, 1]]) s.ellipse(mx + cx * k, my + cy * k, cr * k, cr * k, 'i2');
 
   // miasteczko z zamkiem
   const ground = h - 5, roofs = (scale, color, seedAt) => {
@@ -246,44 +267,30 @@ const CREST = Surface.from(`
 .............................................
 ..........#########################..........
 ..........##.##.##.##.#.##.##.##.##..........
-..........#########################..........`, { '#': 'e3' });
+..........#########################..........`, { '#': 'e2' });
 
 /**
  * Stół widziany z góry: łukowata krawędź z drewna i złota, a pod spodem sukno.
- * arcY: gdzie zaczyna się stół na środku, sag: o ile opada po bokach, light: środek światła lampy.
+ * arcY: gdzie zaczyna się stół na środku, sag: o ile opada po bokach.
  */
-export function table(s, { arcY, sag, bottom, light, crest = null }) {
+export function table(s, { arcY, sag, bottom, crest = null }) {
   const { w } = s, mid = (w - 1) / 2;
-  const edge = (x) => arcY + sag * Math.abs((x - mid) / mid) ** 2.2;
+  const edge = (x) => Math.round(arcY + sag * Math.abs((x - mid) / mid) ** 2.2);
   const rail = ['n0', 'w4', 'w5', 'w4', 'w3', 'w3', 'w2', 'w1', 'n0', 'g4', 'g2', 'n0'];
   for (let x = 0; x < w; x++) {
-    const top = Math.round(edge(x));
-    s.rect(x, top - 3, 1, 3, 'n1');
+    const top = edge(x), felt = top + rail.length;
+    s.rect(x, top - 2, 1, 2, 'n0');
     rail.forEach((c, i) => s.set(x, top + i, c));
-    s.rect(x, top + rail.length, 1, bottom - top - rail.length, 'e2');
+    s.rect(x, felt, 1, bottom - felt, 'e3');
     // cień rantu i złota linia na suknie
-    s.rect(x, top + rail.length, 1, 3, 'e0').rect(x, top + rail.length + 3, 1, 2, 'e1');
-    s.set(x, top + rail.length + 12, 'e4');
-    s.set(x, top + rail.length + 14, 'e3');
+    s.rect(x, felt, 1, 3, 'e1').rect(x, felt + 3, 1, 2, 'e2');
+    s.set(x, felt + 11, 'e4').set(x, felt + 13, 'e2');
   }
-  // złote ćwieki na drewnie
   for (let x = Math.round(mid % 16); x < w; x += 16) {
-    const top = Math.round(edge(x));
+    const top = edge(x);
     s.set(x, top + 3, 'g5').set(x + 1, top + 3, 'g3').set(x, top + 4, 'g3').set(x + 1, top + 4, 'g1');
   }
-  const felt = (x) => Math.round(edge(x)) + rail.length;
   if (crest) s.blit(CREST, crest[0] - CREST.w / 2, crest[1]);
-
-  // światło lampy i mrok w rogach, tylko na suknie
-  for (let y = arcY; y < bottom; y++) {
-    for (let x = 0; x < w; x++) {
-      if (y < felt(x)) continue;
-      const at = y * s.w + x;
-      const d = Math.sqrt(((x - light.x) / light.rx) ** 2 + ((y - light.y) / light.ry) ** 2);
-      if (d < 1 && dither(x, y, (1 - d) * 2.2)) s.px[at] = LIGHTER[s.px[at]];
-      if (d > 1.25 && dither(x, y, (d - 1.25) * 1.5)) s.px[at] = DARKER[s.px[at]];
-    }
-  }
   return s;
 }
 

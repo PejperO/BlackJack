@@ -1,150 +1,170 @@
-/* Ekran powitalny: nocne okno, logo, Joker z pytaniem i trzy kafelki. */
+/* Menu: noc za oknem, logo przy świecach, Bolec z pytaniem i trzy kafelki. W stopce znak autora. */
+import { Candles } from '../actors/candles.js';
 import { JokerActor } from '../actors/joker.js';
+import { fullLogo } from '../art/brand.js';
+import { drawEyes } from '../art/dealer.js';
 import { logo } from '../art/logo.js';
-import { CANDLE, FLAMES } from '../art/props.js';
-import { curtain, glow, nightWindow, random, valance, wainscot, wallpaper } from '../art/room.js';
-import { drawBubble, tile } from '../art/ui.js';
+import { curtain, illuminate, nightWindow, random, valance, wainscot, wallpaper } from '../art/room.js';
+import { tile } from '../art/ui.js';
+import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
+import { menuQuip } from '../game/coach.js';
+import { find } from '../i18n/index.js';
 import { LIGHTER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
+import { corner } from './corner.js';
 
-const TILES = [
-  { id: 'wild', ramp: 'r', icon: 'fire', title: 'GRAJ NA ŻYWIOŁ', sub: 'czysta gra, zero litości' },
-  { id: 'school', ramp: 'e', icon: 'school', title: 'SZKÓŁKA', sub: 'procenty i Joker na karku' },
-  { id: 'what', ramp: 'b', icon: 'what', title: ['CO TO WGL JEST BJ?', 'CO TO WGL BJ?', 'CO TO BJ?'], sub: 'szybki kurs od zera' },
-];
+const TILES = [['wild', 'r', 'fire'], ['school', 'e', 'school'], ['lesson', 'b', 'what']];
+const SITE = 'https://pejpero.com';
 
 export class Menu {
   constructor(game) {
     this.game = game;
     this.clock = new Clock();
-    this.joker = new JokerActor();
-    this.joker.tilt = -7;
+    this.joker = new JokerActor({ tilt: -7 });
+    this.candles = new Candles(2, { single: true });
+    this.watch = 7; // za ile sekund ktoś zerknie z ciemności
   }
 
-  get busy() { return this.clock.busy || this.joker.busy; }
+  get busy() { return this.clock.busy || this.joker.busy || this.candles.busy; }
 
   enter() {
+    const { seat } = this.game, first = !seat.store.get('seen');
+    seat.store.set({ seen: true });
+    audio.scene('menu');
     this.clock.clear();
-    this.joker.hush();
-    this.joker.show.jump(0);
-    this.clock.wait(350).then(() => {
-      this.joker.enter();
-      return this.clock.wait(450);
-    }).then(() => this.joker.say('Siema! To na co masz *ochotę?*', 'wink', this.at.bubble));
+    this.candles.light();
+    this.joker.vanish();
+    this.clock.wait(first ? 500 : 350).then(() => { this.joker.enter(); return this.clock.wait(420); }).then(() => this.joker.quip(menuQuip(seat, { first })));
   }
 
-  leave() { this.clock.clear(); }
+  leave() { this.clock.clear(); this.joker.hush(); }
 
-  resize({ w, h, portrait }) {
-    const s = this.back = new Surface(w, h), scale = portrait ? (h < 316 ? 2 : 3) : 3, title = logo(scale);
-    const at = this.at = { title };
+  resize(screen) {
+    const { w, h, portrait, safe } = this.screen = screen, s = new Surface(w, h);
+    const usable = h - safe.top - safe.bottom, scale = portrait && (usable < 316 || w < 184) ? 2 : 3, title = logo(scale), at = this.at = { title };
+    const lights = [], foot = h - safe.bottom - 17;
+    this.front = new Surface(w, h);
     if (portrait) {
-      const tileH = h < 316 ? 41 : 46, gap = 4, y0 = h - 3 * tileH - 2 * gap - 7, sill = y0 + 8;
+      const tight = usable < 316, tileH = tight ? 37 : 46, gap = tight ? 3 : 4, tw = Math.min(w - 12, 250), y0 = foot - 3 - 3 * tileH - 2 * gap, sill = y0 + 8;
+      const room = y0 - safe.top - 50; // między górą ekranu a dymkiem
+      at.logo = [Math.round((w - title.w) / 2), safe.top + Math.max(17, Math.round((room - title.h) / 2) + 6)];
+      this.window = [Math.max(14, Math.round(w / 2 - 120)), safe.top > 12 ? safe.top - 4 : 8, 0, 0];
+      this.window[2] = w - this.window[0] * 2;
+      this.window[3] = sill - this.window[1] - 2;
       wallpaper(s, 0, 0, w, h);
-      this.window = [14, 8, w - 28, sill - 10];
+      s.blit(nightWindow(this.window[2], this.window[3], { moon: [Math.round(this.window[2] * 0.5), at.logo[1] - this.window[1] + 14, 30] }), this.window[0], this.window[1]);
       wainscot(s, 0, sill, w, h - sill);
-      at.tiles = TILES.map((_, i) => [6, y0 + i * (tileH + gap), w - 12, tileH]);
-      at.logo = [Math.round((w - title.w) / 2), Math.max(16, Math.round((y0 - 60 - title.h) / 2) + 8)];
-      at.joker = [w - 45, y0 - 24];
-      at.bubble = w - 100 - 16;
-      at.bubbleBox = [8, y0 - 48];
-      at.candles = [];
+      at.tiles = TILES.map((_, i) => [Math.round((w - tw) / 2), y0 + i * (tileH + gap), tw, tileH]);
+      at.joker = [Math.round(w / 2 + tw / 2) - 39, y0 - 24];
+      at.bubble = { x: Math.round((w - tw) / 2) + 2, bottom: y0 - 4, width: Math.min(130, tw - 88 - 16), tail: 'right' };
+      lights.push({ x: w / 2, y: at.logo[1] + 40, rx: w * 0.66, ry: 96, power: 0.82 }, { x: w / 2, y: y0 + 60, rx: w * 0.8, ry: 110, power: 0.4 });
+      const side = curtain(Math.max(Math.round(w * 0.2), this.window[0] + 20), h, 0.4);
+      this.front.blit(side, 0, 0).blit(side, w - side.w, 0, { flipX: true });
     } else {
-      const left = Math.round(w * 0.52), tileW = Math.min(196, w - left - 22), tileH = 48, gap = 6;
+      const left = Math.round(w * 0.52), tileW = Math.min(204, w - left - 22 - safe.right), tileH = 46, gap = 5, y0 = Math.round((h - 3 * tileH - 2 * gap) / 2) + 6;
+      const x0 = left + Math.round((w - safe.right - left - tileW) / 2) - 2;
       wallpaper(s, 0, 0, w, h);
       wainscot(s, 0, h - 46, w, 46);
-      this.window = [16, 8, left - 32, h - 50];
-      const y0 = Math.round((h - 3 * tileH - 2 * gap) / 2) + 8;
-      const x0 = left + Math.round((w - left - tileW) / 2) - 2;
+      this.window = [16 + safe.left, 8, left - 32 - safe.left, h - 50];
+      at.logo = [Math.round((left + safe.left - title.w) / 2), 20];
+      s.blit(nightWindow(this.window[2], this.window[3], { moon: [Math.round(this.window[2] / 2), 34, 30] }), this.window[0], this.window[1]);
       at.tiles = TILES.map((_, i) => [x0, y0 + i * (tileH + gap), tileW, tileH]);
-      at.logo = [Math.round((left - title.w) / 2), 20];
-      at.joker = [Math.round(left / 2) + 42, h - 47];
-      at.bubble = 74;
-      at.bubbleBox = [Math.round(left / 2) - 84, h - 80];
-      at.candles = [[left - 2, h - 64], [w - 14, h - 64]];
+      const mid = Math.round((left + safe.left) / 2);
+      at.joker = [mid + 46, h - 47];
+      at.bubble = { x: Math.max(8 + safe.left, mid - 88), bottom: h - 30, width: 82, tail: 'right' };
+      lights.push({ x: mid, y: 66, rx: left * 0.62, ry: 100, power: 0.8 }, { x: x0 + tileW / 2, y: h / 2, rx: tileW * 0.9, ry: h * 0.7, power: 0.5 });
+      const side = curtain(46 + safe.left, h, 0.58), [wx, , ww] = this.window;
+      this.front.blit(side, 0, 0).blit(side, wx + ww + 14 - side.w + safe.left, 0, { flipX: true });
     }
-    const [wx, wy, ww, wh] = this.window;
-    s.blit(nightWindow(ww, wh), wx, wy);
-    for (const [x, y] of at.candles) glow(s, x + 4, y - 4, 34, 34, { soft: 1, strength: 0.75 });
-    // gwiazdy, które migoczą ponad namalowanymi
-    const rnd = random(9);
-    this.stars = Array.from({ length: 16 }, () => [wx + 12 + rnd() * (ww - 24), wy + 12 + rnd() * (wh * 0.62), rnd() * 6]);
-
-    const side = curtain(portrait ? Math.round(w * 0.21) : 46, h, portrait ? 0.4 : 0.58);
-    this.front = new Surface(w, h);
-    this.front.blit(side, 0, 0);
-    if (portrait) this.front.blit(side, w - side.w, 0, { flipX: true });
-    else this.front.blit(side, wx + ww + 14 - side.w, 0, { flipX: true });
     this.front.blit(valance(w, portrait ? 14 : 13), 0, 0);
-    this.joker.setWidth(at.bubble);
+    // świece stoją w wolnych miejscach po bokach słowa JACK
+    const [lx, ly] = at.logo, side = scale === 3 ? 2 : 0, base = ly + title.h - 15;
+    at.candles = [[lx + side, base], [lx + title.w - 10 - side, base]];
+    lights.push(...at.candles.map(([x, y]) => ({ x: x + 5, y, rx: 44, ry: 44, power: 0.55 })));
+    this.back = illuminate(s, lights, { ambient: 0.2 });
+    illuminate(this.front, lights, { ambient: 0.34 });
+    const [wx, wy, ww, wh] = this.window, rnd = random(9);
+    this.stars = Array.from({ length: 18 }, () => [wx + 12 + rnd() * (ww - 24), wy + 12 + rnd() * (wh * 0.62), rnd() * 6]);
+    at.eyes = portrait ? [[7, ly + Math.round(title.h * 0.45)], [w - 25, ly + Math.round(title.h * 0.45)]] : [[12 + safe.left, 58], [this.window[0] + ww - 22, 58]];
+    at.mark = fullLogo({ frame: 'g2', ink: 'g4', word: 'i2' });
+    at.markHot = fullLogo({ frame: 'g4', ink: 'g5', word: 'i4' });
+    at.foot = [portrait ? Math.round((w - at.mark.w) / 2) : w - safe.right - at.mark.w - 8, foot + (portrait ? 1 : 0)];
+    at.icons = [w - 4 - safe.right, safe.top + 4];
+    this.joker.setWidth(at.bubble.width);
   }
 
   update(dt) {
     this.clock.update(dt);
     this.joker.update(dt);
+    this.candles.update(dt);
+    this.watch -= dt;
+    if (this.watch < -2.6) { this.watch = 9 + Math.random() * 12; this.side = Math.random() < 0.5 ? 0 : 1; }
   }
 
   draw(s, ui) {
-    const { at } = this, t = this.game.time;
+    const { at, game: { time } } = this;
     s.px.set(this.back.px);
+    this.sky(s, time);
+    s.blit(this.front, 0, 0);
+    this.stalker(s);
+    this.drawTitle(s, time);
+    this.candles.draw(s, at.candles);
+    this.joker.draw(s, ...at.joker, [40, 70]);
+    TILES.forEach(([id, ramp, icon], i) => {
+      const [x, y, w, h] = at.tiles[i], [title, sub] = find(`menu.${id}`);
+      const state = ui.button(`tile-${id}`, at.tiles[i], `${title[0]}: ${sub}`, () => this.pick(id), { keys: [String(i + 1)] });
+      const art = tile({ w, h, ramp, icon, title, sub, ...state });
+      s.shadow(art, x + 1, y + 3).blit(art, x, y);
+    });
+    this.joker.drawSpeech(s, at.bubble, at.joker[1] + 8);
+    const [fx, fy] = at.foot, site = ui.button('site', [fx - 5, fy - 3, at.mark.w + 10, 18], find('ui.site'), null, { href: SITE });
+    s.shadow(at.mark, fx + 1, fy + 1).blit(site.hot || site.down ? at.markHot : at.mark, fx, fy);
+    corner(s, ui, this.game, at.icons, { onLanguage: () => { this.candles.blaze(0.5); this.joker.quip({ topic: 'menu.english', mood: 'wink' }); } });
+  }
+
+  sky(s, time) {
     for (const [x, y, phase] of this.stars) {
-      const light = Math.sin(t * 1.7 + phase);
+      const light = Math.sin(time * 1.7 + phase);
       if (light > 0.55) s.set(x, y, 'i4');
       if (light > 0.93) s.set(x + 1, y, 'b4').set(x - 1, y, 'b4').set(x, y + 1, 'b4').set(x, y - 1, 'b4');
     }
-    this.comet(s, t);
-    for (const [x, y] of at.candles) {
-      s.blit(CANDLE, x, y).blit(FLAMES[[0, 1, 2, 1][Math.floor(t * 7 + x) % 4]], x, y - 7);
-    }
-    s.blit(this.front, 0, 0);
-
-    // logo lekko pływa, a co kilka sekund przechodzi po nim błysk
-    const [lx, ly0] = at.logo, ly = ly0 + Math.round(Math.sin(t * 1.3) * 1.4);
-    s.shadow(at.title, lx + 2, ly + 4).blit(at.title, lx, ly);
-    const sweep = (t % 5) * 190 - 40;
-    if (sweep < at.title.w + 90) {
-      for (let y = 0; y < at.title.h; y++) {
-        for (let x = Math.max(0, Math.floor(sweep - y * 0.7)); x < Math.min(at.title.w, sweep - y * 0.7 + 11); x++) {
-          if (at.title.px[y * at.title.w + x]) s.set(lx + x, ly + y, LIGHTER[LIGHTER[s.get(lx + x, ly + y)]]);
-        }
-      }
-    }
-
-    this.joker.draw(s, ...at.joker, [40, 70]);
-    TILES.forEach((info, i) => {
-      const [x, y, w, h] = at.tiles[i];
-      const state = ui.button(`tile-${info.id}`, at.tiles[i], `${[].concat(info.title)[0]}: ${info.sub}`, () => this.pick(info.id), { keys: [String(i + 1)] });
-      const art = tile({ w, h, ...info, ...state });
-      s.shadow(art, x + 1, y + 3).blit(art, x, y);
-    });
-    if (this.joker.speech && this.joker.show.value > 0.6) {
-      const [x, y] = at.bubbleBox;
-      drawBubble(s, x, y, this.joker.speech, { shown: Math.floor(this.joker.typed), tail: 'right', tailAt: 14 });
+    // co kilkanaście sekund spada gwiazda
+    const age = (time % 13) - 6, [wx, wy, ww] = this.window;
+    if (age < 0 || age > 0.7) return;
+    for (let i = 0; i < 9; i++) {
+      const x = Math.round(wx + ww * 0.25 + age * 120 - i * 2), y = Math.round(wy + 22 + age * 46 - i * 0.77);
+      if (x > wx + 5 && x < wx + ww - 6) s.set(x, y, i < 2 ? 'i4' : i < 5 ? 'b4' : 'b3');
     }
   }
 
-  /** Co kilkanaście sekund spada gwiazda. */
-  comet(s, t) {
-    const age = t % 13 - 6;
-    if (age < 0 || age > 0.7) return;
-    const [wx, wy, ww] = this.window, x = wx + ww * 0.25 + age * 120, y = wy + 22 + age * 46;
-    for (let i = 0; i < 9; i++) {
-      const px = Math.round(x - i * 2), py = Math.round(y - i * 0.77);
-      if (px > wx + 5 && px < wx + ww - 6) s.set(px, py, i < 2 ? 'i4' : i < 5 ? 'b4' : 'b3');
+  /** Czasem w fałdach kotary otwierają się czyjeś oczy. */
+  stalker(s) {
+    const age = -this.watch;
+    if (age < 0) return;
+    const [x, y] = this.at.eyes[this.side || 0], blink = age < 0.12 || age > 2.45 || (age > 1.3 && age < 1.42);
+    drawEyes(s, x, y, { eyes: blink ? 'closed' : 'calm', look: [age > 0.8 && age < 1.8 ? (this.side ? -1 : 1) : 0, 0] });
+  }
+
+  /** Logo lekko pływa, a co kilka sekund przechodzi po nim błysk. */
+  drawTitle(s, time) {
+    const { title, logo: [x, y0] } = this.at, y = y0 + Math.round(Math.sin(time * 1.3) * 1.4), sweep = (time % 5) * 190 - 40;
+    s.shadow(title, x + 2, y + 4).blit(title, x, y);
+    if (sweep > title.w + 90) return;
+    for (let j = 0; j < title.h; j++) {
+      for (let i = Math.max(0, Math.floor(sweep - j * 0.7)); i < Math.min(title.w, sweep - j * 0.7 + 11); i++) {
+        if (title.px[j * title.w + i]) s.set(x + i, y + j, LIGHTER[LIGHTER[s.get(x + i, y + j)]]);
+      }
     }
   }
 
   tap(x, y) {
-    const [jx, jy] = this.at.joker;
-    if (Math.abs(x - jx) < 26 && y > jy - 50 && y < jy + 20) this.joker.poke(140);
+    if (this.joker.hit(...this.at.joker, x, y)) { this.joker.quip({ topic: 'menu.poke', mood: 'angry' }); return; }
+    const candle = this.candles.hit(this.at.candles, x, y);
+    if (candle >= 0) audio.play(this.candles.toggle(candle) ? 'match' : 'puff');
   }
 
   pick(id) {
-    if (id === 'what') {
-      this.joker.say('Kurs dorobię, jak *klepniesz styl!*', 'happy', this.at.bubble);
-      return;
-    }
-    this.game.go('table', { school: id === 'school' });
+    if (id === 'lesson') this.game.go('lesson'); else this.game.go('table', { school: id === 'school' });
   }
 }

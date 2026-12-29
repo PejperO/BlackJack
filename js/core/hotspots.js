@@ -3,11 +3,14 @@
  * i dotyk, a wygląd rysuje scena. Scena woła button() w każdej klatce; niezawołane znikają.
  */
 export class Hotspots {
-  constructor(root, screen, { onPress } = {}) {
-    Object.assign(this, { root, screen, onPress, spots: new Map(), enabled: true });
+  /** on: { hover, down, press } wołane przy najechaniu, dotknięciu i zadziałaniu przycisku. voice: element czytany na głos. */
+  constructor(root, screen, voice, on = {}) {
+    Object.assign(this, { root, screen, voice, on, spots: new Map(), enabled: true });
     addEventListener('keydown', (event) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      const key = event.key.toLowerCase();
+      const key = event.key.toLowerCase(), focused = root.contains(document.activeElement);
+      // Enter i spacja na wybranym tabulatorem przycisku mają zadziałać na nim
+      if (focused && (key === 'enter' || key === ' ')) return;
       for (const spot of this.spots.values()) {
         if (!spot.keys.includes(key) || spot.off) continue;
         event.preventDefault();
@@ -20,18 +23,13 @@ export class Hotspots {
 
   begin() { for (const spot of this.spots.values()) spot.used = false; }
 
-  button(id, [x, y, w, h], label, action, { off = false, keys = [] } = {}) {
+  /** href zamienia przycisk w odnośnik do innej strony. */
+  button(id, [x, y, w, h], label, action, { off = false, keys = [], href = '' } = {}) {
     let spot = this.spots.get(id);
     if (!spot) {
-      const el = document.createElement('button');
-      spot = { el, down: false, hot: false, flash: 0, box: '' };
-      el.type = 'button';
-      el.addEventListener('click', () => this.press(spot));
-      el.addEventListener('pointerdown', () => { spot.down = true; });
-      for (const type of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(type, () => { spot.down = false; });
-      el.addEventListener('pointerenter', (event) => { spot.hot = event.pointerType === 'mouse'; });
-      el.addEventListener('pointerleave', () => { spot.hot = false; });
-      this.root.append(el);
+      spot = { el: this.create(href), down: false, hot: false, flash: 0, box: '' };
+      this.listen(spot);
+      this.root.append(spot.el);
       this.spots.set(id, spot);
     }
     const { unit } = this.screen, box = [x, y, w, h].map((v) => `${Math.round(v * unit * 100) / 100}px`).join(' ');
@@ -40,18 +38,51 @@ export class Hotspots {
       [spot.el.style.left, spot.el.style.top, spot.el.style.width, spot.el.style.height] = box.split(' ');
     }
     if (spot.label !== label) { spot.label = label; spot.el.setAttribute('aria-label', label); }
-    if (spot.off !== off) { spot.off = off; spot.el.disabled = off; }
+    if (spot.off !== off) { spot.off = off; spot.el.disabled = off; if (off) spot.hot = spot.down = false; }
     Object.assign(spot, { used: true, action, keys });
     return { hot: !off && spot.hot, down: !off && (spot.down || spot.flash > performance.now()) };
   }
 
+  create(href) {
+    const el = document.createElement(href ? 'a' : 'button');
+    if (href) Object.assign(el, { href, target: '_blank', rel: 'noopener' });
+    else el.type = 'button';
+    return el;
+  }
+
+  listen(spot) {
+    const { el } = spot;
+    el.addEventListener('click', (event) => {
+      this.press(spot);
+      // po kliknięciu myszą fokus wraca do gry, żeby skróty z klawiatury działały dalej
+      if (event.detail) el.blur();
+    });
+    el.addEventListener('pointerdown', () => { spot.down = true; this.on.down?.(); });
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(type, () => { spot.down = false; });
+    el.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { spot.hot = true; this.on.hover?.(); } });
+    el.addEventListener('pointerleave', () => { spot.hot = false; });
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) this.on.hover?.(); });
+    el.addEventListener('contextmenu', (event) => event.preventDefault());
+  }
+
   press(spot) {
     if (!this.enabled || spot.off) return;
-    this.onPress?.();
-    spot.action();
+    this.on.press?.();
+    spot.action?.();
   }
 
   end() {
-    for (const [id, spot] of this.spots) if (!spot.used) { spot.el.remove(); this.spots.delete(id); }
+    let lost = false;
+    for (const [id, spot] of this.spots) {
+      if (spot.used) continue;
+      lost ||= spot.el === document.activeElement;
+      spot.el.remove();
+      this.spots.delete(id);
+    }
+    // gdy zniknął przycisk wybrany klawiaturą, wybór przechodzi na pierwszy dostępny
+    if (lost) [...this.spots.values()].find((spot) => !spot.off)?.el.focus();
   }
+
+  /** Stan gry dla czytnika ekranu. */
+  announce(text) { if (this.voice.textContent !== text) this.voice.textContent = text; }
 }

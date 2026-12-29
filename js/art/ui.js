@@ -1,6 +1,6 @@
 /* Elementy interfejsu: przyciski, kafelki menu, tabliczki i dymek. */
 import { Surface } from '../gfx/surface.js';
-import { royal10, small7 } from './font.js';
+import { royal10, small7, tiny5 } from './font.js';
 import { pip } from './suits.js';
 
 const cache = new Map();
@@ -18,10 +18,10 @@ const LIP = 3;
 /**
  * Przycisk z aksamitu w złotej ramie. Dolne 3 px to grubość, która znika po wciśnięciu.
  * ramp: litera rampy koloru, percent: szansa w procentach (Szkółka), best: ruch zgodny ze strategią,
- * small: podpis drobną czcionką.
+ * small: podpis drobną czcionką, hint: litera skrótu z klawiatury.
  */
-export function button({ w, h, ramp = 'r', label, sub = '', percent = null, best = false, small = false, down = false, hot = false, off = false }) {
-  return cached(`b|${w}|${h}|${ramp}|${label}|${sub}|${percent}|${best}|${small}|${down}|${hot}|${off}`, () => {
+export function button({ w, h, ramp = 'r', label, sub = '', percent = null, best = false, small = false, hint = '', down = false, hot = false, off = false }) {
+  return cached(`b|${w}|${h}|${ramp}|${label}|${sub}|${percent}|${best}|${small}|${hint}|${down}|${hot}|${off}`, () => {
     const s = new Surface(w, h), top = down ? LIP - 1 : 0, face = h - LIP;
     const [base, dark, edge, light] = off ? ['n2', 'n1', 'n3', 'n3'] : hot || best
       ? [ramp + 3, ramp + 2, 'g5', ramp + 4] : [ramp + 2, ramp + 1, 'g4', ramp + 3];
@@ -38,7 +38,7 @@ export function button({ w, h, ramp = 'r', label, sub = '', percent = null, best
     const mid = top + 1 + Math.floor(face / 2);
     const write = (font, text, x, y, color) => { font.draw(s, text, x, y + 1, shade); font.draw(s, text, x, y, color); };
     const box = percent === null ? 0 : 30;
-    const font = !small && royal10.measure(label) <= w - 11 - box ? royal10 : small7;
+    const font = !small && royal10.measure(label) <= w - (box ? 12 + box : 11) ? royal10 : small7;
     const labelY = sub ? mid - 9 : mid - Math.floor(font.height / 2);
     if (percent === null) {
       write(font, label, Math.round((w - font.measure(label)) / 2), labelY, ink);
@@ -56,6 +56,7 @@ export function button({ w, h, ramp = 'r', label, sub = '', percent = null, best
         s.rect(px + 3, py + ph - 4, Math.max(1, Math.round(((pw - 6) * percent) / 100)), 2, best ? 'g3' : ramp === 'g' ? 'g2' : ramp + 3);
       }
     }
+    if (hint && !off) tiny5.draw(s, hint, 6, top + 5, ramp === 'g' ? 'g1' : ramp + 4);
     return s;
   });
 }
@@ -94,6 +95,16 @@ WWWWW..q.q.
 WWWWW...q..
 WWWWW..q.q.
 .WWWW.q...q
+...WW......
+....W......`),
+  fx: icon(`
+....W......
+...WW......
+.WWWW..W...
+WWWWW...W..
+WWWWW...W..
+WWWWW...W..
+.WWWW..W...
 ...WW......
 ....W......`),
   exit: icon(`
@@ -207,13 +218,28 @@ export function plaque(w, h, { fill = 'n1', edge = 'g3' } = {}) {
   return cached(`p|${w}|${h}|${fill}|${edge}`, () => new Surface(w, h).panel(0, 0, w, h, 'n0', 2).panel(1, 1, w - 2, h - 2, edge, 1).panel(2, 2, w - 4, h - 4, fill, 1));
 }
 
-/** Znacznik sumy przy kartach. tone: neutral, good, bad, gold. */
-export function badge(text, tone = 'neutral') {
-  const [fill, edge, ink] = { neutral: ['n1', 'g2', 'i4'], good: ['e1', 'e4', 'i4'], bad: ['r1', 'r4', 'i4'], gold: ['r1', 'g4', 'g5'] }[tone];
-  return cached(`s|${text}|${tone}`, () => {
-    const w = Math.max(22, royal10.measure(text) + 11), s = plaque(w, 18, { fill, edge }).copy();
-    royal10.draw(s, text, Math.round((w - royal10.measure(text)) / 2), 5, 'n0');
-    royal10.draw(s, text, Math.round((w - royal10.measure(text)) / 2), 4, ink);
+const TONES = { neutral: ['n1', 'g2', 'i4'], good: ['e1', 'e4', 'i4'], bad: ['r1', 'r4', 'i4'], gold: ['r1', 'g4', 'g5'] };
+
+/**
+ * Suma ręki w ramce. note: dopisek obok (szansa na bust albo wynik), column: dopisek pod spodem.
+ * tone: neutral, good, bad, gold.
+ */
+export function tag(text, { tone = 'neutral', note = '', ink = 'i2', column = false } = {}) {
+  return cached(`s|${text}|${tone}|${note}|${ink}|${column}`, () => {
+    const [fill, edge, color] = TONES[tone], own = Math.max(22, royal10.measure(text) + 11), extra = note ? small7.measure(note) : 0;
+    const w = column ? Math.max(own, extra ? extra + 9 : 0) : own + (note ? extra + 7 : 0), s = new Surface(w, column && note ? 30 : 18);
+    if (column && note) {
+      s.blit(plaque(extra + 9, 14, { fill: 'n1', edge: 'g1' }), 0, 16);
+      small7.draw(s, note, 5, 19, ink);
+    }
+    s.blit(plaque(column ? own : w, 18, { fill, edge }), 0, 0);
+    const x = Math.round((own - royal10.measure(text)) / 2);
+    royal10.draw(s, text, x, 5, 'n0');
+    royal10.draw(s, text, x, 4, color);
+    if (note && !column) {
+      s.rect(own - 1, 4, 1, 10, edge);
+      small7.draw(s, note, own + 2, 6, ink);
+    }
     return s;
   });
 }
@@ -233,6 +259,17 @@ export function layoutSpeech(text, width) {
     lines.at(-1).push(word);
   }
   return { lines, width: Math.max(...lines.map((line) => line.at(-1).x + small7.measure(line.at(-1).text))), height: lines.length * small7.line - 2 };
+}
+
+/** Jedno słowo krupiera: ciemna tabliczka z ogonkiem w górę. */
+export function drawWhisper(s, text, cx, y) {
+  const w = small7.measure(text) + 16, art = cached(`w|${text}`, () => {
+    const p = new Surface(w, 20);
+    p.blit(plaque(w, 16, { fill: 'n0', edge: 'g2' }), 0, 4).poly([[w / 2 - 4, 6], [w / 2, 0], [w / 2 + 4, 6]], 'g2').poly([[w / 2 - 3, 7], [w / 2, 2], [w / 2 + 3, 7]], 'n0');
+    small7.draw(p, text, 8, 8, 'g4');
+    return p;
+  });
+  s.shadow(art, cx - w / 2 + 1, y + 2).blit(art, cx - w / 2, y);
 }
 
 /** Dymek. tail: ogonek w lewo, w prawo albo w dół, tailAt: gdzie na tej krawędzi. shown: ile znaków już wypisano. */

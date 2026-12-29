@@ -1,13 +1,13 @@
 /* Karty 44x62: awers, rewers i kolejne klatki obracania. */
 import { C } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
+import { brandMark } from './brand.js';
 import { court } from './courts.js';
 import { royal10 } from './font.js';
 import { INK, emblem, pip } from './suits.js';
 
 export const CARD_W = 44;
 export const CARD_H = 62;
-export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 
 /** Czysty kartonik: kontur, ciepłe światło z lewej u góry, cień z prawej u dołu. */
 function blank(fill = 'i3', light = 'i4', shade = 'i2') {
@@ -50,35 +50,22 @@ export function drawFace(rank, suit, { blink = false } = {}) {
   return s;
 }
 
-export function drawBack() {
+/** Rewers: aksamitna krata i znak PejperO, jak logo domu na kartach w prawdziwym kasynie. cursor: mruganie "_". */
+export function drawBack(cursor = true) {
   const s = blank('i3');
-  s.panel(3, 3, CARD_W - 6, CARD_H - 6, 'r1', 1);
-  s.panel(4, 4, CARD_W - 8, CARD_H - 8, 'g2', 1);
+  s.panel(3, 3, CARD_W - 6, CARD_H - 6, 'r0', 1).panel(4, 4, CARD_W - 8, CARD_H - 8, 'g2', 1);
   s.rect(5, 5, CARD_W - 10, CARD_H - 10, 'r2');
   for (let y = 5; y < CARD_H - 5; y++) {
     for (let x = 5; x < CARD_W - 5; x++) {
       const u = (x + y + 1) % 8, v = (x - y + 80) % 8;
       if (u === 0 || v === 0) s.set(x, y, 'r1');
-      if (u === 0 && v === 0) s.set(x, y, 'g3');
+      if (u === 0 && v === 0) s.set(x, y, 'g2');
       if (u === 4 && v === 4) s.set(x, y, 'r3');
     }
   }
-  // medalion z koroną
-  s.ellipse(21.5, 30.5, 12.4, 12.4, 'g1').ellipse(21.5, 30.5, 11.4, 11.4, 'g3').ellipse(21.5, 30.5, 9.9, 9.9, 'r0').ellipse(21.5, 30, 9.4, 9.2, 'r1');
-  s.blit(Surface.from(`
-.......O.......
-......OWO......
-O.....WYW.....O
-W....WYYYW....W
-WW...WYYYW...WW
-YWW.WYYYYYW.WWY
-YYWWYYYYYYYWWYY
-YYYYYYYYYYYYYYY
-GYYYYYYYYYYYYYG
-GGGGGGGGGGGGGGG
-WjWWjWWjWWjWWjW
-ggggggggggggggg`, { O: 'g5', W: 'g4', Y: 'g3', G: 'g2', g: 'g1', j: 'r4' }), 14, 24);
-  return s;
+  const mark = brandMark({ fill: 'r0', cursor });
+  s.panel(10, 19, 24, 24, 'r1', 5);
+  return s.blit(mark, 11, 20);
 }
 
 /** Klatka obrotu: karta ściśnięta w poziomie do szerokości w. */

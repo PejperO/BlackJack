@@ -1,85 +1,94 @@
-/* Dźwięki kasyna składane w locie z prostych tonów i szumu, bez żadnych plików. */
+/*
+ * Dźwięki kasyna składane w locie z prostych tonów i szumu, bez żadnych plików.
+ * Trzy tryby: all (efekty i muzyka), fx (same efekty), off.
+ */
+import { Music } from './music.js';
+import { Synth, rand } from './synth.js';
 
 const KEY = 'blackjack-sound';
-const rand = (from, to) => from + Math.random() * (to - from);
+const MODES = ['all', 'fx', 'off'];
 /** Pentatonika: kolejne stopnie zawsze brzmią razem dobrze. */
 const SCALE = [0, 2, 4, 7, 9];
 const note = (step, base = 523.25) => base * 2 ** ((SCALE[((step % 5) + 5) % 5] + 12 * Math.floor(step / 5)) / 12);
 
+/** Podłącza efekty i muzykę do kontekstu; osobno, żeby testy mogły nagrać je do bufora. */
+export function rig(ctx) {
+  const squash = ctx.createDynamicsCompressor(), effects = ctx.createGain(), quiet = ctx.createGain();
+  effects.gain.value = 0.55;
+  quiet.gain.value = 0.42;
+  effects.connect(squash);
+  quiet.connect(squash);
+  squash.connect(ctx.destination);
+  const synth = new Synth(ctx, effects);
+  return { synth, quiet, music: new Music(synth, quiet) };
+}
+
 class Sound {
   constructor() {
-    try { this.on = localStorage.getItem(KEY) !== 'off'; } catch { this.on = true; }
+    this.mode = 'all';
+    try { const saved = localStorage.getItem(KEY); if (MODES.includes(saved)) this.mode = saved; } catch { /* bez dostępu do pamięci */ }
+    this.place = 'splash';
+    this.heat = 0;
   }
 
-  /** Przeglądarka pozwala grać dopiero po dotknięciu strony. */
+  /** Przeglądarka pozwala grać dopiero po dotknięciu strony, a iPhone usypia dźwięk po każdym telefonie. */
   unlock() {
-    if (!this.on) return;
+    if (this.mode === 'off' || globalThis.document?.hidden) return;
     if (!this.ctx) {
-      const Context = window.AudioContext || window.webkitAudioContext;
+      const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (!Context) return;
+      // na iPhonie: nie przerywaj muzyki z innej aplikacji i słuchaj przełącznika wyciszenia
+      try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* starszy system */ }
       this.ctx = new Context();
-      const squash = this.ctx.createDynamicsCompressor();
-      this.out = this.ctx.createGain();
-      this.out.gain.value = 0.55;
-      this.out.connect(squash).connect(this.ctx.destination);
-      const noise = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate), data = noise.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      this.noise = noise;
+      Object.assign(this, rig(this.ctx));
+      this.music.set(this.place, this.heat);
+      setInterval(() => this.tick(), 200);
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state !== 'running') this.ctx.resume().then(() => this.flush(), () => {});
+    this.tick();
   }
 
-  toggle() {
-    this.on = !this.on;
-    try { localStorage.setItem(KEY, this.on ? 'on' : 'off'); } catch { /* tryb prywatny */ }
-    if (this.on) this.unlock(); else this.ctx?.suspend();
-    return this.on;
+  get live() { return this.mode !== 'off' && this.ctx?.state === 'running'; }
+
+  tick() { if (this.live && this.mode === 'all') this.music.tick(); }
+
+  /** Pierwszy klik budzi dźwięk; to, co miało wtedy zagrać, gra chwilę później. */
+  flush() {
+    const { late } = this;
+    this.late = null;
+    this.tick();
+    if (late && performance.now() - late.at < 350) this.play(late.name, late.value);
   }
 
-  envelope(at, attack, decay, gain) {
-    const g = this.ctx.createGain(), t = this.ctx.currentTime + at;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(gain, t + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
-    g.connect(this.out);
-    return [g, t, t + attack + decay + 0.02];
+  sleep() { this.ctx?.suspend().catch(() => {}); }
+
+  cycle() {
+    this.mode = MODES[(MODES.indexOf(this.mode) + 1) % MODES.length];
+    try { localStorage.setItem(KEY, this.mode); } catch { /* tryb prywatny */ }
+    if (this.mode === 'off') { this.sleep(); return; }
+    this.unlock();
+    this.quiet?.gain.setTargetAtTime(this.mode === 'all' ? 0.42 : 0, this.ctx.currentTime, 0.1);
   }
 
-  tone(freq, { to = freq, type = 'triangle', at = 0, attack = 0.003, decay = 0.1, gain = 0.15, cut = 0 } = {}) {
-    const [g, start, stop] = this.envelope(at, attack, decay, gain), osc = this.ctx.createOscillator();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, start);
-    if (to !== freq) osc.frequency.exponentialRampToValueAtTime(to, stop);
-    if (cut) {
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = cut;
-      osc.connect(filter).connect(g);
-    } else osc.connect(g);
-    osc.start(start);
-    osc.stop(stop);
-  }
-
-  hiss(freq, { to = freq, type = 'bandpass', q = 0.8, at = 0, attack = 0.002, decay = 0.05, gain = 0.15 } = {}) {
-    const [g, start, stop] = this.envelope(at, attack, decay, gain), src = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter();
-    src.buffer = this.noise;
-    src.loop = true;
-    filter.type = type;
-    filter.Q.value = q;
-    filter.frequency.setValueAtTime(freq, start);
-    if (to !== freq) filter.frequency.exponentialRampToValueAtTime(to, stop);
-    src.connect(filter).connect(g);
-    src.start(start, Math.random() * 0.5);
-    src.stop(stop);
+  /** Miejsce w grze i temperatura przy stole ustawiają warstwy muzyki. */
+  scene(place, heat = 0) {
+    this.place = place;
+    this.heat = heat;
+    this.music?.set(place, heat);
   }
 
   play(name, value) {
-    if (!this.on || !this.ctx || this.ctx.state !== 'running') return;
-    SOUNDS[name](this, value);
+    if (this.mode === 'off' || !this.ctx) return;
+    if (this.ctx.state !== 'running') { this.late = { name, value, at: performance.now() }; return; }
+    SOUNDS[name](this.synth, value);
   }
 }
 
-const SOUNDS = {
+export const SOUNDS = {
+  /** Najechanie: stonowany stuk o drewno. */
+  hover(a) { a.tone(230, { to: 150, type: 'sine', decay: 0.045, gain: 0.13 }); a.hiss(1300, { type: 'lowpass', decay: 0.012, gain: 0.07 }); },
+  /** Wciśnięcie, zaraz po nim click: razem brzmią jak prawdziwy przycisk. */
+  press(a) { a.tone(300, { to: 210, decay: 0.03, gain: 0.1 }); a.hiss(2400, { decay: 0.01, gain: 0.05 }); },
   click(a) { a.tone(560, { to: 380, decay: 0.05, gain: 0.16 }); a.hiss(4500, { type: 'highpass', decay: 0.015, gain: 0.06 }); },
   slide(a) { a.hiss(1700, { to: 5200, attack: 0.02, decay: 0.09, gain: 0.26 }); },
   land(a) { a.tone(180, { to: 80, type: 'sine', decay: 0.07, gain: 0.34 }); a.hiss(900, { type: 'lowpass', decay: 0.03, gain: 0.16 }); },
@@ -90,6 +99,8 @@ const SOUNDS = {
       a.hiss(6500, { type: 'highpass', at, decay: 0.012, gain: 0.1 });
     }
   },
+  /** Dwa puknięcia kostkami palców w sukno: zostaję. */
+  stand(a) { for (const at of [0, 0.095]) { a.tone(170, { to: 95, type: 'sine', at, decay: 0.06, gain: 0.3 }); a.hiss(700, { type: 'lowpass', at, decay: 0.02, gain: 0.12 }); } },
   /** Kolejny stopień nabijania punktów. */
   count(a, step = 0) {
     a.tone(note(step), { type: 'square', decay: 0.12, gain: 0.07, cut: 2600 });
@@ -101,10 +112,18 @@ const SOUNDS = {
   },
   shuffle(a) { for (let i = 0; i < 13; i++) a.hiss(rand(2200, 3600), { at: i * 0.028 + rand(0, 0.008), decay: 0.022, gain: 0.2 }); },
   curtain(a) { a.hiss(260, { to: 1300, attack: 0.16, decay: 0.3, gain: 0.2, q: 0.5 }); },
-  win(a) {
+  /** Dzwonek krupiera przed pytaniem o ubezpieczenie. */
+  ask(a) { for (const [f, gain] of [[1318.5, 0.09], [1975.5, 0.05], [3322, 0.02]]) a.tone(f, { type: 'sine', decay: 0.9, gain }); a.tone(146.8, { at: 0.05, attack: 0.05, decay: 0.8, gain: 0.12 }); },
+  /** Krupier zagląda pod kartę. */
+  peek(a) { for (const f of [110, 116.5, 164.8]) a.tone(f, { attack: 0.22, decay: 0.5, gain: 0.1, cut: 700 }); a.hiss(1500, { to: 3000, at: 0.1, attack: 0.05, decay: 0.08, gain: 0.08 }); },
+  /** Karta po double leży zakryta. */
+  tension(a) { a.tone(196, { to: 392, attack: 0.38, decay: 0.16, gain: 0.1, cut: 1400 }); a.hiss(500, { to: 3600, attack: 0.4, decay: 0.12, gain: 0.07 }); },
+  /** Wygrana. Im dłuższa passa, tym wyżej. */
+  win(a, streak = 0) {
+    const lift = 2 ** (Math.min(7, Math.max(0, streak - 1)) / 12);
     [0, 1, 2, 3, 5].forEach((step, i) => {
-      a.tone(note(step), { type: 'square', at: i * 0.075, decay: 0.16, gain: 0.07, cut: 3200 });
-      a.tone(note(step) * 1.5, { at: i * 0.075, decay: 0.24, gain: 0.08 });
+      a.tone(note(step) * lift, { type: 'square', at: i * 0.075, decay: 0.16, gain: 0.07, cut: 3200 });
+      a.tone(note(step) * 1.5 * lift, { at: i * 0.075, decay: 0.24, gain: 0.08 });
     });
   },
   blackjack(a) {
@@ -120,10 +139,20 @@ const SOUNDS = {
   push(a) { for (const at of [0, 0.13]) a.tone(392, { type: 'square', at, decay: 0.1, gain: 0.08, cut: 1800 }); },
   lose(a) { [329.6, 311.1, 293.7, 261.6].forEach((f, i) => a.tone(f, { to: i === 3 ? 196 : f, type: 'square', at: i * 0.13, decay: i === 3 ? 0.4 : 0.13, gain: 0.08, cut: 1300 })); },
   bust(a) { a.hiss(1400, { to: 90, type: 'lowpass', decay: 0.4, gain: 0.4 }); a.tone(260, { to: 48, type: 'sawtooth', decay: 0.42, gain: 0.13, cut: 900 }); },
-  /** Głos Jokera: krótkie mruknięcie na literę. */
+  /** Głos Bolca: krótkie mruknięcie na literę. */
   voice(a, code = 0) { a.tone(250 + (code % 11) * 17, { to: 235 + (code % 7) * 24, type: 'square', decay: 0.045, gain: 0.05, cut: 1500 }); },
   bells(a) { for (let i = 0; i < 6; i++) a.tone([3136, 3520, 4186, 4699][i % 4] * rand(0.98, 1.02), { type: 'sine', at: rand(0, 0.22), decay: 0.14, gain: 0.035 }); },
   purr(a) { for (let i = 0; i < 26; i++) a.hiss(150, { type: 'lowpass', at: i * 0.044, attack: 0.012, decay: 0.03, gain: 0.5 * Math.sin(((i + 1) / 27) * Math.PI) }); },
+  /** Zdmuchnięta i zapalona świeca. */
+  puff(a) { a.hiss(900, { to: 220, attack: 0.03, decay: 0.24, gain: 0.26, q: 0.6 }); },
+  match(a) { a.hiss(2600, { to: 6200, attack: 0.02, decay: 0.26, gain: 0.16 }); for (let i = 0; i < 5; i++) a.hiss(rand(2000, 5000), { at: 0.12 + i * 0.05, q: 2, decay: 0.01, gain: 0.1 }); },
+  ticket(a) { for (let i = 0; i < 4; i++) a.hiss(rand(3000, 5200), { at: i * 0.05, decay: 0.035, gain: 0.14 }); [0, 2, 4].forEach((step, i) => a.tone(note(step + 5), { type: 'sine', at: 0.16 + i * 0.07, decay: 0.3, gain: 0.07 })); },
+  scratch(a, amount = 20) { a.hiss(rand(2600, 4400), { q: 1.4, attack: 0.004, decay: rand(0.025, 0.05), gain: Math.min(0.2, 0.05 + amount * 0.002) }); },
+  stamp(a) { a.tone(130, { to: 46, type: 'sine', decay: 0.2, gain: 0.55 }); a.hiss(600, { type: 'lowpass', decay: 0.07, gain: 0.32 }); a.tone(784, { at: 0.06, decay: 0.4, gain: 0.05 }); },
+  /** Przewijany paragon terkocze o ząbki. */
+  tick(a) { a.hiss(2200, { decay: 0.008, gain: 0.05 }); a.tone(420, { to: 330, type: 'sine', decay: 0.012, gain: 0.05 }); },
+  /** Liczby w podsumowaniu wskakują jak na starej maszynie. */
+  type(a) { a.hiss(3800, { type: 'highpass', decay: 0.012, gain: 0.08 }); a.tone(1250, { to: 900, decay: 0.014, gain: 0.05 }); },
 };
 
 export const audio = new Sound();

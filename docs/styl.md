@@ -4,27 +4,43 @@
 
 - Jedna siatka pikseli na całym ekranie. Żadnych obrotów, skalowania ułamkowego ani wygładzania gotowych rysunków.
 - Tylko kolory z `js/gfx/palette.js`. Cień to `DARKER`, światło to `LIGHTER`, przejścia to ditering.
-- Uwaga na święta: czerwień, zieleń i złoto obok siebie wyglądają jak Boże Narodzenie. Zieleń ma być głęboka
-  i chłodna, a cienie śliwkowe.
-- Ciepłe światło w środku, śliwkowy mrok na brzegach. Kontury w `n0`, nie w czerni.
+- **Światło z niczego nie bierze się samo.** Tło rysuje się w pełnym świetle, a potem `illuminate()` z `room.js` gasi salę
+  i zostawia jasne plamy tam, gdzie stoją świece. Stół ma trzy odcienie migotania, mrok po przegranej i blask po wygranej.
+- Mocne kolory tylko tam, gdzie ma iść wzrok: karty, żetony, przyciski, Bolec. Reszta tonie w śliwkowym mroku.
+- Uwaga na święta: czerwień, zieleń i złoto obok siebie wyglądają jak Boże Narodzenie. Sukno jest głębokie i chłodne,
+  wygrana złota, przegrana burgundowa albo szara.
+- Kontury w `n0`, nie w czerni.
 
 ## Paleta
 
 Osiem ramp, od najciemniejszego: `n` śliwkowa noc, `r` burgundowy aksamit, `g` złoto, `e` szmaragdowe sukno, `w` drewno,
 `i` kość słoniowa, `b` granat, `s` skóra.
 
-## Siatka
+## Siatka i telefon
 
-Piksel gry to całkowita liczba pikseli ekranu. Pion: co najmniej 180 px gry na szerokość. Poziom: co najmniej 384x216.
+Piksel gry to całkowita liczba pikseli ekranu. Pion: co najmniej 180x276 pikseli gry, poziom co najmniej 384x212.
+Niepełny piksel wystaje po równo z obu stron. Tło wchodzi pod notch i pasek domowy, przyciski nie (`safe`).
 
-## Inspiracja Balatro: czucie tak, wygląd nie
+Układ stołu w pionie liczy `js/scenes/layout.js`: najpierw to, co musi się zmieścić, a reszta miejsca idzie na krupiera
+i oddech między kartami. Poniżej 318 px gry wysokości włącza się `tight`: niższe przyciski, suma ręki obok kart zamiast pod
+nimi. Karty zawsze na środku ekranu.
+
+## Postacie
+
+- **Bolec**: czapka z trzema rogami i dzwonkami, które bujają się na sprężynach, złota grzywka, serduszko na policzku. Miny:
+  idle, smug, happy, wink, shock, angry, sad. W pionie wychyla się z lewej, w menu z prawej.
+- **Krupier**: cień w cylindrze, widać tylko oczy. Nigdy nie mówi, czasem mruga.
+- **Talia**: ruda kotka na szuflerze. Śpi, tasuje, mruczy po dotknięciu.
+
+## Wzory: czucie tak, wygląd nie
 
 | Bierzemy | Nie bierzemy |
 | --- | --- |
-| karty mają ciężar: lecą, sprężynują, lekko się unoszą | wirującego, psychodelicznego tła |
+| z Balatro: karty mają ciężar, lecą, sprężynują, lekko się unoszą | wirującego, psychodelicznego tła |
 | wygrana nabija się po kolei, z rosnącym dźwiękiem | efektu starego telewizora, linii i zniekształceń |
 | duże trafienie dostaje swój moment: pauza, błysk, wstrząs | ich stylu jokerów i układu ekranu |
 | każde kliknięcie ma odpowiedź w obrazie i dźwięku | neonowych niebiesko-czerwonych paneli |
+| ze Scritchy Scratchy: zdrapywanie folii palcem, okruchy, odgłos | automatyzacji i kupowania ulepszeń |
 
-Nasza tożsamość: ciepła królewska komnata przy świecach, aksamit, stare złoto, żywe figury na kartach i Joker, który
+Nasza tożsamość: ciepła królewska komnata przy świecach, aksamit, stare złoto, żywe figury na kartach i Bolec, który
 wychyla się zza krawędzi ekranu.

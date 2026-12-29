@@ -20,12 +20,14 @@ export function scale3x(src) {
   return s;
 }
 
-/** Napis w złocie: światło na górnych krawędziach, cień na dolnych, a pod spodem burgundowa grubość. */
-export function gilded(text, { scale = 3, depth = 4, bow = 0, side = ['r2', 'r1'] } = {}) {
-  const pad = bow + 1;
-  const flat = new Surface(royal10.measure(text), 10);
-  royal10.draw(flat, text, 0, 0, 1);
-  let big = scale === 3 ? scale3x(flat) : scale === 2 ? flat.scale2x() : flat;
+/**
+ * Napis w złocie: światło na górnych krawędziach, cień na dolnych, a pod spodem burgundowa grubość.
+ * margin: miejsce nad i pod literami na polskie znaki. scale: 1, 2, 3 albo 6.
+ */
+export function gilded(text, { scale = 3, depth = 4, bow = 0, side = ['r2', 'r1'], margin = 0 } = {}) {
+  const flat = new Surface(royal10.measure(text), 10 + margin * 2);
+  royal10.draw(flat, text, 0, margin, 1);
+  let big = scale === 6 ? scale3x(flat).scale2x() : scale === 3 ? scale3x(flat) : scale === 2 ? flat.scale2x() : flat;
   if (bow) {
     // litery na łuku: każda przesunięta w pionie, bez obracania
     const arched = new Surface(big.w, big.h + bow);
@@ -40,9 +42,7 @@ export function gilded(text, { scale = 3, depth = 4, bow = 0, side = ['r2', 'r1'
   const face = new Surface(big.w, big.h), h = 10 * scale;
   for (let x = 0; x < big.w; x++) {
     // gradient liczony od góry litery, nie od góry napisu na łuku
-    let top = 0;
-    while (top < big.h && !big.get(x, top)) top++;
-    const shift = bow ? Math.round(bow * ((x / big.w) * 2 - 1) ** 2) : 0;
+    const shift = margin * scale + (bow ? Math.round(bow * ((x / big.w) * 2 - 1) ** 2) : 0);
     for (let y = 0; y < big.h; y++) {
       if (!big.get(x, y)) continue;
       const t = (y - shift) / h;

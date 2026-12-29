@@ -3,7 +3,8 @@ import { LIGHTER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { COIN } from './chips.js';
 import { gilded } from './logo.js';
-import { SUITS, pip } from './suits.js';
+import { SUITS } from '../game/deck.js';
+import { pip } from './suits.js';
 
 const SPARK = [
   ['..O..', '..O..', 'OOLOO', '..O..', '..O..'],
@@ -15,6 +16,7 @@ const PUFF = [
   Surface.from(['.II.', 'IIII', 'IIII', '.II.'], { I: 'i2' }),
   Surface.from(['.ii.', 'i..i', 'i..i', '.ii.'], { i: 'e5' }),
 ];
+const FOIL = [Surface.from(['YW', 'GY'], { Y: 'g3', W: 'g5', G: 'g2' }), Surface.from(['WY.', '.YG'], { Y: 'g3', W: 'g4', G: 'g1' })];
 const CONFETTI = SUITS.map((suit, i) => pip(suit, ['b4', 'r4', 'g4', 'e5'][i]));
 
 export class Particles {
@@ -76,16 +78,17 @@ export class Particles {
         : p.kind === 'suit' ? CONFETTI[Math.floor(p.seed) % 4]
           : p.kind === 'heart' ? HEART
             : p.kind === 'puff' ? PUFF[t < 0.5 ? 0 : 1]
+              : p.kind === 'foil' ? FOIL[Math.floor(p.age * 12 + p.seed) % 2]
               : SPARK[[2, 1, 0, 1, 2][Math.min(4, Math.floor(t * 5))]];
       s.blit(art, p.x - art.w / 2, p.y - art.h / 2);
     }
   }
 }
 
-/** Obracające się promienie: rozjaśniają to, co pod spodem. */
-export function rays(s, cx, cy, angle, radius, { count = 9, inner = 12, table = LIGHTER } = {}) {
+/** Obracające się promienie: rozjaśniają to, co pod spodem, najniżej do bottom. */
+export function rays(s, cx, cy, angle, radius, { count = 9, inner = 12, table = LIGHTER, bottom = s.h } = {}) {
   const k = count / (Math.PI * 2), r2 = radius * radius;
-  for (let y = Math.max(0, Math.floor(cy - radius)); y < Math.min(s.h, cy + radius); y++) {
+  for (let y = Math.max(0, Math.floor(cy - radius)); y < Math.min(bottom, cy + radius); y++) {
     for (let x = Math.max(0, Math.floor(cx - radius)); x < Math.min(s.w, cx + radius); x++) {
       const dx = x - cx, dy = y - cy, d = dx * dx + dy * dy;
       if (d > r2 || d < inner * inner) continue;
@@ -96,27 +99,48 @@ export function rays(s, cx, cy, angle, radius, { count = 9, inner = 12, table = 
   }
 }
 
-const letters = new Map();
-/** Złoty napis, w którym każda litera wskakuje osobno i potem faluje. age w sekundach, map zmienia kolor. */
-export function drawBanner(s, text, cx, y, age, { scale = 2, map = null } = {}) {
+const words = new Map();
+/** Litery napisu z rozstawieniem, gotowe do osobnego ruszania. */
+function word(text, scale) {
   const key = `${scale}|${text}`;
-  if (!letters.has(key)) {
+  if (!words.has(key)) {
     const list = [];
     let x = 0;
     for (const ch of text) {
       if (ch === ' ') { x += 5 * scale; continue; }
-      const art = gilded(ch, { scale, depth: scale + 1 });
+      const art = gilded(ch, { scale, depth: scale + 1, margin: 3 });
       list.push({ art, x });
       x += art.w - 4 + scale;
     }
-    letters.set(key, { list, w: x });
+    words.set(key, { list, w: x + 4 - scale, h: 10 * scale + scale + 5 });
   }
-  const { list, w } = letters.get(key);
-  list.forEach(({ art, x }, i) => {
-    const t = age - i * 0.045;
-    if (t < 0) return;
-    const jump = t < 0.42 ? Math.round((1 - t / 0.42) ** 2 * 46 * Math.cos(t * 13)) : Math.round(Math.sin(age * 5 - i * 0.6) * 1.4);
-    s.blit(art, Math.round(cx - w / 2) + x, y + jump, { map });
-  });
-  return w;
+  return words.get(key);
+}
+
+/** Największa skala, przy której wszystkie wiersze mieszczą się w szerokości. */
+export function bannerScale(lines, width, top = 3) {
+  return [6, 3, 2].find((scale) => scale <= top && lines.every((line) => word(line, scale).w <= width)) || 1;
+}
+
+/**
+ * Złoty napis na środku ekranu: litery wskakują po kolei, falują, a po chwili spadają.
+ * age i hold w sekundach, map zmienia kolor. Zwraca fałsz, gdy już po wszystkim.
+ */
+export function drawBanner(s, lines, cx, cy, age, { width = s.w - 6, top = 3, map = null, hold = Infinity } = {}) {
+  const scale = bannerScale(lines, width, top), rows = lines.map((line) => word(line, scale)), gap = scale > 1 ? -scale : 1;
+  let y = Math.round(cy - (rows.reduce((sum, row) => sum + row.h + gap, 0) - gap) / 2), n = 0, alive = false;
+  for (const { list, w, h } of rows) {
+    for (const { art, x } of list) {
+      const t = age - n * 0.045, out = age - hold - n * 0.025;
+      n++;
+      if (t < 0) { alive = true; continue; }
+      const jump = t < 0.42 ? Math.round((1 - t / 0.42) ** 2 * 46 * Math.cos(t * 13)) : Math.round(Math.sin(age * 5 - n * 0.6) * 1.4);
+      const drop = out > 0 ? Math.round(-90 * out + 700 * out * out) : 0;
+      if (y + drop > s.h) continue;
+      alive = true;
+      s.blit(art, Math.round(cx - w / 2) + x, y - 3 * scale + jump + drop, { map });
+    }
+    y += h + gap;
+  }
+  return alive;
 }

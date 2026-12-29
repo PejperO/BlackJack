@@ -2,7 +2,35 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
-## 2026-12-29
+## 2026-12-29, po uwagach do testu stylu
+
+- **Ciemniej i tajemniczo: zgoda z autorem.** Na dopaminę działa kontrast i nagła nagroda, a nie stała jaskrawość. Gdy sala
+  jest przygaszona, karty, złoto i wygrana świecą mocniej. Światło dają tylko świece, a po wygranej strzelają w górę.
+- **Lampa wyleciała, są świece.** Zapowiadaliśmy królestwo przy świecach, a rysowaliśmy lampę. To była niekonsekwencja.
+- **Znak PejperO w trzech miejscach:** rewers karty (tylko terminal, z mrugającym kursorem), kurtyna startowa i stopka menu
+  (pełne logo). Na rewersie nie psuje klimatu, bo prawdziwe kasyna też drukują swój znak na kartach.
+- **Kurtyna na start** ma też drugi cel: przeglądarka pozwala grać dźwięk dopiero po dotknięciu strony.
+- **BUST zamiast „fury"**, a nazwy ruchów zostają angielskie także po polsku, bo tak się mówi w kasynie.
+- **Ubezpieczenie jest, surrendera nie ma.** Żart Bolca ma pokrycie w matematyce: ubezpieczenie zawsze ma ujemną wartość
+  oczekiwaną, więc w Szkółce liczy się jako błąd, a w podsumowaniu ma swoją linijkę.
+- **Dokładne szanse zamiast symulacji.** `odds.js` liczy wszystkie układy pozostałej talii. Jedna decyzja to kilka milisekund,
+  a wynik jest co do ułamka procenta, więc Bolec nigdy nie kłamie.
+- **Ocena ruchu po utraconej wartości, nie po tabeli.** Ruch wbrew tabeli, który kosztuje grosze, to drobiazg (`slip`), a nie
+  wpadka (`blunder`). Progi są w `strategy.js`.
+- **Zasady dobrane tak, żeby gra była na zero.** Jedna talia, krupier stoi na każdym 17, double na dowolne dwie karty i po
+  splicie: przewaga gracza to około +0,17%. Bezbłędna gra nie traci monet, więc w podsumowaniu „cena błędów" mówi prawdę.
+- **Zdrapki od Bolca** (ze Scritchy Scratchy): jedna za każde 21 rozdań i jedna ratunkowa, gdy skończą się monety. Zawsze coś
+  dają, bo to prezent, a nie zakład. Nie liczą się do wyniku sesji.
+- **Wygrana w kolorze złotym, przegrana szara albo burgundowa.** Bez zieleni i czerwieni obok siebie, bo robi się choinka.
+- **Teksty Bolca bez rodzaju gramatycznego gracza.** Nie wiemy, kto gra. Stąd „zbambusione" zamiast „zbambusiłeś".
+- **Na telefonie wszystko na środku.** W teście karty były odsunięte o 8 px od Bolca, napis BLACKJACK szerszy od ekranu, a płótno
+  wystawało tylko z prawej. Wyglądało to jak ucięty prawy bok.
+- **Samouczek to prawdziwy stół z ułożoną talią**, a nie osobna animacja. Gracz klika te same przyciski, które potem spotka w
+  grze, a zmiana wyglądu stołu od razu zmienia też samouczek.
+- **Muzyka generowana na bieżąco**, bez plików. Nie zapętla się co do nuty, więc po godzinie nie męczy, i nie ma licencji
+  do pilnowania.
+
+## 2026-12-29, start
 
 - **Balatro jako wzór czucia, nie wyglądu.** Autor je uwielbia, ale nie chce kopii. Lista w `styl.md`.
 - **Baza wiedzy w repo** (`CLAUDE.md` i `docs/`). Autor chce, żeby zupełnie nowa sesja, także na innym koncie, mogła
@@ -11,6 +39,6 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   wprost pod `pejpero.com/BlackJack/`, a wpis w portfolio dopisuje się w repo PejperO.github.io (`public/portfolio.json`).
 - **Własny silnik pixel artu na indeksach palety.** Obraz to tablica numerów kolorów, zamieniana na RGB na samym końcu.
   Dzięki temu światło i cień są przejściem po rampie zamiast przezroczystością, nic nie wychodzi poza paletę, a zmiana
-  koloru sukna to podmiana tabeli. Rysunki powstają w kodzie, więc nie ma plików graficznych ani licencji do pilnowania.
+  koloru to podmiana tabeli. Rysunki powstają w kodzie, więc nie ma plików graficznych ani licencji do pilnowania.
 - **Jedna talia 52 kart, tasowana przed każdą ręką.** Tak rozumiemy „automatyczny szufler, bez siedmiu talii i liczenia".
-- **Praca na gałęzi `art-style`**, `main` zostaje czysty do akceptacji stylu.
+- **Praca na gałęzi `art-style`**, `main` zostaje czysty, dopóki autor nie przyjmie gry.

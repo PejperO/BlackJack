@@ -9,8 +9,9 @@ export function faceOf({ rank, suit }, blink = false) {
   if (!faces.has(key)) faces.set(key, drawFace(rank, suit, { blink }));
   return faces.get(key);
 }
-let back = null;
-export const backOf = () => (back ||= drawBack());
+const backs = [];
+/** Rewers; na znaku domu mruga kursor. */
+export const backOf = (cursor = true) => (backs[Number(cursor)] ||= drawBack(cursor));
 
 export class CardActor {
   constructor(card, x, y) {
@@ -18,6 +19,7 @@ export class CardActor {
     this.x = new Spring(x, { stiffness: 150, damping: 17 });
     this.y = new Spring(y, { stiffness: 150, damping: 17 });
     this.hop = new Spring(0, { stiffness: 320, damping: 13 }); // uniesienie nad stół
+    this.raise = new Spring(0, { stiffness: 170, damping: 16 }); // uniesienie na dłużej: aktywna ręka, zaglądanie pod kartę
     this.turn = 0; // 0 rewers, 1 awers
     this.flash = 0;
     this.dim = false;
@@ -25,11 +27,14 @@ export class CardActor {
     this.blinkAt = 2 + Math.random() * 6;
   }
 
-  get moving() { return this.x.moving || this.y.moving || this.hop.moving || this.flash > 0 || (this.turn > 0 && this.turn < 1); }
+  get moving() { return this.x.moving || this.y.moving || this.hop.moving || this.raise.moving || this.flash > 0 || (this.turn > 0 && this.turn < 1); }
 
   get width() { return CARD_W; }
 
   moveTo(x, y) { this.x.target = x; this.y.target = y; }
+
+  /** Od razu na miejscu, bez lotu: po zmianie rozmiaru okna albo wczytaniu ręki. */
+  settle() { this.x.jump(this.x.target); this.y.jump(this.y.target); }
 
   /** Podskok. */
   bump(force = 130) { this.hop.speed = force; }
@@ -47,18 +52,19 @@ export class CardActor {
     this.x.update(dt);
     this.y.update(dt);
     this.hop.update(dt);
+    this.raise.update(dt);
     this.flash = Math.max(0, this.flash - dt);
     this.blinkAt -= dt;
     if (this.blinkAt < -0.14) this.blinkAt = 2.5 + Math.random() * 7;
   }
 
   draw(s, time) {
-    const lift = Math.max(-2, this.hop.value), calm = this.x.moving || this.y.moving ? 0 : 1;
-    const float = calm * Math.sin(time * 1.6 + this.phase) * 0.9;
+    const lift = Math.max(-2, this.hop.value) + this.raise.value, still = !this.x.moving && !this.y.moving;
+    const float = still ? Math.sin(time * 1.6 + this.phase) * 0.9 : 0;
     const x = this.x.value, y = this.y.value - lift + float;
     const skew = Math.max(-8, Math.min(8, this.x.speed * 0.016));
     const open = Math.abs(Math.cos(this.turn * Math.PI));
-    let art = this.turn < 0.5 ? backOf() : faceOf(this.card, this.blinkAt < 0);
+    let art = this.turn < 0.5 ? backOf(!still || (time * 1.7) % 2 < 1.2) : faceOf(this.card, this.blinkAt < 0);
     if (open < 0.97) art = squeeze(art, Math.max(1, Math.round(CARD_W * open)));
     s.shadow(art, x + 1 + lift * 0.25, this.y.value + 2 + lift * 0.35, { skew });
     s.blit(art, x, y, { skew, map: this.flash > 0 ? FLASH : this.dim ? DARKER : null });

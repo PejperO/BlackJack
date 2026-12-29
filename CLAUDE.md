@@ -1,7 +1,7 @@
 # BlackJack
 
-Przeglądarkowy blackjack w cosy pixel arcie, z Jokerem, który uczy podstawowej strategii i trashtalkuje.
-Szybki zabijacz czasu na telefon i laptopa, docelowo pod `pejpero.com/BlackJack`.
+Przeglądarkowy blackjack w cosy pixel arcie, z Jokerem imieniem Bolec, który uczy podstawowej strategii i trashtalkuje.
+Szybki zabijacz czasu, przede wszystkim na telefon, docelowo pod `pejpero.com/BlackJack`.
 
 ## Zaczynasz nową sesję albo słyszysz „kontynuuj"
 
@@ -12,10 +12,10 @@ Szybki zabijacz czasu na telefon i laptopa, docelowo pod `pejpero.com/BlackJack`
 | Plik | Co w nim jest |
 | --- | --- |
 | `docs/stan.md` | stan prac, następny krok, otwarte pytania |
-| `docs/wizja.md` | czego chce autor gry: tryby, Joker, klimat, zasady współpracy |
+| `docs/wizja.md` | czego chce autor gry: tryby, Bolec, klimat, zasady współpracy |
 | `docs/decyzje.md` | dziennik decyzji z powodami |
 | `docs/styl.md` | paleta, siatka pikseli, wymiary, zasady rysowania |
-| `docs/architektura.md` | moduły, przepływ danych, jak coś dodać |
+| `docs/architektura.md` | moduły, przepływ danych, jak coś dodać, jak wymusić układ kart |
 
 ## Baza wiedzy to pamięć projektu
 
@@ -29,7 +29,9 @@ Szybki zabijacz czasu na telefon i laptopa, docelowo pod `pejpero.com/BlackJack`
 - Czysty HTML, CSS i JavaScript (moduły ES). Bez zależności i bez builda, GitHub Pages serwuje pliki wprost z repo.
 - Ścieżki zawsze względne, bo gra działa w podkatalogu domeny.
 - Nazwy w kodzie po angielsku, komentarze i teksty w grze po polsku, README i commity po angielsku.
-- Zasady gry i strategia bez dostępu do strony, żeby dało się je testować w Node.
+- Zasady, strategia i sceny bez dostępu do strony przy imporcie, żeby dało się je testować w Node.
+- Każdy tekst w obu językach (`js/i18n`). Kwestie Bolca bez rodzaju gramatycznego gracza.
+- Najpierw telefon w pionie, potem reszta. Układ sprawdza `tests/layout.test.js` na liście prawdziwych urządzeń.
 - Wszystko, co rysowane na płótnie, używa tylko kolorów z `js/gfx/palette.js` i jednej siatki pikseli.
 
 ## Polecenia

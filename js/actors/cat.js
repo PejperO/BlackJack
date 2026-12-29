@@ -1,4 +1,4 @@
-/* Kot na szuflerze: śpi, zastrzyże uchem, podskoczy przy tasowaniu, a pogłaskany mruczy. */
+/* Talia, kotka na szuflerze: śpi, zastrzyże uchem, podskoczy przy tasowaniu, a pogłaskana mruczy. */
 import { small7 } from '../art/font.js';
 import { CAT, SHUFFLER } from '../art/props.js';
 import { audio } from '../core/audio.js';

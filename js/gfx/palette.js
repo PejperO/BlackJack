@@ -7,21 +7,21 @@
 
 export const RAMPS = {
   // śliwkowa noc: kontury, cienie, tło
-  n: ['#130a1a', '#211129', '#35193f', '#50285a', '#75457c', '#a473a3'],
+  n: ['#0e0815', '#1a0f24', '#2b1836', '#442650', '#6a4372', '#9a6f9b'],
   // burgundowy aksamit
-  r: ['#380a20', '#5c0f2a', '#8a1934', '#b92b3e', '#e04f4b', '#f7936f'],
+  r: ['#2c0a1c', '#4b0f26', '#731930', '#a22a3c', '#d24a48', '#f08d6c'],
   // stare złoto i światło świec
-  g: ['#4c2614', '#874a19', '#c27c22', '#eeb03a', '#fcd86a', '#fff4bb'],
+  g: ['#412113', '#774219', '#b17224', '#e0a43b', '#f8d070', '#fff2bd'],
   // szmaragdowe sukno
-  e: ['#07211f', '#0c372f', '#125140', '#1b6e4e', '#389662', '#7fca84'],
+  e: ['#061a1c', '#0a2b2a', '#0f4139', '#185c48', '#2f845b', '#74bd82'],
   // drewno
-  w: ['#22100f', '#3c1c17', '#5f3022', '#8a4c2e', '#b87643', '#dca767'],
+  w: ['#1a0d0f', '#311817', '#502921', '#78432c', '#a86c40', '#d29d62'],
   // kość słoniowa: karty, papier, twarze
-  i: ['#7d5a58', '#b68f7a', '#e2c7a0', '#f7e8c8', '#fffaec'],
+  i: ['#735357', '#ab8674', '#dbbf99', '#f5e5c4', '#fffaec'],
   // królewski granat
-  b: ['#12102f', '#1f2052', '#333a85', '#5470c2', '#97bdec'],
+  b: ['#0c0b25', '#181a45', '#2b3276', '#4c68b8', '#91b8ea'],
   // skóra
-  s: ['#a85f4a', '#dd946d', '#f6bf92', '#ffe0ba'],
+  s: ['#9f5947', '#d68d68', '#f4bc8f', '#ffdfba'],
 };
 
 /** Nazwa koloru -> indeks. 0 to przezroczystość. */
@@ -62,6 +62,8 @@ export const DARKER = step(-1, (ramp) => (ramp === 'n' ? C.n0 : C.n1));
 export const DARKEST = DARKER.map((c) => DARKER[c]);
 /** Stopień jaśniej; najjaśniejsze zostają. */
 export const LIGHTER = step(1, (ramp, i) => C[ramp + i]);
+/** Tabele o n stopni w dół albo w górę: SHIFT[-2] to dwa stopnie ciemniej. */
+export const SHIFT = { 0: lut(), 1: LIGHTER, [-1]: DARKER, [-2]: DARKEST, [-3]: DARKEST.map((c) => DARKER[c]) };
 /** Wszystko na biało: błysk trafienia. */
 export const FLASH = lut().map((c) => (c ? C.i4 : 0));
 

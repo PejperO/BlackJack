@@ -1,0 +1,25 @@
+/* Ikony w prawym górnym rogu: dźwięk, wyjście i język. Wspólne dla wszystkich scen. */
+import { small7 } from '../art/font.js';
+import { iconButton, plaque } from '../art/ui.js';
+import { audio } from '../core/audio.js';
+import { language, setLanguage, t } from '../i18n/index.js';
+
+const SOUND = { all: ['sound', 'ui.soundAll'], fx: ['fx', 'ui.soundFx'], off: ['mute', 'ui.soundOff'] };
+
+/** [right, top]: prawy górny róg na ikony. exit: co zrobić po wyjściu, exitLabel: jego opis, onLanguage: co po zmianie języka. */
+export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('ui.menuLabel'), onLanguage = null } = {}) {
+  const [icon, label] = SOUND[audio.mode];
+  let x = right - 19;
+  s.blit(iconButton(icon, ui.button('sound', [x, top, 19, 19], t(label), () => audio.cycle(), { keys: ['m'] })), x, top);
+  if (exit) {
+    x -= 21;
+    s.blit(iconButton('exit', ui.button('exit', [x, top, 19, 19], exitLabel, exit, { keys: ['escape'] })), x, top);
+  }
+  if (onLanguage) {
+    x -= 37;
+    const now = language(), state = ui.button('language', [x, top, 35, 19], t('ui.language'), () => { setLanguage(now === 'pl' ? 'en' : 'pl'); onLanguage(); }, { keys: ['l'] });
+    s.blit(plaque(35, 19, { edge: state.hot ? 'g4' : 'g2' }), x, top);
+    s.panel(x + (now === 'pl' ? 3 : 17), top + 3, 15, 13, 'r2', 1);
+    for (const [i, code] of ['pl', 'en'].entries()) small7.center(s, code.toUpperCase(), x + 10.5 + i * 14, top + 6, now === code ? 'g5' : 'n5');
+  }
+}
