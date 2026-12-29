@@ -182,6 +182,31 @@ async function shop({ page, url, ok, shot }) {
   ok('kupiony rewers zostaje po otwarciu gry od nowa', await worn() === 'paws emerald', await worn());
 }
 
+/** Piksel gry na ekranie. js: para współrzędnych. */
+const pixel = (page, js) => page.eval(`(() => { const [x, y] = ${js}, u = dev.screen.unit, box = dev.screen.canvas.getBoundingClientRect(); return [box.x + x * u, box.y + y * u]; })()`);
+
+async function cellar({ page, url, ok, shot }) {
+  const menu = 'dev.scenes.menu', room = 'dev.scenes.cellar';
+  await page.open(`${url}?go=menu&lang=pl&balance=4000&played=5`);
+  await sleep(700);
+  for (const i of [0, 1]) await page.tap(...await pixel(page, `(([x, y]) => [x + 5, y - 2])(${menu}.at.candles[${i}])`));
+  await page.until(`${menu}.watch < -0.3`);
+  await shot('po ciemku');
+  await page.tap(...await pixel(page, `(([x, y]) => [x + 9, y + 2])(${menu}.at.eyes[${menu}.side])`));
+  await page.scene('cellar');
+  await sleep(700);
+  await shot('drugi stół');
+  await page.eval("dev.next('10♠ 10♥ 8♦ 10♦')");
+  await page.press('all');
+  await page.press('deal');
+  await page.until(`${room}.phase === 'play'`);
+  await page.press('stand');
+  await page.until(`${room}.out?.grab === 1`);
+  await shot('za drzwi');
+  await page.scene('menu');
+  ok('drugi stół: ręka jest w teczce, a podsumowania nie ma', await page.eval('dev.game.seat.balance === 0 && dev.game.seat.ledger.hands === 1 && dev.game.seat.session.count === 0'));
+}
+
 /**
  * Telefon poleżał chwilę, a potem samo Wstecz, krok po kroku. Safari pomija wpisy w historii dodane bez udziału gracza,
  * a każde nasze zajrzenie na stronę zaciera ślad dotknięcia, więc strona zapisuje drogę sama i czytamy ją dopiero na końcu.
@@ -381,10 +406,12 @@ const PORT = 8031, SETS = [
   ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard, shop]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
   ['chrome', Chrome, {}, [rescue]],
+  ['chrome', Chrome, {}, [cellar]],
   ['chrome', Chrome, {}, [update], PORT + 2],
   ['safari', Safari, {}, [table]],
   ['safari', Safari, {}, [retreat]],
   ['safari', Safari, {}, [visit, cheat]],
+  ['safari', Safari, {}, [cellar]],
   ['safari', Safari, {}, [summary, shop]],
   ['safari', Safari, {}, [update], PORT + 4],
 ], LAST = [['chrome', Chrome, {}, [smooth]], ['safari', Safari, {}, [smooth]]];

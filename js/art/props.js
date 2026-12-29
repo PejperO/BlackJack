@@ -204,8 +204,8 @@ const TALL = [`
 ...YOY...
 ....k....`].map(sprite);
 
-/** Płomień nad knotem. t w sekundach, seed rozjeżdża fazy, tall: strzela w górę. */
-export function drawFlame(s, x, y, t, seed = 0, tall = false) {
-  if (tall) { s.blit(TALL[Math.floor(t * 13 + seed) % 2], x - 4, y - 13); return; }
-  s.blit(FLAMES[[0, 1, 2, 1, 0, 2][Math.floor(t * 8 + seed * 1.7) % 6]], x - 4, y - 8);
+/** Płomień nad knotem. t w sekundach, seed rozjeżdża fazy, tall: strzela w górę, map: podmiana kolorów. */
+export function drawFlame(s, x, y, t, seed = 0, tall = false, map = null) {
+  if (tall) { s.blit(TALL[Math.floor(t * 13 + seed) % 2], x - 4, y - 13, { map }); return; }
+  s.blit(FLAMES[[0, 1, 2, 1, 0, 2][Math.floor(t * 8 + seed * 1.7) % 6]], x - 4, y - 8, { map });
 }

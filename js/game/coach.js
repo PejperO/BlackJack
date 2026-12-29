@@ -5,7 +5,9 @@
  */
 import { total, worth } from './deck.js';
 import { insuranceOdds } from './odds.js';
+import { EXTRA } from './ledger.js';
 import { CLOSE, DISGRACE } from './strategy.js';
+import { find, t } from '../i18n/index.js';
 
 const percent = (p) => Math.round(p * 100);
 const oneOf = (list, random) => list[Math.floor(random() * list.length)];
@@ -146,7 +148,7 @@ export function menuQuip(seat, { first = false, date, random = Math.random } = {
   const { balance, session: { count, net } } = seat, today = occasion(date), now = moments(date);
   if (first) return { topic: 'menu.first', mood: 'wink' };
   if (seat.playing) return { topic: 'menu.resume', mood: 'smug' };
-  if (seat.ledger.unseen.length && random() < 0.7) return { topic: 'menu.badge', mood: 'happy' };
+  if (seat.ledger.unseen.some((id) => id !== EXTRA) && random() < 0.7) return { topic: 'menu.badge', mood: 'happy' };
   if (today && random() < 0.6) return { topic: `menu.days.${today}`, mood: 'happy' };
   if (seat.tempted && random() < (seat.wardrobe.seen ? 0.12 : 0.6)) return { topic: 'menu.shop', mood: 'wink' };
   if (balance >= 3000 && random() < 0.35) return { topic: 'menu.rich', mood: 'shock', params: { balance: money(balance) } };
@@ -173,5 +175,12 @@ export function summaryQuip(session) {
 
 /** 12500 -> "12 500" */
 export const money = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
+/** To samo tam, gdzie jest ciasno: 1259000 -> "1,25M". Zaokrągla w dół, żeby nikt nie zobaczył monet, których nie ma. */
+export function brief(n) {
+  const text = String(n), units = find('units.steps'), step = Math.min(units.length, Math.floor((text.length - 1) / 3) - 1), cut = text.length - 3 * (step + 1);
+  if (step < 1) return money(n);
+  const rest = text.slice(cut, Math.max(cut, 3)).replace(/0+$/, '');
+  return `${money(text.slice(0, cut))}${rest && t('units.point')}${rest}${units[step - 1]}`;
+}
 /** Zysk albo strata ze znakiem: "+1 250", "-50", "0". */
-export const signed = (n) => (n > 0 ? `+${money(n)}` : n < 0 ? `-${money(-n)}` : '0');
+export const signed = (n, spell = money) => (n > 0 ? `+${spell(n)}` : n < 0 ? `-${spell(-n)}` : '0');

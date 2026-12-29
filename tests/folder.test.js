@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { small7 } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
-import { BADGES, GOALS, Ledger, today } from '../js/game/ledger.js';
+import { BADGES, EXTRA, GOALS, Ledger, today } from '../js/game/ledger.js';
 import { PRIZES, Seat } from '../js/game/seat.js';
 import { BOOKS, find } from '../js/i18n/index.js';
 import { Folder } from '../js/scenes/folder.js';
@@ -111,7 +111,7 @@ test('opisy odznak mieszczą się w dwóch wierszach na najwęższym papierze', 
   for (const [lang, book] of Object.entries(BOOKS)) {
     for (const device of [...DEVICES, ...WIDE]) {
       const stage = new Stage(device, { lang }), folder = stage.open(Folder), { w } = folder.list || folder.sheet;
-      for (const id of BADGES) {
+      for (const id of [...BADGES, EXTRA]) {
         const [name, how] = book.badges[id], lines = small7.wrap(folder.how(id, how), w - 18);
         assert.ok(lines.length <= 2, `${device[0]} ${lang} ${id}: ${lines.join(' / ')}`);
         assert.ok(small7.measure(name) + small7.measure('29 maj 2026') < w - 22, `${device[0]} ${lang}: ${name}`);

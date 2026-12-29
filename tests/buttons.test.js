@@ -1,6 +1,7 @@
 /* Przyciski na wszystkich ekranach: nie wystają, nie nachodzą na siebie i da się w nie trafić palcem. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Cellar } from '../js/scenes/cellar.js';
 import { Folder } from '../js/scenes/folder.js';
 import { Lesson } from '../js/scenes/lesson.js';
 import { Menu } from '../js/scenes/menu.js';
@@ -68,6 +69,16 @@ for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
       menu.open(Shop);
       await menu.run(1);
       for (const slot of ['back', 'coat', 'suit', 'cloth']) { menu.press(`tab-${slot}`); await menu.run(0.3); check(menu, `${name}, sklepik, ${slot}`); }
+
+      const cellar = new Stage(device, { balance: 123456780 });
+      cellar.open(Cellar);
+      await cellar.run(6);
+      check(cellar, `${name}, drugi stół`);
+      cellar.decks.push('10♠ A♥ 9♦ 7♣');
+      await play(cellar, 'deal');
+      check(cellar, `${name}, drugi stół, pytanie`);
+      await play(cellar, 'decline');
+      check(cellar, `${name}, drugi stół, ruch`);
 
       const lesson = new Stage(device);
       lesson.open(Lesson);

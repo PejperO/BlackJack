@@ -14,7 +14,7 @@ const note = (step, base = 523.25) => base * 2 ** ((SCALE[((step % 5) + 5) % 5] 
 
 const MUSIC = 0.85, EFFECTS = 1.5;
 /** Przy ważnych chwilach muzyka na moment schodzi na drugi plan: [do jakiej części, na ile sekund]. */
-const DUCK = { peek: [0.3, 0.9], tension: [0.3, 0.9], ask: [0.4, 1], win: [0.45, 0.8], blackjack: [0.25, 1.9], lose: [0.45, 0.8], bust: [0.45, 0.6], stamp: [0.4, 0.5] };
+const DUCK = { peek: [0.3, 0.9], tension: [0.3, 0.9], ask: [0.4, 1], win: [0.45, 0.8], blackjack: [0.25, 1.9], lose: [0.45, 0.8], bust: [0.45, 0.6], stamp: [0.4, 0.5], toll: [0.35, 1.2], slam: [0.05, 2.4] };
 
 /** Podłącza efekty i muzykę do kontekstu; osobno, żeby dało się je nagrać do bufora i zmierzyć (tools/loudness.js). */
 export function rig(ctx) {
@@ -192,6 +192,20 @@ export const SOUNDS = {
   ticket(a) { for (let i = 0; i < 4; i++) a.hiss(rand(3000, 5200), { at: i * 0.05, decay: 0.035, gain: 0.14 }); [0, 2, 4].forEach((step, i) => a.tone(note(step + 5), { type: 'sine', at: 0.16 + i * 0.07, decay: 0.3, gain: 0.07 })); },
   scratch(a, amount = 20) { a.hiss(rand(2600, 4400), { q: 1.4, attack: 0.004, decay: rand(0.025, 0.05), gain: Math.min(0.2, 0.05 + amount * 0.002) }); },
   stamp(a) { a.tone(130, { to: 46, type: 'sine', decay: 0.2, gain: 0.55 }); a.hiss(600, { type: 'lowpass', decay: 0.07, gain: 0.28 }); a.hiss(1700, { decay: 0.06, gain: 0.34 }); a.tone(784, { at: 0.06, decay: 0.4, gain: 0.05 }); },
+  /** Dzwon gdzieś pod podłogą. */
+  toll(a) { for (const [f, gain, decay] of [[98, 0.1, 1.6], [196, 0.08, 1.5], [233, 0.06, 1.2], [392, 0.08, 1.2], [587, 0.09, 1.1], [831, 0.07, 0.8], [1175, 0.04, 0.5]]) a.tone(f, { type: 'sine', decay, gain }); a.hiss(900, { decay: 0.04, gain: 0.12 }); },
+  /** Kłapnięcie szczęką. */
+  clack(a) { for (const at of [0, 0.08, 0.16]) { a.tone(1150, { to: 820, at, decay: 0.03, gain: 0.12 }); a.hiss(2300, { at, q: 3, decay: 0.016, gain: 0.2 }); } },
+  /** Łapią za kołnierz. */
+  grab(a) { a.tone(150, { to: 60, type: 'sine', decay: 0.14, gain: 0.45 }); a.hiss(1100, { to: 500, attack: 0.01, decay: 0.18, gain: 0.6 }); a.tone(620, { to: 320, decay: 0.09, gain: 0.24 }); },
+  /** Ciężka brama: huk, echo i brzęk kołatki. */
+  slam(a) {
+    a.tone(92, { to: 34, type: 'sine', decay: 0.7, gain: 0.5 });
+    a.tone(520, { to: 120, type: 'square', decay: 0.2, gain: 0.2, cut: 1600 });
+    a.hiss(700, { to: 160, type: 'lowpass', decay: 0.5, gain: 0.5 });
+    a.hiss(1500, { to: 700, decay: 0.24, gain: 0.6 });
+    for (const at of [0.19, 0.36, 0.5]) for (const f of [1244, 1865, 2960]) a.tone(f, { type: 'sine', at, decay: 0.3, gain: 0.07 * (1 - at) });
+  },
   /** Przewijany paragon terkocze o ząbki. */
   tick(a) { a.hiss(2200, { decay: 0.01, gain: 0.1 }); a.tone(620, { to: 480, type: 'sine', decay: 0.014, gain: 0.08 }); },
   /** Liczby w podsumowaniu wskakują jak na starej maszynie. */

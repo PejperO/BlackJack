@@ -5,6 +5,7 @@ import { STEPS } from '../js/core/trail.js';
 import { cards, stackedDeck, total } from '../js/game/deck.js';
 import { today } from '../js/game/ledger.js';
 import { BOOKS, find, language, t } from '../js/i18n/index.js';
+import { Cellar } from '../js/scenes/cellar.js';
 import { Folder } from '../js/scenes/folder.js';
 import { Lesson } from '../js/scenes/lesson.js';
 import { Menu } from '../js/scenes/menu.js';
@@ -15,7 +16,7 @@ import { Table } from '../js/scenes/table.js';
 import { DEVICES, WIDE } from './devices.js';
 import { Stage, calm, play } from './stage.js';
 
-const SCENES = { splash: Splash, menu: Menu, table: Table, lesson: Lesson, summary: Summary, folder: Folder, shop: Shop };
+const SCENES = { splash: Splash, menu: Menu, table: Table, lesson: Lesson, summary: Summary, folder: Folder, shop: Shop, cellar: Cellar };
 
 /** Przechodzi samouczek: DALEJ, karty z wystawy i ruch pod koroną, co akurat jest. */
 async function study(stage) {

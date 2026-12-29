@@ -8,6 +8,9 @@ import { DISGRACE } from './strategy.js';
 
 /** Odznaki w kolejności z teczki. */
 export const BADGES = ['course', 'natural', 'cat', 'finger', 'streak', 'book', 'miracle', 'pair', 'regular', 'guest', 'comeback', 'rich'];
+/** Ta pokazuje się w teczce dopiero, gdy ktoś ją ma. */
+export const EXTRA = 'cellar';
+const KNOWN = [...BADGES, EXTRA];
 /** Progi odznak. guest to zarazem liczba pól na karcie stałego gościa. */
 export const GOALS = { cat: 21, streak: 5, book: 21, miracle: 0.2, regular: 100, guest: 7, comeback: 2000, rich: 10000 };
 /** Blackjack z dwóch pierwszych kart: 2 · (4/52) · (16/51). */
@@ -46,8 +49,8 @@ export class Ledger {
     // wykres zysku: punkt co tyle rozdań, ile mówi every
     const drawn = Array.isArray(saved.curve) && saved.curve.length && saved.curve.every(Number.isFinite) && saved.every >= 1;
     Object.assign(this, drawn ? { curve: saved.curve, every: saved.every } : { curve: [0], every: 1 });
-    this.badges = Object.fromEntries(BADGES.filter((id) => isDay(saved.badges?.[id])).map((id) => [id, saved.badges[id]]));
-    this.unseen = BADGES.filter((id) => this.badges[id] && [saved.unseen].flat().includes(id));
+    this.badges = Object.fromEntries(KNOWN.filter((id) => isDay(saved.badges?.[id])).map((id) => [id, saved.badges[id]]));
+    this.unseen = KNOWN.filter((id) => this.badges[id] && [saved.unseen].flat().includes(id));
     this.debts = Object.fromEntries(Object.entries(saved.debts || {}).filter(([field, debt]) => /^\d+$/.test(field) && debt > 0 && debt <= DEBT));
     this.news = []; // odznaki, których stół jeszcze nie ogłosił
   }
@@ -67,8 +70,11 @@ export class Ledger {
     this.save();
   }
 
-  /** Dopisuje zakończone rozdanie w postaci z game/seat.js. wealth: ile monet jest teraz w portfelu. */
-  add({ net, dealer, hands, notes }, wealth = 0) {
+  /** Odznaki, o których wolno mówić na głos. */
+  get listed() { return this.badges[EXTRA] ? KNOWN : BADGES; }
+
+  /** Dopisuje zakończone rozdanie w postaci z game/seat.js. wealth: ile monet jest teraz w portfelu, watched: czy Bolec patrzył. */
+  add({ net, dealer, hands, notes }, wealth = 0, watched = true) {
     const moves = notes.filter(({ move }) => move !== 'insure' && move !== 'decline'), final = moves.at(-1);
     this.since ||= today();
     this.hands++;
@@ -105,7 +111,7 @@ export class Ledger {
     if (hands[0].result === 'blackjack') this.earn('natural');
     if (hands.length > 1 && hands.every(({ result }) => result === 'win')) this.earn('pair');
     if (this.run >= GOALS.streak) this.earn('streak');
-    if (net < 0 && moves.some(({ loss }) => loss >= DISGRACE)) this.earn('finger');
+    if (watched && net < 0 && moves.some(({ loss }) => loss >= DISGRACE)) this.earn('finger');
     if (moves.some(({ hand, move, win }) => move !== 'split' && win < GOALS.miracle && hands[hand]?.result === 'win')) this.earn('miracle');
     if (this.hands >= GOALS.regular) this.earn('regular');
     if (this.fell && wealth >= GOALS.comeback) this.earn('comeback');

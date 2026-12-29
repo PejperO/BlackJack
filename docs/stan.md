@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-29
 
-**Wersja 1.0.0 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
+**Wersja 1.1.0 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
 GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -29,6 +29,7 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - [x] praca bez sieci, aktualizacja przy powrocie do menu, ikony i zrzuty do instalacji, obrazek do udostępniania
 - [x] README po angielsku z animacją, lista zmian, licencja, notatki z rynku
 - [x] testy w Node i w prawdziwych przeglądarkach (co i jak: koniec `architektura.md`)
+- [x] sekret, o którym repo milczy (`wizja.md`)
 
 ## Czego nie dało się sprawdzić
 

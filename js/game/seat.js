@@ -18,6 +18,9 @@ export const PRIZES = [100, 150, 200, 250, 300, 400, 777];
 /** Po takiej przerwie (w ms) siada się do stołu na nowo, więc podsumowanie dotyczy jednego posiedzenia, a nie całego tygodnia. */
 export const BREAK = 6 * 3600e3;
 
+/** Liczba monet z zapisu albo fallback, gdy leży tam coś, czego nie da się wydać. */
+export const whole = (value, fallback) => { const n = Math.floor(value); return n >= 0 && n <= Number.MAX_SAFE_INTEGER ? n : fallback; };
+
 export class Seat {
   constructor(store, { now, ledger = new Ledger(store) } = {}) {
     this.store = store;
@@ -26,18 +29,22 @@ export class Seat {
     this.load(now);
   }
 
+  /** Najniższa i najwyższa stawka przy tym stole. */
+  get min() { return RULES.min; }
+  get max() { return RULES.max; }
+
   /** Bierze z zapisu to, co w nim jest. */
   load(now = Date.now()) {
     const { store, ledger } = this;
-    const whole = (name, fallback) => { const value = Math.floor(store.get(name)); return value >= 0 && value <= Number.MAX_SAFE_INTEGER ? value : fallback; };
-    this.balance = whole('balance', RULES.start);
-    this.bet = Math.max(RULES.min, Math.min(RULES.max, Math.floor(whole('bet', 50) / 10) * 10));
-    this.played = whole('played', 0);
-    this.tickets = whole('tickets', 0);
+    this.balance = whole(store.get('balance'), RULES.start);
+    this.bet = Math.max(this.min, Math.min(this.max, Math.floor(whole(store.get('bet'), 50) / 10) * 10));
+    this.played = whole(store.get('played'), 0);
+    this.tickets = whole(store.get('tickets'), 0);
     this.notes = [store.get('notes')].flat().filter((note) => note?.grade);
     this.round = Round.from(store.get('round'));
-    this.session = new Session(!this.round && now - whole('last', now) > BREAK ? null : store.get('session'));
+    this.session = new Session(!this.round && now - whole(store.get('last'), now) > BREAK ? null : store.get('session'));
     this.view = null;
+    this.fit();
     ledger.load();
     this.wardrobe.load();
     // kto grał, zanim pojawiły się teczki, nie zaczyna od pustej
@@ -62,9 +69,12 @@ export class Seat {
   get wealth() { return this.balance; }
 
   /** Nie ma nawet na najniższą stawkę. */
-  get broke() { return !this.playing && this.balance < RULES.min; }
+  get broke() { return !this.playing && this.balance < this.min; }
 
-  get limit() { return Math.min(RULES.max, Math.floor(this.balance / 10) * 10); }
+  get limit() { return Math.min(this.max, Math.floor(this.balance / 10) * 10); }
+
+  /** Stawka na miarę portfela, ale nie niższa niż najniższa. W trakcie ręki czeka, bo część monet leży na stole. */
+  fit() { if (!this.playing) this.bet = Math.max(this.min, Math.min(this.bet, this.limit)); }
 
   raise(value) {
     const next = Math.min(this.limit, this.bet + value), changed = next !== this.bet;
@@ -73,11 +83,11 @@ export class Seat {
     return changed;
   }
 
-  clearBet() { this.bet = RULES.min; this.save(); }
+  clearBet() { this.bet = this.min; this.save(); }
 
   deal(deck = freshDeck()) {
     if (this.playing || this.broke) throw new Error('Nie można teraz rozdać');
-    this.bet = Math.max(RULES.min, Math.min(this.bet, this.limit));
+    this.fit();
     this.balance -= this.bet;
     this.round = new Round({ bet: this.bet, deck });
     this.notes = [];
@@ -126,20 +136,28 @@ export class Seat {
     this.view = null;
     const { round } = this;
     if (round.phase === 'done') {
-      this.balance += round.pay;
-      this.played++;
-      if (this.played % TICKET_EVERY === 0) this.tickets++;
+      this.balance = Math.min(this.balance + round.pay, Number.MAX_SAFE_INTEGER);
+      this.tick();
       const record = {
         bet: round.bet, net: round.net, stake: round.stake, insurance: round.insurance, dealer: spell(round.dealer), notes: this.notes,
         hands: round.hands.map(({ cards, bet, result, doubled }) => ({ cards: spell(cards), bet, result, doubled })),
       };
       this.session.add(record);
-      this.ledger.add(record, this.wealth);
-      if (this.balance >= RULES.min) this.bet = Math.min(this.bet, this.limit);
+      this.ledger.add(record, this.wealth, this.watched);
+      if (this.balance >= this.min) this.bet = Math.min(this.bet, this.limit);
     }
     this.save();
     return events;
   }
+
+  /** Skończone rozdanie przybliża do zdrapki. */
+  tick() {
+    this.played++;
+    if (this.played % TICKET_EVERY === 0) this.tickets++;
+  }
+
+  /** Czy Bolec widzi, co się tu wyprawia. */
+  get watched() { return true; }
 
   /** Najgorszy ruch zakończonego rozdania: good, slip albo blunder. */
   get worst() { return ['blunder', 'slip'].find((grade) => this.notes.some((note) => note.grade === grade)) || 'good'; }
@@ -156,7 +174,7 @@ export class Seat {
   }
 
   /** Monety spoza gry, np. ze zdrapki. Nie liczą się do wyniku sesji. */
-  gift(amount) { this.balance += amount; this.bet = Math.max(RULES.min, Math.min(this.bet, this.limit)); this.save(); }
+  gift(amount) { this.balance += amount; this.fit(); this.save(); }
 
   /** Czy stać gracza na rzecz za tyle i zostanie jeszcze na grę. */
   affords(price) { return this.balance - price >= RESERVE; }

@@ -17,7 +17,7 @@ import { CLOTHS } from '../art/styles.js';
 import { drawWhisper, plaque, tag } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock, Spring, ease } from '../core/anim.js';
-import { money } from '../game/coach.js';
+import { brief, money } from '../game/coach.js';
 import { total } from '../game/deck.js';
 import { find } from '../i18n/index.js';
 import { swap } from '../gfx/palette.js';
@@ -90,10 +90,14 @@ export class Felt {
     this.screen = screen;
     const at = this.at = tableLayout(screen);
     at.spawn = [at.shuffler[0] - 4, at.shuffler[1] + 2];
-    if (hall.key !== screen.key) Object.assign(hall, { key: screen.key, rooms: { emerald: this.paint(screen, at) } });
-    this.hall = hall.rooms;
+    this.hall = this.build(screen, at);
     this.joker.setWidth(at.bubble.width);
     this.arrange(true);
+  }
+
+  build(screen, at) {
+    if (hall.key !== screen.key) Object.assign(hall, { key: screen.key, rooms: { emerald: this.paint(screen, at) } });
+    return hall.rooms;
   }
 
   get rooms() { return this.roomsWith(look.cloth); }
@@ -215,6 +219,9 @@ export class Felt {
 
   /* ---------- żetony i efekty ---------- */
 
+  /** Numer najgrubszego żetonu, jakim się tu gra. */
+  get highest() { return 3; }
+
   /** Ile monet leży w stosiku. */
   get onTable() { return this.pot; }
 
@@ -222,7 +229,7 @@ export class Felt {
   stackUp() {
     const amount = this.onTable;
     if (amount === this.counted) return;
-    this.heap = restack(this.heap, amount);
+    this.heap = restack(this.heap, amount, this.highest);
     if (amount > this.counted) this.jolt = 1;
     this.counted = amount;
   }
@@ -270,7 +277,7 @@ export class Felt {
     this.game.buzz([30, 40, 70]);
     this.fx.confetti(this.at.cx, this.at.playerY + 10, 46);
     this.cat.wake(3);
-    this.fx.hearts(this.at.shuffler[0] + 14, this.at.shuffler[1] - 14);
+    if (this.cat.loving) this.fx.hearts(this.at.shuffler[0] + 14, this.at.shuffler[1] - 14);
     this.house.feel('wide', 2.4);
   }
 
@@ -354,7 +361,7 @@ export class Felt {
 
   /** Portfel w lewym górnym rogu. part: jaka część drogi do następnej zdrapki już za nami. */
   drawWallet(s, amount, part = null) {
-    const { game: { time }, at: { hud: [x, y] }, pop } = this, text = money(amount);
+    const { game: { time }, at: { hud: [x, y], portrait }, pop } = this, text = (amount < (portrait ? 1e6 : 1e9) ? money : brief)(amount);
     const w = royal10.measure(text) + 24, up = Math.round(Math.max(-1, Math.min(3, pop.value)));
     s.blit(plaque(w, 21), x, y - up);
     s.blit(COIN[pop.moving ? Math.floor(time * 14) % 4 : 0], x + 5, y + 5 - up);
@@ -372,7 +379,7 @@ export class Felt {
     if (!counted) return;
     s.shadow(sides[0][0], x + 1, y + 2);
     heap.forEach((chip, i) => s.blit(sides[chip][(i * 7) % 3], x + (i % 3 === 1 ? 1 : 0), y - i * 4 - (i && i === heap.length - 1 ? up : 0)));
-    const text = String(counted), w = small7.measure(text) + 8, left = Math.max(3, Math.round(x + 11 - w / 2));
+    const text = brief(counted), w = small7.measure(text) + 8, left = Math.max(3, Math.round(x + 11 - w / 2));
     s.blit(plaque(w, 13, { edge: jolt ? 'g4' : 'g2' }), left, y + 13 - up);
     small7.draw(s, text, left + 4, y + 16 - up, jolt ? 'g5' : 'g4');
   }
@@ -424,6 +431,7 @@ export class Felt {
     const { at } = this;
     if (this.cat.hit(...at.shuffler, x, y)) {
       this.cat.pet();
+      if (!this.cat.loving) return 'box';
       this.fx.hearts(at.shuffler[0] + 14, at.shuffler[1] - 12);
       return 'cat';
     }

@@ -3,7 +3,9 @@ import { DEALER_W, drawDealer } from '../art/dealer.js';
 import { Spring } from '../core/anim.js';
 
 export class DealerActor {
-  constructor() {
+  /** paint: kto siedzi za stołem. */
+  constructor(paint = drawDealer) {
+    this.paint = paint;
     this.x = new Spring(0, { stiffness: 70, damping: 14 });
     this.y = new Spring(0, { stiffness: 70, damping: 14 });
     this.bow = new Spring(0, { stiffness: 90, damping: 13 }); // pochyla się nad kartami
@@ -42,7 +44,7 @@ export class DealerActor {
   /** (cx, bottom): środek i krawędź stołu, za którą siedzi. */
   draw(s, cx, y, bottom) {
     const breath = Math.sin(this.time * 1.1) > 0.3 ? 1 : 0;
-    drawDealer(s, Math.round(cx - DEALER_W / 2), y + breath + Math.round(this.bow.value), {
+    this.paint(s, Math.round(cx - DEALER_W / 2), y + breath + Math.round(this.bow.value), {
       eyes: this.blinkAt < 0 && this.mood !== 'wide' ? 'closed' : this.mood,
       look: [this.x.value * 1.6, this.y.value], flicker: Math.floor(this.time * 5) % 3, clip: [0, 0, s.w, bottom],
     });

@@ -156,6 +156,19 @@ qq......EF.FF
 ...RqE.......
 ...RqE.......
 ....R........`)],
+  cellar: ['r', icon(`
+k.........k
+kk.......kk
+.kk.....kk.
+.kkkkkkkkk.
+..kkkkkkk..
+..kkkkkkk..
+..kOkkkOk..
+..kqOkOqk..
+..kkkkkkk..
+..kkkkkkk..
+...kkkkk...
+....kkk....`)],
   // gruba ryba
   rich: ['b', icon(`
 .....kkkk.....

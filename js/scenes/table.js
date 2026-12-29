@@ -10,10 +10,9 @@ import { TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
 import { button, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring, ease } from '../core/anim.js';
-import { cameo, hint, insuranceQuip, money, reaction, verdict, welcome } from '../game/coach.js';
+import { brief, cameo, hint, insuranceQuip, reaction, signed, verdict, welcome } from '../game/coach.js';
 import { spell, total } from '../game/deck.js';
 import { insuranceOdds } from '../game/odds.js';
-import { RULES } from '../game/round.js';
 import { PRIZES, TICKET_EVERY } from '../game/seat.js';
 import { find, quip, t } from '../i18n/index.js';
 import { C, DARKER, LIGHTER } from '../gfx/palette.js';
@@ -28,7 +27,6 @@ const MOVES = [['hit', 'e', 'h'], ['stand', 'r', 's'], ['double', 'g', 'd'], ['s
 /** Tyle sekund wisi nad stołem nowa odznaka. */
 const AWARD = 2.8;
 const MUTE = { button: () => ({ hot: false, down: false }), announce() {} };
-const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `-${-n}` : '0');
 
 export class Table extends Felt {
   constructor(game) {
@@ -122,14 +120,14 @@ export class Table extends Felt {
     const { bet } = this.seat;
     audio.play('chip');
     this.toss(i, [box[0] + 13, box[1] + 14], this.top, 200).then(() => { this.staked = Math.max(this.staked, Math.min(bet, this.seat.bet)); });
-    if (bet === RULES.max) this.dare('bets.max', 'shock');
+    if (bet === this.seat.max) this.dare('bets.max', 'shock');
   }
 
   /** Stawka na następną rękę wraca z portfela na stół. */
   async ante() {
     const { seat, at: { hud: [x, y] } } = this;
     if (seat.broke || this.staked >= seat.bet) return;
-    await this.toss(change(seat.bet)[0], [x + 12, y + 10], this.top, 230);
+    await this.toss(change(seat.bet, this.highest)[0], [x + 12, y + 10], this.top, 230);
     this.staked = seat.bet;
   }
 
@@ -155,7 +153,7 @@ export class Table extends Felt {
     this.keep = all && !school;
     if (school) this.joker.hush();
     else if (all) this.speak({ topic: 'wild.allin', mood: 'shock' });
-    else if (seat.round.bet > RULES.min || seat.balance < 3000 || !this.dare('bets.min', 'wink')) this.joker.leave();
+    else if (seat.round.bet > seat.min || seat.balance < 3000 || !this.dare('bets.min', 'wink')) this.joker.leave();
     this.cat.shuffle();
     this.house.feel('calm', 0);
     audio.play('chip');
@@ -226,6 +224,10 @@ export class Table extends Felt {
     this.house.feel('sharp', 60);
     this.house.look(0, 1);
     audio.play('ask');
+    this.tease();
+  }
+
+  tease() {
     const { store, round } = this.seat, first = !store.get('asked');
     store.set({ asked: true });
     this.speak({ ...insuranceQuip(round.hands[0].cards), first });
@@ -248,7 +250,7 @@ export class Table extends Felt {
     const [bx, by] = this.at.hud;
     this.shown -= amount;
     this.pop.speed = -40;
-    await this.toss(change(amount)[0] ?? 0, [bx + 12, by + 10], this.top, 230);
+    await this.toss(change(amount, this.highest)[0] ?? 0, [bx + 12, by + 10], this.top, 230);
     this.pot += amount;
   }
 
@@ -310,7 +312,7 @@ export class Table extends Felt {
     let step = 0;
     for (const [i, { pay, bet }] of hands.entries()) {
       const hand = this.hands[i], gain = pay - bet;
-      Object.assign(hand, { note: signed(gain), result: signed(gain), ink: gain > 0 ? 'g4' : gain < 0 ? 'r5' : 'i3' });
+      Object.assign(hand, { note: signed(gain, brief), result: signed(gain, brief), ink: gain > 0 ? 'g4' : gain < 0 ? 'r5' : 'i3' });
       if (gain > 0) step = await this.tally(hand, { slow: round.natural, step });
       else {
         hand.tone = gain < 0 ? 'bad' : 'neutral';
@@ -342,8 +344,11 @@ export class Table extends Felt {
   /** Komentarz Bolca po ręce. W trybie na żywioł zwykle go nie ma. */
   comment() { return this.school ? verdict(this.seat) : cameo(this.seat); }
 
+  /** Od takiej wygranej jest co świętować. */
+  get feast() { return 400; }
+
   celebrate(round, house) {
-    const { net, bet, hands, natural } = round, big = natural || net >= bet * 3 || net >= 400;
+    const { net, bet, hands, natural } = round, big = natural || net >= bet * 3 || net >= this.feast;
     this.show(natural ? 'natural' : hands.some((hand) => hand.doubled) ? 'double' : house > 21 ? 'houseBust' : 'win', { hold: natural ? 1.9 : 1 });
     audio.play(natural ? 'blackjack' : 'win', this.seat.session.streak);
     this.party(big);
@@ -634,24 +639,32 @@ export class Table extends Felt {
 
   drawPanel(s, ui) { if (this.phase === 'bet') this.drawBets(s, ui); else if (this.phase === 'insurance') this.drawInsurance(s, ui); else this.drawMoves(s, ui); }
 
+  /** Żetony na tacce, numerami. */
+  get tray() { return [0, 1, 2, 3]; }
+
+  /** Przycisk obok ROZDAJ, gdy jest potrzebny. */
+  get second() {
+    return this.seat.session.count > 0 && { id: 'sum', key: 'q', ramp: 'n', label: t('ui.sum'), spoken: t('ui.sumLabel'), act: () => { if (this.game.time > this.guard) this.game.go('summary', { school: this.school }); } };
+  }
+
   drawBets(s, ui) {
-    const { at, seat } = this, { portrait, rows: [r1, r2] } = at, y = at.panelY + 12, played = seat.session.count > 0;
+    const { at, seat, second } = this, { portrait, rows: [r1, r2] } = at, y = at.panelY + 12;
     const inner = at.content - 12, span = portrait ? Math.min(44, Math.floor((inner - 26) / 4)) : 34, tray = span * 4 + 20;
-    const sumW = played ? (portrait ? Math.round(inner * 0.4) : 88) : 0, dealW = portrait ? inner - (played ? sumW + 3 : 0) : 104;
-    const all = portrait ? inner : tray + 8 + dealW + (played ? sumW + 8 : 0), left = Math.round(at.cx - all / 2);
-    const x0 = portrait ? Math.round(at.cx - tray / 2) + 3 : left + (played ? sumW + 8 : 0);
-    CHIPS.forEach((chip, i) => {
-      const off = seat.bet >= seat.limit, box = [x0 + i * span, y + Math.round((r1 - 29) / 2), 26, 28];
-      const state = ui.button(`chip-${chip.value}`, box, t('ui.chip', { value: chip.value }), () => this.chip(i, box), { off, keys: [String(i + 1)] });
+    const sumW = second ? (portrait ? Math.round(inner * 0.4) : 88) : 0, dealW = portrait ? inner - (second ? sumW + 3 : 0) : 104;
+    const all = portrait ? inner : tray + 8 + dealW + (second ? sumW + 8 : 0), left = Math.round(at.cx - all / 2);
+    const x0 = portrait ? Math.round(at.cx - tray / 2) + 3 : left + (second ? sumW + 8 : 0);
+    this.tray.forEach((i, place) => {
+      const { value } = CHIPS[i], off = seat.bet >= seat.limit, box = [x0 + place * span, y + Math.round((r1 - 29) / 2), 26, 28];
+      const state = ui.button(`chip-${value}`, box, t('ui.chip', { value }), () => this.chip(i, box), { off, keys: [String(place + 1)] });
       const up = state.down ? -1 : state.hot ? 2 : 0;
       s.shadow(tops[i], box[0] + 2, box[1] + 3).blit(tops[i], box[0] + 1, box[1] + 1 - up, { map: off ? DARKER : null });
     });
-    const cx = x0 + 4 * span, cy = y + Math.round((r1 - 20) / 2), clear = ui.button('bet-clear', [cx - 3, cy - 3, 26, 26], t('ui.clear', { min: 10 }), () => this.clearBet(), { keys: ['c', 'backspace'] });
+    const cx = x0 + 4 * span, cy = y + Math.round((r1 - 20) / 2), clear = ui.button('bet-clear', [cx - 3, cy - 3, 26, 26], t('ui.clear', { min: seat.min }), () => this.clearBet(), { keys: ['c', 'backspace'] });
     s.blit(iconButton('clear', clear), cx, cy);
     const line = portrait ? [y + r1 + 2, r2] : [y, r1];
-    if (played) {
-      const box = [left, line[0], sumW, line[1]], state = ui.button('sum', box, t('ui.sumLabel'), () => { if (this.game.time > this.guard) this.game.go('summary', { school: this.school }); }, { keys: ['q'] });
-      s.blit(button({ w: box[2], h: box[3], ramp: 'n', label: t('ui.sum'), small: true, ...state }), box[0], box[1]);
+    if (second) {
+      const { id, key, ramp, label, spoken, act, off = false } = second, box = [left, line[0], sumW, line[1]], state = ui.button(id, box, spoken, act, { off, keys: [key] });
+      s.blit(button({ w: box[2], h: box[3], ramp, label, small: true, off, ...state }), box[0], box[1]);
     }
     const box = [left + all - dealW, line[0], dealW, line[1]], state = ui.button('deal', box, t('ui.dealLabel', { bet: seat.bet }), () => this.deal(), { keys: [' ', 'enter'] });
     s.blit(button({ w: box[2], h: box[3], ramp: 'g', label: t('ui.deal'), best: !state.down && this.game.time % 2.6 < 0.16, ...state }), box[0], box[1]);
@@ -688,7 +701,7 @@ export class Table extends Felt {
   drawInsurance(s, ui) {
     const { seat, school, at } = this, { round } = seat, slots = this.slots(2), odds = school ? Math.round(insuranceOdds(round.hands[0].cards).win * 100) : null;
     [['insure', 'n', 'i', true], ['decline', 'r', 'n', false]].forEach(([id, ramp, key, yes], i) => {
-      const box = slots[i], [label, sub] = [0, 1].map((n) => find(`moves.${id}`)[n].replace('{cost}', round.bet / 2));
+      const box = slots[i], [label, sub] = [0, 1].map((n) => find(`moves.${id}`)[n].replace('{cost}', brief(round.bet / 2)));
       const percent = odds === null ? null : yes ? odds : 100 - odds;
       const state = ui.button(id, box, `${label}, ${sub}`, () => this.insure(yes), { keys: [key] });
       s.blit(button({ w: box[2], h: box[3], ramp, label, sub, percent, best: school && !yes, hint: this.game.hover ? key.toUpperCase() : '', ...state }), box[0], box[1]);

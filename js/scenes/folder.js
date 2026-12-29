@@ -10,8 +10,8 @@ import { pip } from '../art/suits.js';
 import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { VERSION } from '../core/version.js';
-import { money, signed } from '../game/coach.js';
-import { BADGES, GOALS, SAMPLE } from '../game/ledger.js';
+import { brief, money, signed } from '../game/coach.js';
+import { BADGES, EXTRA, GOALS, SAMPLE } from '../game/ledger.js';
 import { DEALER, SHEET, decode } from '../game/strategy.js';
 import { dayName, fill, find, forgetLines, t } from '../i18n/index.js';
 import { DARKER } from '../gfx/palette.js';
@@ -61,7 +61,8 @@ export class Folder extends Papers {
     if (this.scroll > 20) return;
     this.joker.enter();
     await this.clock.wait(260);
-    this.joker.quip({ topic: `folder.${this.fresh.length ? 'fresh' : this.ledger.hands ? 'hello' : 'empty'}`, mood: this.fresh.length ? 'happy' : 'wink' });
+    const fresh = this.fresh.some((id) => id !== EXTRA);
+    this.joker.quip({ topic: `folder.${fresh ? 'fresh' : this.ledger.hands ? 'hello' : 'empty'}`, mood: fresh ? 'happy' : 'wink' });
   }
 
   explain() { this.joker.enter(); this.joker.quip({ topic: 'folder.hello', mood: 'smug' }); }
@@ -91,9 +92,9 @@ export class Folder extends Papers {
     score(s, 9, 35, ledger);
     entry(s, 48, t('summary.right'), decisions ? `${Math.round(accuracy * 100)}%` : '-', accuracy >= 0.8 ? 'e3' : 'r3');
     entry(s, 60, t('folder.naturals'), money(naturals));
-    entry(s, 72, t('folder.best'), best ? signed(best) : '-', best ? 'e3' : 'n2');
+    entry(s, 72, t('folder.best'), best ? signed(best, brief) : '-', best ? 'e3' : 'n2');
     entry(s, 84, t('folder.streak'), streak || '-');
-    const sum = signed(net);
+    const sum = signed(net, brief);
     s.rect(8, 96, 111, 1, 'n3');
     small7.draw(s, t('folder.net'), 9, 102, 'n1');
     royal10.draw(s, sum, 118 - royal10.measure(sum), 100, net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2');
@@ -115,11 +116,11 @@ export class Folder extends Papers {
   }
 
   badges(w) {
-    const { ledger: { badges }, chosen } = this, pitch = Math.floor((w - 12) / ROW), x0 = Math.round((w - pitch * ROW) / 2), rows = Math.ceil(BADGES.length / ROW), foot = 21 + rows * 28 + 3;
+    const { ledger: { badges, listed }, chosen } = this, pitch = Math.floor((w - 12) / ROW), rows = Math.ceil(listed.length / ROW), foot = 21 + rows * 28 + 3;
     const s = new Surface(w, foot + 33), [name, how] = find(`badges.${chosen}`), progress = this.progress(chosen), day = badges[chosen];
-    this.header(s, 'folder.badges', `${Object.keys(badges).length}/${BADGES.length}`);
-    const spots = BADGES.map((id, i) => {
-      const x = x0 + (i % ROW) * pitch + Math.floor((pitch - 25) / 2), y = 21 + Math.floor(i / ROW) * 28;
+    this.header(s, 'folder.badges', `${Object.keys(badges).length}/${listed.length}`);
+    const spots = listed.map((id, i) => {
+      const row = Math.floor(i / ROW), left = (w - pitch * Math.min(ROW, listed.length - row * ROW)) / 2, x = Math.round(left) + (i % ROW) * pitch + Math.floor((pitch - 25) / 2), y = 21 + row * 28;
       s.blit(medal(id, Boolean(badges[id])), x, y);
       if (id === chosen) for (const [cx, cy, dx, dy] of [[-1, -1, 1, 1], [25, -1, -1, 1], [-1, 25, 1, -1], [25, 25, -1, -1]]) s.rect(Math.min(x + cx, x + cx + dx * 4), y + cy, 5, 1, 'r3').rect(x + cx, Math.min(y + cy, y + cy + dy * 4), 1, 5, 'r3');
       return { id: `badge-${id}`, box: [x - 1, y - 1, Math.min(27, pitch), 27], label: this.describe(id), act: () => this.choose(id), paint: (screen, [left, top], state) => this.shine(screen, left, top, id, state) };
@@ -248,8 +249,8 @@ export class Folder extends Papers {
 
   /** Dla czytnika ekranu. */
   get spoken() {
-    const { ledger: { hands, badges, grade }, chosen, joker } = this;
-    return [`${this.title}. ${t('summary.hands')}: ${hands}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('folder.badges')}: ${Object.keys(badges).length}/${BADGES.length}. ${this.describe(chosen)}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
+    const { ledger: { hands, badges, listed, grade }, chosen, joker } = this;
+    return [`${this.title}. ${t('summary.hands')}: ${hands}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('folder.badges')}: ${Object.keys(badges).length}/${listed.length}. ${this.describe(chosen)}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
   }
 
   drawHead(s, x, y, clip) {

@@ -34,6 +34,7 @@ luck, and every hand you played.
 - **Bolec's shop** takes coins for table cloths, card backs, cat coats and new outfits. They change the look and never the
   odds.
 - **Bolec** has over a thousand lines in each language and remembers which ones you have heard.
+- **A secret.** There is one. That is all you get.
 
 Nothing here makes you wait. When the coins run out, Bolec hands you a rescue card and you play on. It is smaller every
 time you go broke on the same day and full again tomorrow.

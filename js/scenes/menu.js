@@ -2,15 +2,17 @@
 import { Candles } from '../actors/candles.js';
 import { JokerActor } from '../actors/joker.js';
 import { fullLogo } from '../art/brand.js';
+import { watch } from '../art/cellar.js';
 import { drawEyes } from '../art/dealer.js';
 import { logo } from '../art/logo.js';
 import { curtain, illuminate, nightWindow, random, valance, wainscot, wallpaper } from '../art/room.js';
-import { iconButton, tile } from '../art/ui.js';
+import { drawWhisper, iconButton, tile } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
-import { menuQuip } from '../game/coach.js';
+import { FEE, admits } from '../game/cellar.js';
+import { menuQuip, money } from '../game/coach.js';
 import { find, t } from '../i18n/index.js';
-import { C, LIGHTER } from '../gfx/palette.js';
+import { C, DARKER, LIGHTER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { corner } from './corner.js';
 
@@ -24,6 +26,8 @@ export class Menu {
     this.joker = new JokerActor({ tilt: -7 });
     this.candles = new Candles(2, { single: true });
     this.watch = 7; // za ile sekund ktoś zerknie z ciemności
+    this.side = 0;
+    this.refused = 0; // przez ile sekund jeszcze odmawiają
   }
 
   get busy() { return this.clock.busy || this.joker.busy || this.candles.busy; }
@@ -34,6 +38,7 @@ export class Menu {
     audio.scene('menu');
     this.clock.clear();
     this.candles.light();
+    this.dark = false;
     this.joker.vanish();
     this.clock.wait(first ? 500 : 350).then(() => { this.joker.enter(); return this.clock.wait(420); }).then(() => this.joker.quip(menuQuip(seat, { first })));
   }
@@ -83,9 +88,11 @@ export class Menu {
     const [lx, ly] = at.logo, side = scale === 3 ? 2 : 0, base = ly + title.h - 15;
     at.candles = [[lx + side, base], [lx + title.w - 10 - side, base]];
     lights.push(...at.candles.map(([x, y]) => ({ x: x + 5, y, rx: 44, ry: 44, power: 0.55 })));
+    const [wx, wy, ww, wh] = this.window, rnd = random(9);
+    this.unlit = [s.copy(), this.front.copy()];
     this.back = illuminate(s, lights, { ambient: 0.2 });
     illuminate(this.front, lights, { ambient: 0.34 });
-    const [wx, wy, ww, wh] = this.window, rnd = random(9);
+    this.night = null;
     this.stars = Array.from({ length: 18 }, () => [wx + 12 + rnd() * (ww - 24), wy + 12 + rnd() * (wh * 0.62), rnd() * 6]);
     at.eyes = portrait ? [[7, ly + Math.round(title.h * 0.45)], [w - 25, ly + Math.round(title.h * 0.45)]] : [[12 + safe.left, 58], [this.window[0] + ww - 22, 58]];
     at.mark = fullLogo({ frame: 'g2', ink: 'g4', word: 'i2' });
@@ -101,17 +108,42 @@ export class Menu {
     this.joker.update(dt);
     this.candles.update(dt);
     this.watch -= dt;
-    if (this.watch < -2.6) { this.watch = 9 + Math.random() * 12; this.side = Math.random() < 0.5 ? 0 : 1; }
+    this.refused = Math.max(0, this.refused - dt);
+    const dark = !this.candles.lit.some(Boolean);
+    if (dark !== this.dark) this.dim(dark);
+    if (!dark && this.watch < -2.6) this.hide();
+  }
+
+  /** Oczy zamykają się i na jakiś czas znikają. */
+  hide() { this.watch = 9 + Math.random() * 12; this.side = Math.random() < 0.5 ? 0 : 1; }
+
+  /** Zgasła ostatnia świeca albo któraś znowu się pali. Po ciemku zostaje sam księżyc, a Bolec idzie po zapałki. */
+  dim(dark) {
+    const { clock, joker } = this;
+    this.dark = dark;
+    this.watch = dark ? 3.2 : 9;
+    audio.scene(dark ? 'dark' : 'menu');
+    clock.clear();
+    joker.enter();
+    joker.quip({ topic: dark ? 'menu.dark' : 'menu.light', mood: dark ? 'shock' : 'happy' });
+    if (dark) clock.wait(2100).then(() => joker.leave());
+  }
+
+  /** Tło i kotara: przy świecach albo w świetle księżyca. */
+  get backdrop() {
+    if (!this.dark) return [this.back, this.front];
+    const [x, y, w] = this.window, moon = [{ x: x + w / 2, y: y + 40, rx: w * 0.42, ry: 92, power: 0.42 }];
+    return this.night ||= this.unlit.map((art, i) => illuminate(art.copy(), moon, { ambient: i ? 0.1 : 0.06 }));
   }
 
   draw(s, ui) {
-    const { at, game: { time } } = this;
-    s.px.set(this.back.px);
+    const { at, game: { time } } = this, [back, front] = this.backdrop;
+    s.px.set(back.px);
     this.sky(s, time);
-    s.blit(this.front, 0, 0);
+    s.blit(front, 0, 0);
     this.stalker(s);
     this.drawTitle(s, time);
-    this.candles.draw(s, at.candles);
+    this.candles.draw(s, at.candles, this.dark ? DARKER : null);
     this.joker.draw(s, ...at.joker, [40, 70]);
     TILES.forEach(([id, ramp, icon], i) => {
       const [x, y, w, h] = at.tiles[i], [title, sub] = find(`menu.${id}`);
@@ -155,15 +187,39 @@ export class Menu {
   stalker(s) {
     const age = -this.watch;
     if (age < 0) return;
-    const [x, y] = this.at.eyes[this.side || 0], blink = age < 0.12 || age > 2.45 || (age > 1.3 && age < 1.42);
-    drawEyes(s, x, y, { eyes: blink ? 'closed' : 'calm', look: [age > 0.8 && age < 1.8 ? (this.side ? -1 : 1) : 0, 0] });
+    const { side, dark, refused } = this, [x, y] = this.at.eyes[side], beat = dark ? age % 3.7 : age, inward = side ? -1 : 1;
+    const blink = age < 0.12 || (beat > 1.3 && beat < 1.42) || (dark ? beat > 1.55 && beat < 1.66 : age > 2.45);
+    if (!dark) { drawEyes(s, x, y, { eyes: blink ? 'closed' : 'calm', look: [age > 0.8 && age < 1.8 ? inward : 0, 0] }); return; }
+    // po ciemku nie mają już powodu się chować
+    watch(s, x, y, { eyes: refused ? 'sharp' : blink ? 'closed' : 'wide', look: [beat > 2 ? inward : 0, refused ? 1 : 0] });
+    if (refused) drawWhisper(s, money(FEE), Math.max(26, Math.min(s.w - 26, x + 9)), y + 8);
+  }
+
+  /** Dotknięte oczy uciekają przed światłem i po drodze gaszą świecę. Po ciemku zapraszają. */
+  meet() {
+    if (this.dark) {
+      if (admits(this.game.seat)) { this.game.go('cellar'); return; }
+      this.refused = 1.8;
+      audio.play('push');
+      return;
+    }
+    const { lit } = this.candles;
+    this.candles.snuff(lit[this.side] ? this.side : lit.findIndex(Boolean));
+    audio.play('puff');
+    this.hide();
+  }
+
+  /** Czy palec trafił w otwarte oczy. */
+  spotted(px, py) {
+    const [x, y] = this.at.eyes[this.side];
+    return this.watch < 0 && px > x - 8 && px < x + 26 && py > y - 12 && py < y + 18;
   }
 
   /** Logo lekko pływa, a co kilka sekund przechodzi po nim błysk. */
   drawTitle(s, time) {
     const { title, logo: [x, y0] } = this.at, y = y0 + Math.round(Math.sin(time * 1.3) * 1.4), sweep = (time % 5) * 190 - 40;
-    s.shadow(title, x + 2, y + 4).blit(title, x, y);
-    if (sweep > title.w + 90) return;
+    s.shadow(title, x + 2, y + 4).blit(title, x, y, { map: this.dark ? DARKER : null });
+    if (this.dark || sweep > title.w + 90) return;
     for (let j = 0; j < title.h; j++) {
       for (let i = Math.max(0, Math.floor(sweep - j * 0.7)); i < Math.min(title.w, sweep - j * 0.7 + 11); i++) {
         if (title.px[j * title.w + i] > C.n5) s.set(x + i, y + j, LIGHTER[LIGHTER[s.get(x + i, y + j)]]);
@@ -172,9 +228,11 @@ export class Menu {
   }
 
   tap(x, y) {
-    if (this.joker.hit(...this.at.joker, x, y)) { this.joker.quip(this.joker.prodded('menu.poke')); return; }
+    // najpierw świece, bo na telefonie prawa stoi za czapką Bolca
     const candle = this.candles.hit(this.at.candles, x, y);
     if (candle >= 0) audio.play(this.candles.toggle(candle) ? 'match' : 'puff');
+    else if (this.joker.hit(...this.at.joker, x, y)) this.joker.quip(this.joker.prodded('menu.poke'));
+    else if (this.spotted(x, y)) this.meet();
   }
 
   pick(id) {

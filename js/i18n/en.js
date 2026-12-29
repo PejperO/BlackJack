@@ -37,12 +37,19 @@ export const en = {
   banner: {
     natural: ['BLACK', 'JACK!'], win: ['YOU WIN!'], push: ['PUSH'], lose: ['HOUSE', 'WINS'], bust: ['BUST!'],
     house: ['DEALER', 'BLACKJACK'], double: ['DOUBLED!'], houseBust: ['DEALER', 'BUSTS!'], even: ['BREAK EVEN'],
-    goal: ['21'], done: ['READY!'],
+    goal: ['21'], done: ['READY!'], cellar: ['HIGH', 'STAKES'],
   },
   menu: {
     wild: [['PLAY IT WILD'], 'pure game, zero mercy'],
     school: [['TRAINING'], 'odds and Bolec on your back'],
     lesson: [['WHAT IS BLACKJACK?', 'BLACKJACK 101'], 'crash course from zero'],
+  },
+  units: { point: '.', steps: ['M', 'B', 'T'] },
+  cellar: {
+    title: 'THE VAULT', from: 'bets from {min}', free: 'no upper limit', all: 'ALL IN', allLabel: 'Bet everything: {sum}',
+    // the dealer never says more than one word
+    hello: ['Finally.', 'Sit.', 'Welcome.'], out: ['Out.', 'Enough.', 'Farewell.'],
+    thrown: 'You can\'t cover the bet. You land outside the door.',
   },
   voice: {
     hand: 'Your cards: {cards}, total {sum}. Dealer shows {up}.',
@@ -587,6 +594,8 @@ export const en = {
     },
     menu: {
       first: ['Hey! I\'m *Bolec*. What are you *up for?*'],
+      dark: ['Dark. *I\'ll go find matches.*', 'Who did that? *Fine, I\'ll get matches.*', 'Can\'t see a thing. *Don\'t move, back soon.*'],
+      light: ['I\'m back! *Did I miss anything?*', 'Much better. *We were out of matches anyway.*', 'Light! *Now, where were we?*'],
       any: [
         'Hey! What are you *up for?*', 'A familiar face! *What\'s it today?*', 'Come in, come in. *The table is warm.*',
         'The dealer asked about you. *Well, looked.*', 'Scrolling can wait. *Sit.*', 'Five minutes? *Sure. They all say that.*',
@@ -780,6 +789,7 @@ export const en = {
     guest: ['HOUSE GUEST', 'A full card: {n} days with us, not necessarily in a row.'],
     comeback: ['PHOENIX', 'From empty pockets to {n} coins.'],
     rich: ['BIG FISH', '{n} coins in the wallet. The dealer bows.'],
+    cellar: ['THE VAULT', 'There is a door that isn\'t there. Not a word to anyone.'],
   },
   sheet: {
     title: 'CHEAT SHEET', openLabel: 'Cheat sheet: what to play when', closeLabel: 'Put the cheat sheet away and play on', back: 'BACK TO THE GAME',

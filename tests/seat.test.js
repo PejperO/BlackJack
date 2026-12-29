@@ -109,6 +109,16 @@ test('przerwana ręka wraca z zapisu razem z oceną ruchów', () => {
   assert.equal(later.balance, again.balance);
 });
 
+test('strona zamknięta w połowie ręki nie obniża stawki na następną', () => {
+  const store = new Store(memory());
+  store.set({ balance: 600, bet: 500 });
+  deal(new Seat(store), '10♠ 7♥ 10♥ 10♦');
+  const back = new Seat(new Store(store.storage));
+  assert.deepEqual([back.balance, back.bet], [100, 500]);
+  back.act('stand');
+  assert.deepEqual([back.balance, back.bet], [1100, 500]);
+});
+
 test('niekompletny zapis nie blokuje stołu', () => {
   const store = new Store(memory()), seat = new Seat(store);
   seat.deal(stackedDeck('10♠ 9♥ 7♦ 10♦ 2♣'));

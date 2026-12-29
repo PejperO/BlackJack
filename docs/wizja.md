@@ -89,6 +89,12 @@ da się kupić.
 
 Całość zostaje statyczna, na darmowym GitHub Pages: bez serwera, bazy danych i kont. Postęp leży w przeglądarce gracza.
 
+## Sekret
+
+W grze jest coś, o czym wiedzą tylko wtajemniczeni. Tak chce autor: README i lista zmian mogą powiedzieć, że sekret istnieje,
+i ani słowa więcej. To samo dotyczy tej bazy wiedzy, opisów commitów, zrzutów, wpisu w portfolio i samego Bolca. Kto pracuje przy
+kodzie, i tak na niego trafi. Komentarze mówią tam, jak to działa, ale niczego nie reklamują.
+
 ## Licencja
 
 To ma być zabawa. Wolno popatrzeć, zainspirować się i sklonować grę do siebie, także przy rekrutacji. Nie wolno na niej zarabiać

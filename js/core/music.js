@@ -8,6 +8,8 @@ import { rand } from './synth.js';
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const BEAT = 60 / 74, SWING = 0.62; // druga ósemka lekko spóźniona
+/** Tam, gdzie robi się poważnie, tempo spada prawie do tętna. */
+const SLOW = 60 / 56;
 
 /** Takt: [bas, jego kwinta, akord, dźwięki melodii]. W kolejnych akordach głosy schodzą o ton albo pół, jak pod palcami pianisty. */
 const BARS = {
@@ -22,8 +24,12 @@ const BARS = {
   Em: [40, 46, [50, 55, 58, 64], [74, 76, 79, 82]],
   A7Low: [33, 40, [49, 55, 58, 64], [73, 76, 79, 82]],
   DmLow: [38, 45, [48, 53, 57, 64], [74, 76, 79, 81]],
+  DmBare: [38, 45, [50, 57, 62, 65], [69, 74, 77, 81]],
+  Eb: [39, 46, [51, 55, 58, 63], [70, 75, 79, 82]],
+  Dim: [37, 43, [52, 55, 58, 61], [73, 76, 79, 82]],
 };
 const FORM = ['Dm', 'DmC', 'Bb', 'A7', 'Dm', 'DmC', 'Bb', 'A7', 'Gm', 'C', 'F', 'BbLow', 'Em', 'A7Low', 'DmLow', 'A7'];
+const GRIM = ['DmBare', 'DmBare', 'Eb', 'DmBare', 'Gm', 'Dim', 'Eb', 'A7Low'];
 /** Rytmy w ósemkach taktu: melodii i akordów. Akord na ósmej ósemce to już akord z następnego taktu. */
 const PHRASES = [[0, 3, 6], [1, 2, 5], [0, 5], [3, 4, 7], [2], [0, 2, 3], []];
 const COMPS = [[0, 3], [0, 3], [0, 5], [0, 3, 7], [0, 3, 6], [2, 5]];
@@ -37,6 +43,8 @@ const PLACES = {
   table: { keys: 1, pad: 0.6, bass: 0.8, bell: 0.7, brush: 0.6, fire: 0.7 },
   lesson: { keys: 0.8, pad: 0.7, bass: 0.6, bell: 0.8, brush: 0.4, fire: 0.7 },
   summary: { keys: 0.8, pad: 0.9, bass: 0.6, bell: 0.8, brush: 0, fire: 0.8 },
+  dark: { keys: 0, pad: 0.8, bass: 1, bell: 0.3, brush: 0, fire: 0 },
+  cellar: { keys: 0.45, pad: 1.5, bass: 1.1, bell: 0.75, brush: 0, fire: 1.1 },
 };
 
 export class Music {
@@ -100,6 +108,8 @@ export class Music {
     }
   }
 
+  get grim() { return this.place === 'cellar' || this.place === 'dark'; }
+
   /** Dokłada nuty na najbliższe pół sekundy. Wołane kilka razy na sekundę. */
   tick(ahead = 0.6) {
     const now = this.ctx.currentTime;
@@ -110,7 +120,7 @@ export class Music {
     }
     while (this.next < now + ahead) {
       this.play(this.step, this.next - now);
-      this.next += BEAT * (this.step % 2 ? 1 - SWING : SWING);
+      this.next += (this.grim ? SLOW : BEAT) * (this.step % 2 ? 1 - SWING : SWING);
       this.step++;
     }
   }
@@ -122,14 +132,15 @@ export class Music {
 
   /** Jedna ósemka. */
   play(step, at) {
-    const { synth, layers, heat } = this, beat = step % 8, bar = Math.floor(step / 8), length = BEAT * 4;
-    const [root, fifth, chord, tune] = BARS[FORM[bar % FORM.length]], [coming, , ahead] = BARS[FORM[(bar + 1) % FORM.length]];
+    const { synth, layers, heat, grim } = this, beat = step % 8, bar = Math.floor(step / 8), length = (grim ? SLOW : BEAT) * 4, form = grim ? GRIM : FORM;
+    const [root, fifth, chord, tune] = BARS[form[bar % form.length]], [coming, , ahead] = BARS[form[(bar + 1) % form.length]];
     if (beat === 0) {
       for (const note of chord) for (const detune of [-7, 6]) synth.tone(hz(note), { type: 'sawtooth', at, attack: 1.1, decay: length * 1.1, gain: 0.028, cut: 1100, detune, out: layers.pad });
       this.comp = pick(COMPS);
       // ta sama myśl wraca po dwóch taktach na nowym akordzie, dopiero potem przychodzi kolejna
       if (bar % 4 === 0) this.phrases = [0, 1].map(() => [pick(PHRASES), Math.floor(Math.random() * 4)]);
     }
+    if (grim) this.pulse(beat, at);
     this.walk(beat, root, fifth, coming, at);
     if (this.comp.includes(beat) && !(beat === 0 && this.early)) this.strike(beat === 7 ? ahead : chord, at, beat === 0 ? 1 : 0.8);
     if (beat === 0 || beat === 7) this.early = beat === 7 && this.comp.includes(7);
@@ -149,6 +160,15 @@ export class Music {
     else if (this.heat > 1 && beat % 2 === 0) this.pluck([fifth, root + 12, near][beat / 2 - 1], at, 0.6);
     else if (beat === 4) this.pluck(Math.random() < 0.7 ? fifth : root + 12, at, 0.8);
     else if (beat === 7 && Math.random() < 0.3) this.pluck(near, at, 0.3);
+  }
+
+  /** Tętno: dwa uderzenia i cisza, a gdy passa trwa, częściej. Cichy stuk nad nim jest dla głośnika telefonu. */
+  pulse(beat, at) {
+    if (beat % (this.heat ? 4 : 8)) return;
+    for (const [late, force] of [[0, 1], [0.26, 0.7]]) {
+      this.synth.tone(74, { to: 44, type: 'sine', at: at + late, attack: 0.006, decay: 0.2, gain: 0.3 * force, out: this.layers.bass });
+      this.synth.tone(430, { to: 190, type: 'triangle', at: at + late, attack: 0.004, decay: 0.06, gain: 0.07 * force, out: this.layers.bass });
+    }
   }
 
   /** Kontrabas: głęboki ton i szarpnięcie struny o oktawę wyżej, bo tylko ono dociera przez głośnik telefonu. */

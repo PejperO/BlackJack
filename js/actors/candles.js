@@ -5,8 +5,9 @@ import { Surface } from '../gfx/surface.js';
 const SMOKE = [['.i.', 'i..', '.i.'], ['.i..', '..i.', '.i..'], ['i...', '.i.i']].map((rows) => Surface.from(rows, { i: 'n5' }));
 
 export class Candles {
-  /** count: ile grup po trzy świece, a z single: ile pojedynczych. */
-  constructor(count = 1, { single = false } = {}) {
+  /** count: ile grup po trzy świece, a z single: ile pojedynczych. map: inny kolor ognia. */
+  constructor(count = 1, { single = false, map = null } = {}) {
+    this.map = map;
     this.art = single ? CANDLE : CANDLES;
     this.wicks = single ? WICK : WICKS;
     this.time = 0;
@@ -44,13 +45,13 @@ export class Candles {
     return Boolean(this.lit[i]);
   }
 
-  /** places: lewe górne rogi kolejnych grup. */
-  draw(s, places) {
+  /** places: lewe górne rogi kolejnych grup. shade: podmiana kolorów wosku, gdy nic na niego nie świeci. */
+  draw(s, places, shade = null) {
     places.forEach(([x, y], group) => {
-      s.blit(this.art, x, y);
+      s.blit(this.art, x, y, { map: shade });
       this.wicks.forEach(([wx, wy], i) => {
         const at = group * this.wicks.length + i;
-        if (this.lit[at] ?? 1) drawFlame(s, x + wx, y + wy, this.time, at, this.flare > 0);
+        if (this.lit[at] ?? 1) drawFlame(s, x + wx, y + wy, this.time, at, this.flare > 0, this.map);
         for (const { i: from, age } of this.smoke) {
           if (from === at) s.blit(SMOKE[Math.floor(age * 2.2) % 3], x + wx - 1 + Math.sin(age * 5) * 2, y + wy - 5 - age * 14);
         }

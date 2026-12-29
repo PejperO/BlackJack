@@ -37,12 +37,19 @@ export const pl = {
   banner: {
     natural: ['BLACK', 'JACK!'], win: ['WYGRANA!'], push: ['REMIS'], lose: ['KASYNO', 'GÓRĄ'], bust: ['ZA DUŻO!'],
     house: ['BLACKJACK', 'KRUPIERA'], double: ['PODWÓJNIE!'], houseBust: ['KRUPIER', 'ZA DUŻO!'], even: ['NA ZERO'],
-    goal: ['21'], done: ['GOTOWE!'],
+    goal: ['21'], done: ['GOTOWE!'], cellar: ['WYSOKIE', 'STAWKI'],
   },
   menu: {
     wild: [['GRAJ NA ŻYWIOŁ'], 'czysta gra, zero litości'],
     school: [['SZKÓŁKA'], 'procenty i Bolec na karku'],
     lesson: [['CO TO WGL JEST BJ?', 'CO TO WGL BJ?', 'CO TO BJ?'], 'szybki kurs od zera'],
+  },
+  units: { point: ',', steps: ['M', 'MLD', 'BLN'] },
+  cellar: {
+    title: 'SKARBIEC', from: 'stawki od {min}', free: 'bez górnej granicy', all: 'WSZYSTKO', allLabel: 'Postaw wszystko: {sum}',
+    // krupier nigdy nie mówi więcej niż jedno słowo
+    hello: ['Nareszcie.', 'Siadaj.', 'Witaj.'], out: ['Precz.', 'Dość.', 'Żegnam.'],
+    thrown: 'Nie starcza na stawkę. Lądujesz za drzwiami.',
   },
   voice: {
     hand: 'Twoje karty: {cards}, razem {sum}. Krupier pokazuje {up}.',
@@ -585,6 +592,8 @@ export const pl = {
     },
     menu: {
       first: ['Siema! Jestem *Bolec*. Na co masz *ochotę?*'],
+      dark: ['Ciemno. *Idę po zapałki.*', 'Kto zgasił? *Dobra, szukam zapałek.*', 'Nic nie widzę. *Nie ruszaj się, zaraz wrócę.*'],
+      light: ['Wracam! *Coś mnie ominęło?*', 'O, jaśniej. *Zapałek i tak nie było.*', 'Jest światło! *To na czym stanęło?*'],
       any: [
         'Siema! To na co masz *ochotę?*', 'O, znajoma twarz! *Co dziś gramy?*', 'Wchodź, wchodź. *Stół już nagrzany.*',
         'Krupier o ciebie pytał. *Znaczy, spojrzał.*', 'Scrollowanie poczeka. *Siadaj.*', 'Pięć minut? *Jasne. Wszyscy tak mówią.*',
@@ -779,6 +788,7 @@ export const pl = {
     guest: ['STAŁY GOŚĆ', 'Pełna karta: {n} dni z nami, nie muszą być z rzędu.'],
     comeback: ['FENIKS', 'Od pustej kieszeni do {n} monet.'],
     rich: ['GRUBA RYBA', '{n} monet w portfelu. Krupier się kłania.'],
+    cellar: ['SKARBIEC', 'Są drzwi, których nie ma. Nikomu ani słowa.'],
   },
   sheet: {
     title: 'ŚCIĄGA', openLabel: 'Ściąga: co kiedy zagrać', closeLabel: 'Schowaj ściągę i wróć do gry', back: 'WRACAM DO GRY',

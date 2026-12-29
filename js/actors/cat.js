@@ -21,6 +21,9 @@ export class Shuffler {
 
   get busy() { return this.rattle > 0 || this.hop.moving; }
 
+  /** Czy to, co leży na szuflerze, odwzajemnia uczucia. */
+  get loving() { return true; }
+
   /** Tasowanie: maszyna trzęsie, kot podskakuje. */
   shuffle() {
     this.rattle = 0.36;
@@ -45,11 +48,15 @@ export class Shuffler {
     this.hop.update(dt);
   }
 
-  draw(s, x, y) {
+  drawBox(s, x, y) {
     const shake = this.rattle > 0 ? [0, 1, 0, -1][Math.floor(this.time * 40) % 4] : 0;
     s.shadow(SHUFFLER, x + 2, y + 3).blit(SHUFFLER, x + shake, y);
     // w trakcie tasowania miga zielona lampka
     if (this.rattle > 0 && Math.floor(this.time * 20) % 2) s.rect(x + shake + 30, y + 18, 2, 2, 'g5');
+  }
+
+  draw(s, x, y) {
+    this.drawBox(s, x, y);
     const cat = this.awake > 0 ? 3 : this.ear < 0 ? 2 : Math.sin(this.time * 1.9) > 0.1 ? 1 : 0;
     const top = y - 13 - Math.max(0, this.hop.value), [hat, hx, hy] = HATS[look.coat] || [];
     s.blit(catOf(cat), x + 4, top);

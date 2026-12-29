@@ -3,6 +3,16 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.1.0 (29 December 2026)
+
+### New
+
+- A secret. This list will not say more, and neither will Bolec.
+
+### Changed
+
+- Bolec's middle finger is a little shorter. The message is the same.
+
 ## 1.0.0 (29 December 2026)
 
 The first testers played it and said what was missing. This is the result.

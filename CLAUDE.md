@@ -25,6 +25,7 @@ Szybki zabijacz czasu, przede wszystkim na telefon, docelowo pod `pejpero.com/Bl
 - Nowa decyzja albo uwaga autora: wpis w `decyzje.md`, a jeśli zmienia wymagania, to też w `wizja.md`.
 - Zapisuj to, czego nie widać w kodzie: powody, odrzucone pomysły, pułapki. Nieaktualne usuwaj.
 - Repo jest publiczne: żadnych danych prywatnych, tokenów ani ścieżek z czyjegoś komputera.
+- W grze jest sekret i ma nim zostać. W README, docs, liście zmian, commitach i na zrzutach wolno najwyżej napisać, że istnieje.
 
 ## Zasady kodu
 

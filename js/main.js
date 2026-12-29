@@ -9,6 +9,7 @@ import { store } from './core/store.js';
 import { STEPS, Trail } from './core/trail.js';
 import { Seat, TICKET_EVERY } from './game/seat.js';
 import { language, setLanguage } from './i18n/index.js';
+import { Cellar } from './scenes/cellar.js';
 import { Folder } from './scenes/folder.js';
 import { Lesson } from './scenes/lesson.js';
 import { Menu } from './scenes/menu.js';
@@ -55,7 +56,7 @@ const game = {
   },
 };
 const SHUT = 0.36;
-const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game), folder: new Folder(game), shop: new Shop(game) };
+const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game), folder: new Folder(game), shop: new Shop(game), cellar: new Cellar(game) };
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
 function prepare(scene) {
@@ -85,7 +86,7 @@ function restage(next = name) {
 function comeBack() {
   if (document.hidden || stopped) return;
   const { stale } = store();
-  if (stale ? ['table', 'summary', 'folder', 'shop'].includes(name) : name === 'table' && game.seat.rested) restage();
+  if (stale ? ['table', 'cellar', 'summary', 'folder', 'shop'].includes(name) : name === 'table' && game.seat.rested) restage();
   else if (stale) { store().read(); game.seat = new Seat(store()); }
 }
 
@@ -101,7 +102,7 @@ function recover(error) {
   falls = now - fell < 8000 ? falls + 1 : 1;
   fell = now;
   if (falls > 3) { stopped = true; window.help(); return; }
-  if (falls === 3) store().set({ round: null, session: null, scratch: null });
+  if (falls === 3) store().set({ round: null, session: null, scratch: null, cellar: null });
   restage(falls === 1 ? name : 'menu');
 }
 

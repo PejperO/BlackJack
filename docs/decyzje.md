@@ -4,6 +4,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 
 ## 2026-12-29, wersja 1.1
 
+- **Sekret jest opisany tylko w kodzie.** Autor chce, żeby wiedzieli o nim wyłącznie wtajemniczeni, więc nie ma go w żadnym opisie,
+  także tutaj. Co wolno powiedzieć, mówi `wizja.md`.
 - **Środkowy palec jest o trzy piksele krótszy.** Po poprzedniej poprawce wyszedł autorowi za długi. Teraz wystaje z pięści o osiem
   pikseli zamiast jedenastu i dalej czyta się od razu, bo robią to symetria i ruch, a nie długość. Długość to jedna stała, `FINGER`
   w `art/joker.js`. Po jej zmianie trzeba poprawić też położenie ręki w `HANDS` (`actors/joker.js`), bo liczy się od czubka palca.
