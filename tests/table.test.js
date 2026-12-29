@@ -1,6 +1,7 @@
 /* Cały stół bez przeglądarki: test klika przyciski jak gracz i sprawdza, co widać i co zostało w portfelu. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { worth } from '../js/art/chips.js';
 import { Store } from '../js/core/store.js';
 import { Seat } from '../js/game/seat.js';
 import { find } from '../js/i18n/index.js';
@@ -149,7 +150,7 @@ test('split do czterech rąk, a piątej nie ma', async () => {
     await play(stage, 'split', 'split');
     assert.equal(stage.scene.hands.length, 4);
     assert.equal(stage.game.seat.balance, 800);
-    assert.equal(stage.scene.pot, 200);
+    assert.ok(stage.shows(200), 'cztery stawki po 50 w stosiku');
     assert.ok(!stage.can('split'), 'cztery ręce to najwięcej');
     await play(stage, 'stand', 'stand', 'stand');
     assert.equal(stage.scene.active, 3);
@@ -198,22 +199,67 @@ test('21 po dobraniu kończy ruch bez pytania', async () => {
   assert.equal(stage.game.seat.balance, 1050);
 });
 
+/** Klika żeton i czeka, aż wyląduje. Stosik ma pokazać dokładnie tyle, ile wynosi stawka. */
+async function bet(stage, id, amount) {
+  stage.press(id);
+  assert.equal(stage.game.seat.bet, amount, id);
+  await stage.run(0.4);
+  assert.ok(stage.shows(amount), `${id}: na stole powinno być widać ${amount}, a widać ${stage.written}`);
+  assert.equal(worth(stage.scene.heap), amount, `${id}: żetony w stosiku`);
+}
+
 test('stawka: żetony, limit portfela i czyszczenie', async () => {
   const stage = await sit([], { balance: 180, bet: 10 });
-  stage.press('chip-100');
-  assert.equal(stage.game.seat.bet, 110);
-  await stage.run(0.5);
-  assert.equal(stage.scene.staked, 110);
-  stage.press('chip-100');
-  assert.equal(stage.game.seat.bet, 180, 'dokłada tyle, na ile stać');
+  assert.ok(stage.shows(10), 'stawkę widać od wejścia');
+  await bet(stage, 'chip-100', 110);
+  await bet(stage, 'chip-100', 180); // dokłada tyle, na ile stać
   assert.ok(!stage.can('chip-10'));
-  await stage.run(0.5);
-  stage.press('bet-clear');
-  assert.equal(stage.game.seat.bet, 10);
-  assert.equal(stage.scene.staked, 10);
+  await bet(stage, 'bet-clear', 10);
   await play(stage, 'deal');
   await stage.until(({ phase }) => phase !== 'busy');
   assert.equal(stage.game.seat.round.bet, 10);
+});
+
+test('stosik rośnie z każdym żetonem, także między rękami', async () => {
+  for (const device of [DEVICES[0], DEVICES[3], WIDE[0]]) {
+    const stage = await sit(['10♠ 9♥ 10♦ 8♦', '10♠ 9♥ 6♦ 8♦', 'A♠ 9♥ K♦ 7♣', '10♠ 9♥ 9♦ 10♦'], { balance: 5000, bet: 50, device }), { scene } = stage;
+    let amount = 50;
+    for (const moves of [['stand'], ['stand'], [], ['stand']]) { // wygrana, przegrana, blackjack, remis
+      for (const value of [10, 50]) {
+        const height = scene.heap.length;
+        amount += value;
+        await bet(stage, `chip-${value}`, amount);
+        assert.ok(scene.heap.length === height + 1 || scene.heap.length < height, `${amount}: żetonu nie przybyło`);
+      }
+      await play(stage, 'deal', ...moves);
+      tidy(stage, `${device[0]}, stawka ${amount}`);
+    }
+    // seria szybkich stuknięć, gdy poprzednie żetony jeszcze lecą
+    for (let i = 0; i < 6; i++) { stage.press('chip-10'); await stage.run(0.05); }
+    await stage.run(0.5);
+    assert.ok(stage.shows(Math.min(500, amount + 60)));
+    // stawka dołożona, zanim zejdą żetony po blackjacku
+    stage.decks.push('A♠ 9♥ K♦ 7♣');
+    stage.press('bet-clear');
+    stage.press('deal');
+    await stage.until(({ phase }) => phase === 'bet');
+    await stage.run(0.38);
+    await bet(stage, 'chip-100', 110);
+    await stage.until(calm);
+    tidy(stage, 'żeton w trakcie wypłaty');
+  }
+});
+
+test('podwojenie i rozdzielenie dokładają żetony do stosiku', async () => {
+  const stage = await sit(['6♠ 6♥ 5♦ 10♣ 9♥ K♠', '8♠ 6♥ 8♦ 10♦ 10♥ 9♠ K♣']);
+  await play(stage, 'deal');
+  assert.deepEqual([stage.shows(50), stage.scene.heap.length], [true, 1]);
+  stage.press('double');
+  await stage.until(({ pot }) => pot === 100);
+  assert.deepEqual([stage.shows(100), stage.scene.heap.length], [true, 2]);
+  await stage.until(calm);
+  await play(stage, 'deal', 'split');
+  assert.deepEqual([stage.shows(100), stage.scene.heap.length], [true, 2]);
 });
 
 test('Bolec ustępuje miejsca czterem rękom na każdym szerokim ekranie', async () => {
@@ -296,7 +342,7 @@ test('przerwana ręka wraca po zamknięciu strony, w każdej fazie', async () =>
       stage.open(Table, { school });
       await stage.until(({ phase }) => phase !== 'busy');
       assert.equal(stage.scene.shown, stage.game.seat.balance, name);
-      assert.equal(stage.scene.pot, stage.game.seat.round.stake, name);
+      assert.ok(stage.shows(stage.game.seat.round.stake), name);
       await play(stage, ...after);
       assert.equal(stage.game.seat.balance, balance, `${name}, szkółka: ${school}`);
       tidy(stage, name);

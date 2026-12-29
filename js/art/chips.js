@@ -63,6 +63,21 @@ export function change(amount) {
   return out;
 }
 
+/** Ile jest wart stosik. */
+export const worth = (chips) => chips.reduce((sum, i) => sum + CHIPS[i].value, 0);
+
+/** Wyższego stosu krupier nie stawia. */
+const TALL = 8;
+
+/**
+ * Stosik po zmianie kwoty. Dołożone żetony kładą się na wierzch, więc widać, że go przybyło, a gdy zrobi się
+ * za wysoki albo kwota zmaleje, krupier rozmienia go od nowa na jak najgrubsze.
+ */
+export function restack(chips, amount) {
+  const more = change(amount - worth(chips));
+  return amount >= worth(chips) && chips.length + more.length <= TALL ? [...chips, ...more] : change(amount).slice(0, TALL);
+}
+
 /** Klatki obracającej się monety. */
 export const COIN = [
   `

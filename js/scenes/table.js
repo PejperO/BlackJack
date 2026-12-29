@@ -45,13 +45,13 @@ export class Table extends Felt {
     this.candles.light();
     Object.assign(this, { school, paper: null, tip: null, aside: false, keep: false, asked: 0 });
     this.joker.vanish();
-    this.shown = seat.balance;
-    this.staked = seat.bet;
     this.open('bet');
     const hello = graduate ? { topic: 'welcome.graduate', mood: 'happy' } : welcome(seat, { first });
     this.warm();
     if (seat.playing) this.resume();
     this.arrange(true);
+    this.stackUp();
+    this.jolt = 0; // stosik już leżał, nikt go teraz nie dokłada
     if (seat.broke) { this.rescue(); return; }
     if (!school) { if (seat.playing) this.proceed(); return; }
     seat.store.set({ met: true });
@@ -70,7 +70,10 @@ export class Table extends Felt {
     this.flying.clear();
     this.chips?.clear();
     this.pop.jump(0);
-    this.shown = this.seat.balance;
+    const { seat } = this;
+    this.shown = seat.balance;
+    this.pot = seat.playing ? seat.round.stake : 0;
+    this.staked = seat.broke ? 0 : seat.bet;
   }
 
   /** Ręka przerwana zamknięciem strony wraca na stół dokładnie taka, jaka była. */
@@ -100,13 +103,27 @@ export class Table extends Felt {
 
   /* ---------- stawka ---------- */
 
+  /** Między rękami w stosiku leży stawka na następną, ale dopiero, gdy zejdą z niego żetony z poprzedniej. */
+  get onTable() { return this.pot || (this.phase === 'bet' ? this.staked : 0); }
+
+  /** Wierzch stosiku, tu ląduje żeton. */
+  get top() { const [x, y] = this.at.stack; return [x + 11, y - (this.heap.length + this.chips.size) * 4]; }
+
   chip(i, box) {
     if (this.phase !== 'bet' || this.game.time < this.guard) return;
     const changed = this.seat.raise(CHIPS[i].value);
     if (!changed) { audio.play('push'); return; }
-    const [x, y] = this.at.stack, from = [box[0] + 13, box[1] + 14], bet = this.seat.bet;
+    const { bet } = this.seat;
     audio.play('chip');
-    this.toss(i, from, [x + 11, y - Math.min(8, change(this.staked).length) * 4], 200).then(() => { this.staked = Math.max(this.staked, Math.min(bet, this.seat.bet)); });
+    this.toss(i, [box[0] + 13, box[1] + 14], this.top, 200).then(() => { this.staked = Math.max(this.staked, Math.min(bet, this.seat.bet)); });
+  }
+
+  /** Stawka na następną rękę wraca z portfela na stół. */
+  async ante() {
+    const { seat, at: { hud: [x, y] } } = this;
+    if (seat.broke || this.staked >= seat.bet) return;
+    await this.toss(change(seat.bet)[0], [x + 12, y + 10], this.top, 230);
+    this.staked = seat.bet;
   }
 
   clearBet() {
@@ -221,10 +238,10 @@ export class Table extends Felt {
 
   /** Dokłada monety z portfela do stawki na stole. */
   async wager(amount) {
-    const [x, y] = this.at.stack, [bx, by] = this.at.hud;
+    const [bx, by] = this.at.hud;
     this.shown -= amount;
     this.pop.speed = -40;
-    await this.toss(change(amount)[0] ?? 0, [bx + 12, by + 10], [x + 11, y - 12], 230);
+    await this.toss(change(amount)[0] ?? 0, [bx + 12, by + 10], this.top, 230);
     this.pot += amount;
   }
 
@@ -337,11 +354,12 @@ export class Table extends Felt {
     this.game.buzz(20);
   }
 
-  /** Monety: wygrane lecą do licznika, przegrane zgarnia krupier. */
+  /** Monety: wygrane lecą do licznika, przegrane zgarnia krupier. Na koniec wraca stawka na następną rękę. */
   async collect(round) {
     const { pay, net, natural } = round, [x, y] = this.at.stack;
+    this.staked = 0;
     if (!pay) {
-      const chips = change(this.pot).slice(0, 5);
+      const chips = this.heap.slice(0, 5);
       await this.clock.wait(260);
       this.pot = 0;
       await Promise.all(chips.map(async (chip, i) => { await this.clock.wait(i * 45); await this.toss(chip, [x + 11, y - i * 4], [this.at.cx, this.at.arcY + 4], 260); }));
@@ -349,7 +367,7 @@ export class Table extends Felt {
       await this.clock.wait(natural ? 620 : 260);
       await this.payout(pay, natural ? 16 : net > 0 ? 9 : 4);
     }
-    this.staked = this.seat.bet;
+    await this.ante();
   }
 
   async payout(amount, coins) {
@@ -394,9 +412,8 @@ export class Table extends Felt {
       const before = this.shown;
       this.seat.claim(kind, sum);
       this.shown = before;
-      this.staked = this.seat.bet;
       this.speak({ topic: 'ticket.done', mood: 'happy', params: { total: sum } });
-      this.payout(sum, 12);
+      this.payout(sum, 12).then(() => this.ante());
       this.open('bet');
     });
     this.paper.resize(this.screen);
@@ -440,7 +457,6 @@ export class Table extends Felt {
     ui.announce(this.spoken);
     this.drawRoom(s);
     if (!this.dealer.cards.length && !this.gone.length) this.drawPrint(s);
-    if (this.phase === 'bet' && !this.pot && !this.flying.size && !this.dealer.cards.length) this.pot = this.staked;
     this.drawCards(s);
     this.drawTicket(s, over);
     this.drawBeads(s);

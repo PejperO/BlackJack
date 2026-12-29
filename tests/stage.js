@@ -2,6 +2,7 @@
  * Scena bez przeglądarki: udaje ekran, przyciski i grę, żeby testy i podglądy mogły klikać i patrzeć na piksele.
  */
 import assert from 'node:assert/strict';
+import { worth } from '../js/art/chips.js';
 import { Font } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
@@ -12,10 +13,16 @@ import { Table } from '../js/scenes/table.js';
 import { mouse, screenOf } from './devices.js';
 
 // w testach brakujący znak to błąd, a nie znak zapytania na ekranie
-const { glyph } = Font.prototype;
+const { glyph, draw } = Font.prototype;
 Font.prototype.glyph = function (ch) {
   assert.ok(this.glyphs.has(ch) || this.glyphs.has(ch.toUpperCase()), `czcionka ${this.height} px nie ma znaku "${ch}"`);
   return glyph.call(this, ch);
+};
+// napisy z ostatniej klatki, prosto z ekranu; te z przycisków i tabliczek malują się raz, więc tu ich nie ma
+let written = [];
+Font.prototype.draw = function (target, text, ...rest) {
+  written.push(text);
+  return draw.call(this, target, text, ...rest);
 };
 
 export class Stage {
@@ -74,9 +81,14 @@ export class Stage {
 
   draw() {
     this.spots.clear();
+    written = [];
     this.scene.draw(this.surface, this.ui);
+    this.written = written;
     return this.surface;
   }
+
+  /** Czy ten napis widać teraz na ekranie. */
+  shows(text) { this.draw(); return this.written.includes(String(text)); }
 
   /** Przepuszcza czas klatka po klatce; draw co ile klatek rysować. */
   async run(seconds, { fps = 60, draw = 0 } = {}) {
@@ -109,8 +121,8 @@ export class Stage {
 
 /* ---------- stół ---------- */
 
-/** Karty leżą, wynik rozliczony, można rozdawać. */
-export const calm = ({ phase, clock }) => phase === 'bet' && !clock.busy;
+/** Karty leżą, wynik rozliczony, stawka znowu na stole, można rozdawać. */
+export const calm = ({ phase, clock, counted, onTable }) => phase === 'bet' && !clock.busy && counted === onTable;
 
 /** Siada do stołu z ułożonymi rozdaniami. */
 export async function sit(decks = [], { school = false, device, ...save } = {}) {
@@ -132,8 +144,9 @@ export async function play(stage, ...ids) {
 export function tidy(stage, note = '') {
   const { scene, game: { seat } } = stage;
   assert.equal(scene.shown, seat.balance, `${note}: licznik pokazuje ${scene.shown}, a w portfelu jest ${seat.balance}`);
-  // na pustym stole leży już stawka na następne rozdanie
-  assert.equal(scene.pot, scene.dealer.cards.length ? 0 : scene.pot && seat.bet, `${note}: na stole zostały żetony`);
-  assert.equal(scene.staked, seat.bet, `${note}: stawka`);
+  // na stole leży już stawka na następne rozdanie, a gdy nie ma za co grać, to nic
+  const next = seat.broke ? 0 : seat.bet;
+  assert.equal(worth(scene.heap), next, `${note}: stosik`);
+  assert.ok(!next || stage.shows(next), `${note}: na stole nie widać stawki ${next}`);
   assert.equal(scene.flying.size + scene.chips.size, 0, `${note}: coś jeszcze leci`);
 }

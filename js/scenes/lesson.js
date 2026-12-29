@@ -217,6 +217,7 @@ export class Lesson extends Table {
   choices() { return { can: this.phase === 'play' && this.want ? { [this.want]: true } : {}, advice: null, wanted: this.want }; }
 
   advise() {}
+  ante() {}
   warm() {}
   reward() {}
   drawPrint() {}

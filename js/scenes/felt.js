@@ -8,7 +8,7 @@ import { Shuffler } from '../actors/cat.js';
 import { DealerActor } from '../actors/dealer.js';
 import { JokerActor } from '../actors/joker.js';
 import { CARD_H, CARD_W } from '../art/cards.js';
-import { CHIPS, change, chipSide, chipTop } from '../art/chips.js';
+import { CHIPS, chipSide, chipTop, restack } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { Particles, drawBanner, rays } from '../art/fx.js';
 import { illuminate, panel, table, wallpaper } from '../art/room.js';
@@ -62,7 +62,9 @@ export class Felt {
     this.chips = new Set();
     this.banner = null;
     this.whisper = '';
-    this.pot = 0;
+    this.pot = 0; // monety w grze: stawka z tym, co doszło po drodze
+    this.heap = []; // żetony, które widać w stosiku
+    this.counted = this.jolt = 0;
     this.shine = this.bright = this.gloom = 0;
     this.hurry = false;
   }
@@ -70,7 +72,7 @@ export class Felt {
   get piles() { return [this.dealer, ...this.hands]; }
 
   get busy() {
-    return this.clock.busy || this.fx.busy || this.joker.busy || this.cat.busy || this.house.busy || this.candles.busy || Boolean(this.banner) || this.shine > 0
+    return this.clock.busy || this.jolt > 0 || this.fx.busy || this.joker.busy || this.cat.busy || this.house.busy || this.candles.busy || Boolean(this.banner) || this.shine > 0
       || this.labels.length > 0 || this.gone.length > 0 || this.piles.some((hand) => hand.pop > 0 || hand.cards.some((card) => card.moving));
   }
 
@@ -199,6 +201,18 @@ export class Felt {
 
   /* ---------- żetony i efekty ---------- */
 
+  /** Ile monet leży w stosiku. */
+  get onTable() { return this.pot; }
+
+  /** Stosik zawsze idzie za kwotą, więc nie ma drugiego miejsca, o którym można zapomnieć. */
+  stackUp() {
+    const amount = this.onTable;
+    if (amount === this.counted) return;
+    this.heap = restack(this.heap, amount);
+    if (amount > this.counted) this.jolt = 1;
+    this.counted = amount;
+  }
+
   /** Żeton leci łukiem i ląduje w stosie albo na tacce. */
   async toss(index, from, to, ms = 240) {
     const chip = { index, x: from[0], y: from[1] };
@@ -266,6 +280,8 @@ export class Felt {
     this.duck.target = this.leeway;
     this.duck.update(dt);
     for (const name of ['shine', 'bright', 'gloom']) this[name] = Math.max(0, this[name] - dt);
+    this.jolt = Math.max(0, this.jolt - dt * 5);
+    this.stackUp();
     for (const hand of this.piles) {
       hand.pop = Math.max(0, hand.pop - dt * 5);
       for (const card of hand.cards) card.update(step);
@@ -307,16 +323,15 @@ export class Felt {
     this.fx.draw(s);
   }
 
-  /** Stos żetonów na stole. */
+  /** Stosik żetonów z kwotą. Gdy coś dojdzie, górny żeton przysiada, a tabliczka podskakuje. */
   drawPot(s) {
-    const [x, y] = this.at.stack, amount = this.pot;
-    if (!amount) return;
-    const shown = change(amount).slice(0, 9);
+    const [x, y] = this.at.stack, { counted, heap, jolt } = this, up = Math.round(jolt * 3);
+    if (!counted) return;
     s.shadow(sides[0][0], x + 1, y + 2);
-    shown.forEach((chip, i) => s.blit(sides[chip][(i * 7) % 3], x + (i % 3 === 1 ? 1 : 0), y - i * 4));
-    const text = String(amount), w = small7.measure(text) + 8, left = Math.max(3, Math.round(x + 11 - w / 2));
-    s.blit(plaque(w, 13, { edge: 'g2' }), left, y + 13);
-    small7.draw(s, text, left + 4, y + 16, 'g4');
+    heap.forEach((chip, i) => s.blit(sides[chip][(i * 7) % 3], x + (i % 3 === 1 ? 1 : 0), y - i * 4 - (i && i === heap.length - 1 ? up : 0)));
+    const text = String(counted), w = small7.measure(text) + 8, left = Math.max(3, Math.round(x + 11 - w / 2));
+    s.blit(plaque(w, 13, { edge: jolt ? 'g4' : 'g2' }), left, y + 13 - up);
+    small7.draw(s, text, left + 4, y + 16 - up, jolt ? 'g5' : 'g4');
   }
 
   /** Ile pikseli Bolec ustępuje, gdy na stole leży kilka rąk: w pionie się schyla, w poziomie odsuwa w bok. */

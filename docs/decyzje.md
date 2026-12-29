@@ -2,6 +2,13 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-29, uwagi autora po graniu na telefonie
+
+- **Stosik na stole sam idzie za stawką.** Rysował osobną kwotę, przepisywaną tylko wtedy, gdy była pusta, więc dołożone żetony
+  było widać dopiero po ROZDAJ. Testy tego nie złapały, bo sprawdzały liczbę w środku gry. Teraz stosik liczy się z tego, co leży
+  na stole (`onTable`), dołożony żeton kładzie się na wierzch, a testy czytają kwotę z narysowanej klatki (`stage.shows`).
+- **Po ręce stawka sama wraca z portfela na stół.** Zawsze widać, o ile zagra się następną, bez zgadywania.
+
 ## 2026-12-29, od działającej gry do gotowej
 
 - **Stuknięcie, które popędza karty, nie może zagrać następnego ruchu.** Palec stukający w ekran trafiał w przycisk, który
