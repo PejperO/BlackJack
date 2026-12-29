@@ -1,5 +1,5 @@
 /*
- * Rysuje z gry wszystko, co musi być plikiem: ikony, obrazek do udostępniania i zrzuty do README.
+ * Rysuje z gry wszystko, co musi być plikiem: ikony, obrazek do udostępniania, zrzuty i animację do README.
  *   node tools/assets.mjs
  */
 import { mkdirSync } from 'node:fs';
@@ -8,11 +8,15 @@ import { fullLogo } from '../js/art/brand.js';
 import { drawJoker } from '../js/art/joker.js';
 import { glow, random, wallpaper } from '../js/art/room.js';
 import { freshDeck } from '../js/game/deck.js';
+import { today } from '../js/game/ledger.js';
 import { Surface } from '../js/gfx/surface.js';
+import { Folder } from '../js/scenes/folder.js';
 import { Menu } from '../js/scenes/menu.js';
+import { Shop } from '../js/scenes/shop.js';
 import { Summary } from '../js/scenes/summary.js';
 import { Table } from '../js/scenes/table.js';
-import { Stage, play } from '../tests/stage.js';
+import { Stage, play, sit } from '../tests/stage.js';
+import { saveGIF } from './gif.mjs';
 import { savePNG } from './png.mjs';
 
 Math.random = random(21); // za każdym razem te same mrugnięcia i konfetti
@@ -57,7 +61,8 @@ savePNG(file('icons/favicon.png'), Surface.from(TINY, { k: 'n0', r: 'r3', R: 'r4
 const PHONE = ['iPhone 14', 390, 664, 3];
 
 async function table(deck, moves, seconds, { school = false, device = PHONE, ...save } = {}) {
-  const stage = new Stage(device, { lang: 'en', met: true, asked: true, ...save });
+  const ledger = { visit: today(), badges: { natural: today() } }; // bez karty gościa i bez plakietki nad krupierem
+  const stage = new Stage(device, { lang: 'en', met: true, asked: true, ledger, ...save });
   stage.decks.push(deck);
   stage.open(Table, { school });
   await stage.run(0.6);
@@ -77,26 +82,99 @@ async function natural(options) {
 const wide = await natural({ school: true, device: ['og', 1200, 768, 1] });
 wide.scene.joker.hush();
 wide.scene.drawHud = wide.scene.drawSlot = () => {};
+const plate = [270, 180]; // róg na znak autora, bez konfetti
+wide.scene.fx.list = wide.scene.fx.list.filter(({ x, y }) => x < plate[0] || y < plate[1]);
 const og = wide.draw().crop(0, 0, 400, 210), mark = fullLogo({ frame: 'g3', ink: 'g4', word: 'i3' });
 og.shadow(mark, 400 - mark.w - 7, 210 - mark.h - 5).blit(mark, 400 - mark.w - 8, 210 - mark.h - 6);
 savePNG(file('images/og.png'), og, 3);
 
-const menu = new Stage(PHONE, { lang: 'en' });
-menu.open(Menu);
-await menu.run(3.2);
-
-const school = await table('8♠ 6♥ 8♦ 10♣', [], 5, { school: true });
-
-const summary = new Stage(PHONE, { lang: 'en', balance: 1000, bet: 50 }), { seat } = summary.game, luck = random(78);
-for (let i = 0; i < 24; i++) {
-  seat.deal(freshDeck((n) => Math.floor(luck() * n)));
-  if (seat.round.phase === 'insurance') seat.insure(false);
-  while (seat.playing) seat.act(i === 21 && seat.options().hit ? 'hit' : seat.advice.best);
+/** Rozgrywa ręce z ziarna, żeby było co podsumować. slip: co która ręka ma zły ruch. */
+function hands(seat, count, seed, slip) {
+  const luck = random(seed);
+  for (let i = 0; i < count; i++) {
+    seat.deal(freshDeck((n) => Math.floor(luck() * n)));
+    if (seat.round.phase === 'insurance') seat.insure(false);
+    while (seat.playing) seat.act(i % slip === slip - 3 && seat.options().hit ? 'hit' : seat.advice.best);
+  }
 }
+
+async function lobby(lang) {
+  const stage = new Stage(PHONE, { lang });
+  stage.open(Menu);
+  await stage.run(3.2);
+  return stage;
+}
+
+async function boutique(lang) {
+  const stage = new Stage(PHONE, { lang, balance: 4000, bet: 50, played: 60 });
+  stage.open(Shop);
+  await stage.run(2);
+  stage.press('item-burgundy');
+  await stage.run(4);
+  return stage;
+}
+
+const shots = [(await lobby('en')).draw().copy()];
+
+const summary = new Stage(PHONE, { lang: 'en', balance: 1000, bet: 50 });
+hands(summary.game.seat, 24, 78, 24);
 summary.open(Summary);
 await summary.run(6);
+shots.push(summary.draw().copy());
 
-const shots = [menu.draw(), school.draw(), (await natural()).draw(), summary.draw()], [{ w, h }] = shots, gap = 10;
-const strip = new Surface((w + gap) * shots.length - gap, h);
-shots.forEach((shot, i) => strip.blit(shot, i * (w + gap), 0));
-savePNG(file('images/screens.png'), strip, 2);
+const folder = new Stage(PHONE, { lang: 'en', balance: 4000, bet: 50 });
+hands(folder.game.seat, 160, 20, 20);
+for (let i = 0; i < 21; i++) folder.game.seat.ledger.pet();
+folder.open(Folder);
+await folder.run(3);
+shots.push(folder.draw().copy(), (await boutique('en')).draw().copy());
+
+/** Zrzuty obok siebie, z odstępem. */
+function strip(shots, gap) {
+  const [{ w, h }] = shots, s = new Surface((w + gap) * shots.length - gap, h);
+  shots.forEach((shot, i) => s.blit(shot, i * (w + gap), 0));
+  return s;
+}
+savePNG(file('images/screens.png'), strip(shots, 10), 2);
+
+// okienko instalacji w Chrome i na Androidzie pokazuje te obrazki; opis gry w manifeście jest po polsku, więc one też
+savePNG(file('images/shot-menu.png'), (await lobby('pl')).draw(), 4);
+savePNG(file('images/shot-table.png'), (await table('8♠ 6♥ 8♦ 10♣', [], 5, { school: true, lang: 'pl' })).draw(), 4);
+savePNG(file('images/shot-shop.png'), (await boutique('pl')).draw(), 4);
+savePNG(file('images/shot-wide.png'), (await table('J♠ 6♥ A♦ 10♣ 9♣', [], 6, { school: true, lang: 'pl', device: ['laptop', 1440, 780, 1] })).draw(), 3);
+
+/* ---------- gra w ruchu ---------- */
+
+const STEP = 0.1;
+
+/** Nagrywa partię. script: [przycisk, ile sekund przedtem poczekać]; 'rub' to zdrapywanie palcem. */
+async function film(decks, script, tail, options) {
+  const stage = await sit(decks, { device: PHONE, lang: 'en', balance: 1000, ...options }), { scene } = stage, frames = [], floor = scene.drawFloor;
+  scene.drawFloor = (s) => floor.call(scene, s, 1); // świece świecą równo, bo ich migotanie podwaja plik
+  const roll = async (seconds) => { for (let t = 0; t < seconds; t += STEP) { await stage.run(STEP); frames.push(stage.draw().copy()); } };
+  for (const [id, wait] of script) {
+    await roll(wait);
+    if (id === 'rub') {
+      const { paper } = scene;
+      for (const [x, y, w, h] of paper.fields) {
+        const turns = Math.round(w / 9);
+        for (let i = 0; i <= turns; i++) { paper[i ? 'drag' : 'press'](paper.x + x + (w * i) / turns, paper.y + y + (i % 2 ? h - 4 : 4)); await roll(STEP); }
+        paper.lift();
+      }
+      continue;
+    }
+    while (!stage.can(id)) await roll(STEP);
+    stage.hot = id; // przycisk najpierw się podświetla, żeby było widać, co się klika
+    await roll(0.4);
+    stage.press(id);
+    stage.hot = null;
+  }
+  await roll(tail);
+  return frames;
+}
+
+const lesson = await film('8♠ 6♥ 8♦ 10♣ 3♠ 10♠ K♦ 9♣', [['deal', 1.6], ['split', 3], ['double', 3], ['stand', 3]], 4.4, { school: true, bet: 50 });
+const wild = await film(['A♠ 9♥ K♦ 7♣', '10♠ 10♥ 5♦ 8♣ 6♦'], [['deal', 0.8], ['deal', 4], ['hit', 1.2], ['ticket', 3], ['rub', 0.8]], 1.6, { bet: 100, played: 19 });
+const frame = (reel, i) => reel[Math.min(i, reel.length - 1)];
+console.log(`animacja: ${lesson.length} i ${wild.length} klatek`);
+saveGIF(file('images/play.gif'), Array.from({ length: Math.max(lesson.length, wild.length) }, (_, i) => strip([frame(lesson, i), frame(wild, i)], 8)), { scale: 2, delay: STEP * 100 });

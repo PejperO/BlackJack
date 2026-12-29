@@ -50,6 +50,9 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   więc nie widzieć tego, o co sami prosili. Teraz `sw.js` zapisuje stronę z mapą importów, w której każdy moduł ma nowy adres po
   każdej zmianie. Wydania się nie mieszają, a gra dalej nie potrzebuje builda. Znalazł to dopiero symulator, bo lokalny serwer
   pomija `modulepreload`. Dlatego aktualizację sprawdzamy na serwerze z `--live`, który podaje pliki tak jak GitHub Pages.
+- **README pokazuje grę w ruchu.** Animacja mówi więcej niż opis, a nad nią jest link, bo kto trafia na repo, najpierw chce
+  zagrać. Nagrywa ją `tools/assets.mjs` z prawdziwych scen, więc po zmianie rysunków wystarczy go uruchomić. Świece w niej nie migoczą,
+  bo to podwajało plik.
 - **Wykres ma najwyżej 120 punktów.** Gdy się zapełni, zostaje co drugi, więc zapis nie rośnie z liczbą rozegranych rąk.
 
 ## 2026-12-29, przed oficjalnym wydaniem

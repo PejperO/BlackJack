@@ -12,9 +12,9 @@
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
 | `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
 | `sw.js` | praca bez internetu |
-| `icons/`, `images/` | ikony, obrazek do udostępniania i zrzuty do README, wszystko narysowane przez grę |
+| `icons/`, `images/` | ikony, obrazek do udostępniania, zrzuty do okienka instalacji oraz zrzuty i animacja do README, wszystko narysowane przez grę |
 | `tests/` | testy w Node; `stage.js` to scena bez przeglądarki, w której test klika przyciski jak gracz |
-| `tools/` | serwer, zapis do PNG, obrazki, lista modułów, pomiar głośności i `browser/`, czyli gra w prawdziwych przeglądarkach |
+| `tools/` | serwer, zapis do PNG i GIF, obrazki, lista modułów, pomiar głośności i `browser/`, czyli gra w prawdziwych przeglądarkach |
 
 ## Jak to płynie
 

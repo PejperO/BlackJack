@@ -4,7 +4,11 @@ A cosy pixel art blackjack for the few minutes before a meeting. It runs in the 
 and it comes with **Bolec**, a joker who teaches you basic strategy and trash-talks you either way. In Polish and
 English.
 
-![Menu, training, a blackjack and the summary](images/screens.png)
+### [▶ Play it at pejpero.com/bj](https://pejpero.com/bj)
+
+Free, with no ads, no accounts and nothing to install.
+
+![Two phones: splitting eights in training with Bolec's hints, and a blackjack followed by a scratch card](images/play.gif)
 
 ## Three ways in
 
@@ -18,8 +22,24 @@ English.
 After a session you get a casino receipt: a grade, the share of right moves, what the mistakes cost, how much of it was
 luck, and every hand you played.
 
-It is play money only. Coins cannot be bought and win nothing. When they run out, Bolec hands you a scratch card worth a
-fresh start, and every 21 hands you earn another one just for playing.
+![The menu, the receipt after a session, the player's file and Bolec's shop](images/screens.png)
+
+## Something to come back for
+
+- **Your file** keeps the lifetime balance, twelve badges and the spots on the cheat sheet you still get wrong. It also
+  answers the question every casino hears: it compares your hands with what an honest deck should have given you.
+- **The guest card** gets a stamp and some coins when you first sit down each day. The days need not be in a row, so a
+  break costs nothing.
+- **Scratch cards** come every 21 hands and stack up until you feel like scratching.
+- **Bolec's shop** takes coins for table cloths, card backs, cat coats and new outfits. They change the look and never the
+  odds.
+- **Bolec** has over a thousand lines in each language and remembers which ones you have heard.
+
+Nothing here makes you wait. When the coins run out, Bolec hands you a rescue card and you play on. It is smaller every
+time you go broke on the same day and full again tomorrow.
+
+It is play money only: coins cannot be bought and win nothing. There is no server either. Everything the game remembers
+stays in your browser.
 
 ## Table rules
 
@@ -70,20 +90,21 @@ Plain HTML, CSS and JavaScript modules with no dependencies. The game itself has
   steps along a ramp, so candlelight never leaves the palette, and one game pixel is always a whole number of screen
   pixels.
 - **Sound** is synthesised with Web Audio, including music that never repeats note for note and thickens when you are on
-  a winning streak.
+  a winning streak. It has its own switch, for those who only want the chips to click.
 - **Odds** are exact, not simulated: every way the remaining deck can play out is counted in a few milliseconds.
 
 | Folder | What is inside |
 | --- | --- |
 | `js/game` | rules, odds, strategy, session, and Bolec's head |
-| `js/scenes` | curtain, menu, table, tutorial, summary |
+| `js/scenes` | curtain, menu, table, tutorial, summary, player's file, shop |
 | `js/art`, `js/actors` | drawings and the things that move |
 | `js/core`, `js/gfx` | screen, input, animation, sound, renderer |
 | `js/i18n` | every line in Polish and English |
 | `tests`, `tools` | tests, local server, icons and screenshots |
 | `docs` | design notes and decisions, in Polish |
 
-Code comments are in Polish.
+The pictures above come from the same code, run in Node with `node tools/assets.mjs`. Code comments are in Polish, and
+[CHANGELOG.md](CHANGELOG.md) lists what is new.
 
 ## License
 

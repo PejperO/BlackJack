@@ -21,14 +21,16 @@ test('wszystko, do czego odsyła strona, istnieje i ma ścieżkę względną', (
     assert.match(path, /^[\w][\w./-]*$/, path);
     assert.ok(existsSync(root + path), path);
   }
-  const { icons, start_url: start, scope } = JSON.parse(read('manifest.webmanifest'));
+  const { icons, screenshots, start_url: start, scope } = JSON.parse(read('manifest.webmanifest'));
   assert.deepEqual([start, scope], ['./', './']);
-  for (const { src, sizes } of icons) {
+  for (const { src, sizes } of [...icons, ...screenshots]) {
     const png = readFileSync(root + src);
     assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src);
   }
   const image = readFileSync(root + html.match(/og:image" content="https:\/\/pejpero\.com\/BlackJack\/([^"]+)"/)[1]);
   assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630]);
+  const about = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(about.url, html.match(/rel="canonical" href="([^"]+)"/)[1], 'opis dla wyszukiwarek');
 });
 
 test('gra nie sięga do obcych serwerów i nie wpisuje kolorów z ręki', () => {
