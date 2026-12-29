@@ -558,7 +558,7 @@ export const en = {
       wait: [
         'A scratch card every *{n} hands*. *{left} to go.*', 'A scratch card always wins. *{left} more* and it\'s yours.',
         'You also get one *when you go broke*. Not my advice.', 'It\'s for playing, not for winning. *{left} to go.*',
-        'Your card is still printing. *{left} to go.*', 'Patience pays *every {n} hands*. {left} left.',
+        'Your card is still printing. *{left} to go.*', 'Patience pays *every {n} hands*. {left} left.', 'A few hundred, *sometimes a few thousand*. {left} to go.',
       ],
       bonus: [
         '*{n} hands!* A scratch card for you. *Tap it.*', 'For persistence. *Tap the card and scratch!*', 'A card from Bolec. Don\'t ask, *scratch*.',
@@ -587,10 +587,10 @@ export const en = {
         'Day seven. *Even the dealer stood up.*',
       ],
       done: [
-        '*+{total}.* Next time it\'s *{next}*.', '*+{total}* to get you going. Another day, *{next}*.', 'There you go, *+{total}*. Next day it\'s *{next}*.',
-        '*+{total}* for showing up. Next time *{next}*.', '*+{total}!* Another day gets you *{next}*.', 'Catch: *+{total}*. After that, *{next}*.',
+        '*+{total}.* Tomorrow it\'s *{next}*.', '*+{total}* to get you going. Another day, *{next}*.', 'There you go, *+{total}*. Next day it\'s *{next}*.',
+        '*+{total}* for showing up. From tomorrow, *{next}*.', '*+{total}!* Another day gets you *{next}*.', 'Catch: *+{total}*. After midnight, *{next}*.',
       ],
-      full: ['*+{total}* and a scratch card! *New card next time.*', '*+{total}* and a scratch card. *Frame that one!*', 'Full set! *+{total}* plus a scratch card.'],
+      full: ['*+{total}* and a scratch card! *New card tomorrow.*', '*+{total}* and a scratch card. *Frame that one!*', 'Full set! *+{total}* plus a scratch card.'],
     },
     menu: {
       first: ['Hey! I\'m *Bolec*. What are you *up for?*'],
@@ -798,6 +798,6 @@ export const en = {
     how: 'Rows are you, columns the dealer.', strip: 'Can\'t double? Play the strip colour.',
     insurance: 'Insurance? Never.', never: 'It loses money in the long run.',
   },
-  visit: { title: 'GUEST CARD', sub: 'one box for every day here' },
+  visit: { title: 'GUEST CARD', sub: 'one stamp a day' },
   ticket: { title: 'SCRATCH CARD', rescue: 'for a fresh start', bonus: 'for {n} hands', hint: 'scratch with your finger', mouse: 'scratch with the cursor', auto: 'SCRATCH FOR ME', take: 'TAKE {total}', next: 'NEXT ONE', left: '{n} more in your stash', in: 'in {left}', wait: 'Hands until the next scratch card: {left}' },
 };

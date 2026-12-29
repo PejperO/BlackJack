@@ -1,8 +1,8 @@
 # Stan prac
 
-Ostatnia aktualizacja: 2026-12-29
+Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 1.1.0 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
+**Wersja 1.2.0 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
 GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -11,6 +11,21 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
    podnoś w `js/core/version.js`.
 2. Następna większa rzecz, jeśli autor zechce: Piątka dnia i wynik do wysłania znajomym. Opis i szkic w `piatka.md`.
 
+## Pytanie do autora: jedna talia czy sześć
+
+Autor chce szans jak w legalnym kasynie. Wszystkie zasady naszego stołu są prawdziwe, ale kasyna grają zwykle sześcioma taliami, a my
+jedną. Średni wynik na rękę, w stawkach, przy tych samych zasadach (po 5-15 mln rozdań):
+
+| Kto gra | jedna talia (jest) | sześć talii |
+| --- | --- | --- |
+| bezbłędnie, z tabeli | +0,1% | -0,4% |
+| z głową | -1,0% | -1,3% |
+| na czuja | -5,0% | -5,2% |
+
+Za szóstką przemawia też nauka: tabela strategii byłaby ta sama co przy prawdziwym stole, dziś różni się w kilkunastu polach. Zmiana
+dotyka `deck.js`, `odds.js`, tabeli w `strategy.js`, stałej `NATURAL` w `ledger.js`, tekstów o zasadach i README. Bez zgody autora
+tego nie ruszać, bo powiedział też, że szans nie zmieniamy.
+
 ## Zrobione
 
 - [x] zasady, uczciwa talia, dokładne szanse, strategia podstawowa, ocena ruchów, sesja i zapis
@@ -18,6 +33,7 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - [x] stół dopasowany do telefonu: split do czterech rąk, double, ubezpieczenie, wznawianie przerwanej ręki
 - [x] Bolec z ponad tysiącem kwestii w każdym języku, pamięta między wizytami, co już mówił; przełącznik PL/EN w menu
 - [x] zdrapki: za 21 rozdań, odkładane w stos, i ratunkowe, każda następna tego samego dnia mniejsza
+- [x] ekonomia: portfel z czasem rośnie przy każdej stawce, a karty zostają uczciwe (`tools/economy.mjs`)
 - [x] karta stałego gościa: bonus przy pierwszym siadaniu każdego dnia, bez kary za przerwę
 - [x] ściąga ze strategią podstawową w Szkółce, otwierana w każdej chwili
 - [x] podsumowanie z oceną, wykresem i przeglądem rąk

@@ -2,6 +2,24 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30, wersja 1.2
+
+- **Przy stole żadnych ulg.** Autor chce szans jak w legalnym kasynie, więc pomoc przychodzi tylko spoza stołu. Talia, zasady
+  i krupier są w tej wersji nietknięte. Przy okazji wyszło, że jedna talia jest dla gracza trochę łaskawsza niż sześć, którymi
+  zwykle grają kasyna. Czy to zmieniać, rozstrzyga autor (pytanie w `stan.md`).
+- **Portfel ma rosnąć, więc większe są prezenty, a nie szanse.** Autor zauważył, że na dłuższą metę każdy kończy na zdrapkach
+  ratunkowych i nie ma za co kupować w sklepiku. Symulacja (`tools/economy.mjs`) pokazała, że winna jest nie średnia strata, tylko
+  wahania. Stół zabiera 1% stawki komuś, kto gra z głową, i 5% komuś, kto gra na czuja, za to 21 rozdań po 100 potrafi dać plus albo
+  minus 500. Zdrapka za 21 rozdań daje teraz średnio 533 monety zamiast 174, a pełna karta gościa 5377 zamiast 2177.
+- **Miarą zdrapki jest najgorszy gracz.** 21 rozdań na czuja i zawsze za 500 kosztuje średnio 525 monet, więc tyle mniej więcej
+  zdrapka oddaje. Przy każdej niższej stawce portfel z czasem rośnie. Pilnuje tego test w `tests/seat.test.js`.
+- **Co to dało:** przy stawce 100 w dłuższym posiedzeniu bankrutuje 3-4% graczy, a nie 23-35%. Na cały sklepik starcza po dwóch,
+  trzech tygodniach po pięć minut dziennie, a nie po sześciu, ośmiu. Kto od tysiąca monet wali po 500, dalej kończy z niczym
+  w ośmiu posiedzeniach na dziesięć, więc cena za maksa bez opamiętania została.
+- **Zdrapka nie zależy od stawki.** Wtedy najbardziej opłacałoby się grać za maksa.
+- **Bolec mówi „jutro", a nie „następnym razem".** Autor zrozumiał z tego, że pieczątek może być kilka dziennie. Jest jedna na dzień
+  z zegara gracza, a na karcie stoi teraz „jedna pieczątka dziennie".
+
 ## 2026-12-29, wersja 1.1
 
 - **Sekret jest opisany tylko w kodzie.** Autor chce, żeby wiedzieli o nim wyłącznie wtajemniczeni, więc nie ma go w żadnym opisie,
@@ -42,7 +60,7 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   co przegrali. No i po zakupach zawsze jest za co zagrać.
 - **Sklepik jest w menu, a nie przy stole.** W trakcie gry nic do niego nie namawia. Czerwona kropka świeci tylko do pierwszej
   wizyty i dopiero wtedy, gdy ktoś już zagrał i ma za co kupić.
-- **Karta stałego gościa zamiast serii dni.** Pieczątka i monety przy pierwszym siadaniu każdego dnia, od 100 do 777, a z siódmą
+- **Karta stałego gościa zamiast serii dni.** Pieczątka i monety przy pierwszym siadaniu każdego dnia, od 300 do 1777, a z siódmą
   także zdrapka. Dni nie muszą być z rzędu, więc przerwa niczego nie zabiera. Kto siada pierwszy raz w życiu, najpierw gra, a kartę
   poznaje dopiero przy następnym siadaniu. Datę bierzemy z telefonu gracza i nie pilnujemy, czy ktoś jej nie przestawia: gra jest
   dla niego, nie przeciw niemu.

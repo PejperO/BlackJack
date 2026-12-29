@@ -3,6 +3,14 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.2.0 (30 December 2026)
+
+### Changed
+
+- The wallet now grows as you play, while the cards and the odds stay exactly as fair as they were. A scratch card for 21
+  hands pays 533 coins on average instead of 174, and a full guest card is worth 5,377 coins instead of 2,177.
+- Bolec says plainly that the guest card gets one stamp a day.
+
 ## 1.1.0 (29 December 2026)
 
 ### New

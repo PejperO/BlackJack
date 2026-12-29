@@ -21,6 +21,9 @@ import { saveGIF } from './gif.mjs';
 import { savePNG } from './png.mjs';
 
 Math.random = random(21); // za każdym razem te same mrugnięcia i konfetti
+// i zawsze to samo południe, bo od daty i pory dnia zależą powitania Bolca
+const NOON = new Date(2026, 11, 29, 12).getTime();
+globalThis.Date = class extends Date { constructor(...args) { super(...(args.length ? args : [NOON])); } static now() { return NOON; } };
 const file = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 for (const folder of ['icons', 'images']) mkdirSync(file(folder), { recursive: true });
 
@@ -182,7 +185,7 @@ async function film(decks, script, tail, options) {
 }
 
 const lesson = await film('8♠ 6♥ 8♦ 10♣ 3♠ 10♠ K♦ 9♣', [['deal', 1.6], ['split', 3], ['double', 3], ['stand', 3]], 4.4, { school: true, bet: 50 });
-const wild = await film(['A♠ 9♥ K♦ 7♣', '10♠ 10♥ 5♦ 8♣ 6♦'], [['deal', 0.8], ['deal', 4], ['hit', 1.2], ['ticket', 3], ['rub', 0.8]], 1.6, { bet: 100, played: 19 });
+const wild = await film(['A♠ 9♥ K♦ 7♣', '10♠ 10♥ 5♦ 8♣ 6♦'], [['deal', 0.8], ['deal', 4], ['hit', 1.2], ['ticket', 3], ['rub', 0.8]], 1.6, { bet: 100, played: 19, scratch: { kind: 'bonus', fields: [80, 100, 3], total: 540 } });
 const frame = (reel, i) => reel[Math.min(i, reel.length - 1)];
 console.log(`animacja: ${lesson.length} i ${wild.length} klatek`);
 saveGIF(file('images/play.gif'), Array.from({ length: Math.max(lesson.length, wild.length) }, (_, i) => strip([frame(lesson, i), frame(wild, i)], 8)), { scale: 2, delay: STEP * 100 });

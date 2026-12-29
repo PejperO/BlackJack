@@ -45,4 +45,5 @@ node --test                  # testy
 node tools/browser/check.mjs # gra w prawdziwym Chrome i silniku Safari, bez otwierania okien
 node tools/modules.mjs       # po dodaniu albo usunięciu pliku w js/
 node tools/assets.mjs        # ikony i obrazki od nowa, po zmianie rysunków
+node tools/economy.mjs       # jak rośnie portfel, po zmianie nagród, cen albo zasad
 ```

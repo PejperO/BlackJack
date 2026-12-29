@@ -96,6 +96,7 @@ W testach to samo robi `stage.decks.push('…')`.
 | --- | --- |
 | `node --test` | zasady, szanse, teksty, układ na 28 ekranach, całe rozdania i przejścia między scenami, 240 losowych rąk; kilkanaście sekund |
 | `node tools/browser/check.mjs` | to, czego Node nie zobaczy: dotyk, dźwięk, Wstecz, obrót, klawiaturę i pracę bez sieci w Chrome oraz w silniku Safari; pół minuty |
+| `node tools/economy.mjs` | jak rośnie portfel różnych graczy i po ilu dniach stać ich na sklepik; do uruchomienia po zmianie nagród, cen albo zasad |
 | `tools/loudness.js` | głośność każdego dźwięku i muzyki, także z głośnika telefonu; instrukcja w pliku |
 
 Losowy gracz ma w nazwie testu swoje ziarno. `SEED=123 node --test tests/random.test.js` powtarza dokładnie tę partię, która

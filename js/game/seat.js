@@ -14,7 +14,7 @@ import { RESERVE, Wardrobe } from './wardrobe.js';
 /** Co tyle rozdań dostaje się zdrapkę. */
 export const TICKET_EVERY = 21;
 /** Karta stałego gościa: ile monet jest wart każdy kolejny dzień. Z ostatnim polem przychodzi też zdrapka. */
-export const PRIZES = [100, 150, 200, 250, 300, 400, 777];
+export const PRIZES = [300, 400, 500, 600, 800, 1000, 1777];
 /** Po takiej przerwie (w ms) siada się do stołu na nowo, więc podsumowanie dotyczy jednego posiedzenia, a nie całego tygodnia. */
 export const BREAK = 6 * 3600e3;
 

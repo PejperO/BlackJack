@@ -151,7 +151,7 @@ export function menuQuip(seat, { first = false, date, random = Math.random } = {
   if (seat.ledger.unseen.some((id) => id !== EXTRA) && random() < 0.7) return { topic: 'menu.badge', mood: 'happy' };
   if (today && random() < 0.6) return { topic: `menu.days.${today}`, mood: 'happy' };
   if (seat.tempted && random() < (seat.wardrobe.seen ? 0.12 : 0.6)) return { topic: 'menu.shop', mood: 'wink' };
-  if (balance >= 3000 && random() < 0.35) return { topic: 'menu.rich', mood: 'shock', params: { balance: money(balance) } };
+  if (balance >= 5000 && random() < 0.35) return { topic: 'menu.rich', mood: 'shock', params: { balance: money(balance) } };
   if (balance <= 200 && random() < 0.5) return { topic: 'menu.poor', mood: 'sad' };
   if (count >= 10 && Math.abs(net) >= 300 && random() < 0.25) return { topic: net > 0 ? 'menu.won' : 'menu.lost', mood: net > 0 ? 'happy' : 'wink', params: { net: money(Math.abs(net)) } };
   return { topic: now.length && random() < 0.6 ? `menu.${oneOf(now, random)}` : 'menu.any', mood: oneOf(['wink', 'happy', 'smug'], random) };

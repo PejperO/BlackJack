@@ -556,7 +556,7 @@ export const pl = {
       wait: [
         'Co *{n} rozdań* daję zdrapkę. Do tej *jeszcze {left}*.', 'Zdrapka zawsze wygrywa. *Jeszcze {left}* i drapiesz.',
         'Dostaniesz ją też, *gdy zbankrutujesz*. Nie polecam.', 'Za wytrwałość, nie za wygrane. *Jeszcze {left}.*', 'Bilet się drukuje. *Jeszcze {left}.*',
-        'Cierpliwość popłaca *co {n} rozdań*. Zostało {left}.',
+        'Cierpliwość popłaca *co {n} rozdań*. Zostało {left}.', 'Zwykle parę stów, *czasem parę tysięcy*. Jeszcze {left}.',
       ],
       bonus: [
         '*{n} rozdań!* Masz zdrapkę. *Stuknij w bilet.*', 'Za wytrwałość. *Stuknij w bilet i drap!*', 'Bilet od Bolca. Nie pytaj skąd, *drap*.',
@@ -585,8 +585,8 @@ export const pl = {
         'Siódmy dzień. *Nawet krupier wstał.*',
       ],
       done: [
-        '*+{total}.* Jutro czeka *{next}*.', '*+{total}* na dobry start. Następnym razem *{next}*.', 'Proszę, *+{total}*. Kolejny dzień to *{next}*.',
-        '*+{total}* za obecność. Następnym razem *{next}*.', '*+{total}!* A kolejny dzień daje *{next}*.', 'Łap *+{total}*. Potem czeka *{next}*.',
+        '*+{total}.* Jutro czeka *{next}*.', '*+{total}* na dobry start. Od jutra *{next}*.', 'Proszę, *+{total}*. Kolejny dzień to *{next}*.',
+        '*+{total}* za obecność. Od jutra czeka *{next}*.', '*+{total}!* A kolejny dzień daje *{next}*.', 'Łap *+{total}*. Po północy będzie *{next}*.',
       ],
       full: ['*+{total}* i zdrapka! Karta pełna, *zaczynamy nową*.', '*+{total}* i zdrapka. *Karta do ramki!*', 'Komplet! *+{total}* i zdrapka ekstra.'],
     },
@@ -797,6 +797,6 @@ export const pl = {
     how: 'Wiersz to ty, kolumna to krupier.', strip: 'Nie da się podwoić? Graj kolor paska.',
     insurance: 'Ubezpieczenie? Nigdy.', never: 'Na dłuższą metę zawsze się traci.',
   },
-  visit: { title: 'KARTA GOŚCIA', sub: 'jedno pole za każdy dzień' },
+  visit: { title: 'KARTA GOŚCIA', sub: 'jedna pieczątka dziennie' },
   ticket: { title: 'ZDRAPKA', rescue: 'na nowy start', bonus: 'za {n} rozdań', hint: 'drap palcem', mouse: 'drap kursorem', auto: 'ZDRAP ZA MNIE', take: 'BIORĘ {total}', next: 'DRAP DALEJ', left: 'w zapasie jeszcze {n}', in: 'za {left}', wait: 'Rozdań do następnej zdrapki: {left}' },
 };

@@ -30,7 +30,8 @@ luck, and every hand you played.
   answers the question every casino hears: it compares your hands with what an honest deck should have given you.
 - **The guest card** gets a stamp and some coins when you first sit down each day. The days need not be in a row, so a
   break costs nothing.
-- **Scratch cards** come every 21 hands and stack up until you feel like scratching.
+- **Scratch cards** come every 21 hands and stack up until you feel like scratching. They give back more than the table
+  takes from a sensible player, so the wallet grows over time without touching the odds.
 - **Bolec's shop** takes coins for table cloths, card backs, cat coats and new outfits. They change the look and never the
   odds.
 - **Bolec** has over a thousand lines in each language and remembers which ones you have heard.

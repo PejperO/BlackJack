@@ -27,6 +27,9 @@ działać i dobrze wyglądać, ale to nie on dyktuje układ.
 Prawdziwe losowanie kart z talii. Zakładamy automatyczny szufler: talia jest świeżo potasowana co rękę, więc żadnych
 siedmiu talii i liczenia kart.
 
+Szanse przy stole mają być takie jak w legalnym kasynie, bez ulg i bez podkręcania. Pomoc dla gracza przychodzi tylko spoza stołu:
+ze zdrapek i z karty gościa.
+
 ## Zasady stołu
 
 - Split działa. Double też, także po splicie.
@@ -80,6 +83,9 @@ się podwajać i śledzić zyski i straty.
 
 Gdy się skończą, Bolec daje **zdrapkę** na nowy start, a co 21 rozdań drugą za wytrwałość. Zdrapki mają zostać, tylko gracz musi
 rozumieć, kiedy się pojawiają i po co. Nieużyte odkładają się w stos.
+
+Portfel ma z czasem rosnąć, a nie topnieć, żeby było za co kupować. Karty i szanse zostają przy tym uczciwe, a różnicę wyrównują
+prezenty: zdrapki i karta gościa.
 
 Ma być powód, żeby wracać (bonus za każdy dzień, ogólny bilans, coś do kupienia za monety), i cena za walenie maksa bez
 opamiętania. Ale **nikt nigdy nie dostaje blokady**: kto gra w kolejce, już na coś czeka i ma móc grać dalej.
