@@ -142,7 +142,7 @@ export class Table {
       at.bubble = w - 78 - 18;
       at.bubbleBox = [78, Math.min(at.panelY - 60, at.playerY + CARD_H + 7)];
       at.tail = { tail: 'left', tailAt: 26 };
-      at.stack = [w - 30, at.playerY + CARD_H - 13];
+      at.stack = [w - 30, at.playerY + CARD_H - 30];
     } else {
       at.playerY = at.panelY - CARD_H - 7;
       at.joker = [76, at.panelY - 26];
@@ -457,7 +457,7 @@ export class Table {
       for (const card of hand.cards) card.draw(s, t);
       if (hand.shown) {
         const art = badge(hand.shown, hand.tone);
-        s.blit(art, hand.right + 3, hand.y + 5 - Math.round(hand.pop * 5));
+        s.blit(art, hand.right + 3, hand.y + (hand === this.dealer ? 32 : 5) - Math.round(hand.pop * 5));
       }
     }
     this.fx.draw(s);
