@@ -4,6 +4,7 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 
 ## 2026-12-29
 
+- **Balatro jako wzór czucia, nie wyglądu.** Autor je uwielbia, ale nie chce kopii. Lista w `styl.md`.
 - **Baza wiedzy w repo** (`CLAUDE.md` i `docs/`). Autor chce, żeby zupełnie nowa sesja, także na innym koncie, mogła
   ruszyć od słowa „kontynuuj" i żeby szczegóły nie ginęły z kontekstu.
 - **Czysty JS bez builda i zależności**, tak samo jak PokerCalculator i thousand-scorekeeper. GitHub Pages serwuje repo

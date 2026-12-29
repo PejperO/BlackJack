@@ -115,20 +115,21 @@ export class Surface {
 
   /**
    * Wkleja rysunek. map: podmiana kolorów, flipX/flipY: odbicie, clip: [x, y, w, h] na tej powierzchni,
-   * under: maluje tylko po pustych pikselach.
+   * skew: o ile góra wyprzedza dół w poziomie (karta w locie).
    */
-  blit(src, x, y, { map = null, flipX = false, flipY = false, clip = null, under = false } = {}) {
+  blit(src, x, y, { map = null, flipX = false, flipY = false, clip = null, skew = 0 } = {}) {
     x = Math.round(x); y = Math.round(y);
     const cx0 = clip ? Math.max(0, clip[0]) : 0, cy0 = clip ? Math.max(0, clip[1]) : 0;
     const cx1 = clip ? Math.min(this.w, clip[0] + clip[2]) : this.w, cy1 = clip ? Math.min(this.h, clip[1] + clip[3]) : this.h;
-    const x0 = Math.max(cx0, x), x1 = Math.min(cx1, x + src.w);
     const y0 = Math.max(cy0, y), y1 = Math.min(cy1, y + src.h);
     for (let j = y0; j < y1; j++) {
+      const left = x + (skew ? Math.round(skew * (0.5 - (j - y) / src.h)) : 0);
+      const x0 = Math.max(cx0, left), x1 = Math.min(cx1, left + src.w);
       const row = (flipY ? src.h - 1 - (j - y) : j - y) * src.w;
       let to = j * this.w + x0;
       for (let i = x0; i < x1; i++, to++) {
-        const c = src.px[row + (flipX ? src.w - 1 - (i - x) : i - x)];
-        if (c && !(under && this.px[to])) this.px[to] = map ? map[c] : c;
+        const c = src.px[row + (flipX ? src.w - 1 - (i - left) : i - left)];
+        if (c) this.px[to] = map ? map[c] : c;
       }
     }
     return this;
@@ -145,13 +146,13 @@ export class Surface {
   }
 
   /** Cień o kształcie rysunku: przyciemnia to, co już leży pod spodem. */
-  shadow(src, x, y, { table = DARKER, flipX = false, clip = null } = {}) {
+  shadow(src, x, y, { table = DARKER, skew = 0, clip = null } = {}) {
     x = Math.round(x); y = Math.round(y);
     const cy0 = clip ? Math.max(0, clip[1]) : 0, cy1 = clip ? Math.min(this.h, clip[1] + clip[3]) : this.h;
     for (let j = Math.max(cy0, y); j < Math.min(cy1, y + src.h); j++) {
-      for (let i = Math.max(0, x); i < Math.min(this.w, x + src.w); i++) {
-        const at = i - x;
-        if (src.px[(j - y) * src.w + (flipX ? src.w - 1 - at : at)]) this.px[j * this.w + i] = table[this.px[j * this.w + i]];
+      const left = x + (skew ? Math.round(skew * (0.5 - (j - y) / src.h)) : 0);
+      for (let i = Math.max(0, left); i < Math.min(this.w, left + src.w); i++) {
+        if (src.px[(j - y) * src.w + i - left]) this.px[j * this.w + i] = table[this.px[j * this.w + i]];
       }
     }
     return this;
@@ -178,6 +179,31 @@ export class Surface {
     const s = new Surface(w, h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) s.px[j * w + i] = this.get(x + i, y + j);
     return s;
+  }
+
+  /**
+   * Obrót o mały kąt trzema przesunięciami rzędów i kolumn. Każdy piksel tylko zmienia miejsce, żaden nie znika
+   * ani się nie dubluje, więc kontury zostają cienkie. Rysunek zachowuje rozmiar, obraca się wokół (cx, cy).
+   */
+  rotated(degrees, cx = this.w / 2, cy = this.h / 2) {
+    const angle = (degrees * Math.PI) / 180, a = -Math.tan(angle / 2), b = Math.sin(angle);
+    const shearX = (from) => {
+      const to = new Surface(this.w, this.h);
+      for (let y = 0; y < this.h; y++) {
+        const dx = Math.round((y + 0.5 - cy) * a);
+        for (let x = 0; x < this.w; x++) to.px[y * this.w + x] = from.get(x - dx, y);
+      }
+      return to;
+    };
+    const shearY = (from) => {
+      const to = new Surface(this.w, this.h);
+      for (let x = 0; x < this.w; x++) {
+        const dy = Math.round((x + 0.5 - cx) * b);
+        for (let y = 0; y < this.h; y++) to.px[y * this.w + x] = from.get(x, y - dy);
+      }
+      return to;
+    };
+    return degrees ? shearX(shearY(shearX(this))) : this;
   }
 
   /** Powiększenie 2x z zaokrągleniem schodków (Scale2x). */

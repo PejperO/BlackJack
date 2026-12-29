@@ -12,6 +12,8 @@ Ma być szybko, kolorowo i z maksimum dopaminy, bo inaczej nie zastąpi scrollow
 - Paleta **royal casino**, grafika **cosy pixel art**. Unikatowa, estetyczna, przyjemna dla oka.
 - Gra nie udaje realizmu.
 - Animacje też w pixel arcie. Efekty dźwiękowe jak w kasynie.
+- Autor bardzo lubi **Balatro**. Bierzemy z niego czucie, nie wygląd: nikt nie może powiedzieć „wygląda jak Balatro".
+  Co bierzemy, a czego nie, jest w `styl.md`.
 
 ## Uczciwość
 
