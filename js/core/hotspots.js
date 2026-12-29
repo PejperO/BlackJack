@@ -2,10 +2,16 @@
  * Przyciski gry to prawdziwe, przezroczyste <button> położone nad płótnem: działa klawiatura, czytnik ekranu
  * i dotyk, a wygląd rysuje scena. Scena woła button() w każdej klatce; niezawołane znikają.
  */
+
+/** O tyle CSS px palec może się zsunąć z przycisku przed puszczeniem. */
+const SLIP = 10;
+/** Tyle ms po stuknięciu przeglądarka potrafi dosłać kliknięcie za ten sam palec. */
+const ECHO = 700;
+
 export class Hotspots {
   /** on: { hover, down, press } wołane przy najechaniu, dotknięciu i zadziałaniu przycisku. voice: element czytany na głos. */
   constructor(root, screen, voice, on = {}) {
-    Object.assign(this, { root, screen, voice, on, spots: new Map(), enabled: true });
+    Object.assign(this, { root, screen, voice, on, spots: new Map(), enabled: true, tapped: -ECHO });
     addEventListener('keydown', (event) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       const key = event.key.toLowerCase(), focused = root.contains(document.activeElement);
@@ -50,11 +56,21 @@ export class Hotspots {
     return el;
   }
 
+  /**
+   * Palec działa od razu przy puszczeniu, bo gdy dotykają dwa naraz, przeglądarka nie wysyła kliknięcia za żaden z nich.
+   * Mysz, klawiatura, czytnik ekranu i odnośniki zostają przy zwykłym kliknięciu.
+   */
   listen(spot) {
     const { el } = spot;
-    el.addEventListener('click', (event) => {
+    el.addEventListener('pointerup', (event) => {
+      if (event.pointerType === 'mouse' || el.href || !spot.down || !this.over(el, event)) return;
+      this.tapped = performance.now();
       this.press(spot);
-      // po kliknięciu myszą fokus wraca do gry, żeby skróty z klawiatury działały dalej
+    });
+    el.addEventListener('click', (event) => {
+      const echo = !el.href && performance.now() - this.tapped < ECHO; // ten palec już zadziałał
+      if (!echo) this.press(spot);
+      // po kliknięciu fokus wraca do gry, żeby skróty z klawiatury działały dalej
       if (event.detail) el.blur();
     });
     el.addEventListener('pointerdown', () => { spot.down = true; this.on.down?.(); });
@@ -63,6 +79,12 @@ export class Hotspots {
     el.addEventListener('pointerleave', () => { spot.hot = false; });
     el.addEventListener('focus', () => { if (el.matches(':focus-visible')) this.on.hover?.(); });
     el.addEventListener('contextmenu', (event) => event.preventDefault());
+  }
+
+  /** Czy palec puścił jeszcze nad przyciskiem. */
+  over(el, { clientX, clientY }) {
+    const { left, right, top, bottom } = el.getBoundingClientRect();
+    return clientX > left - SLIP && clientX < right + SLIP && clientY > top - SLIP && clientY < bottom + SLIP;
   }
 
   press(spot) {

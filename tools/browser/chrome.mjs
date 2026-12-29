@@ -101,6 +101,13 @@ export class Chrome extends Page {
 
   tap(x, y) { return this.gesture([[x, y]]); }
 
+  /** Kilka palców w tej samej chwili, jak przy grze na dwa kciuki. */
+  async together(...points) {
+    await this.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+    await sleep(40);
+    await this.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+
   swipe(x1, y1, x2, y2, steps = 10) { return this.gesture(Array.from({ length: steps + 1 }, (_, i) => [x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps]), 10); }
 
   async key(key) {

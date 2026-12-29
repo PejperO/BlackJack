@@ -8,6 +8,9 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   było widać dopiero po ROZDAJ. Testy tego nie złapały, bo sprawdzały liczbę w środku gry. Teraz stosik liczy się z tego, co leży
   na stole (`onTable`), dołożony żeton kładzie się na wierzch, a testy czytają kwotę z narysowanej klatki (`stage.shows`).
 - **Po ręce stawka sama wraca z portfela na stół.** Zawsze widać, o ile zagra się następną, bez zgadywania.
+- **Palec działa przy puszczeniu przycisku, a nie przy kliknięciu.** Gdy dwa kciuki dotykają ekranu naraz, ani Safari, ani Chrome
+  nie wysyła kliknięcia za żaden z nich: słychać stuk, a żetonu nie przybywa. Kliknięcie dosłane za palcem jest pomijane, a mysz,
+  klawiatura i czytnik ekranu działają po staremu. Nie blokujemy go przez `preventDefault`, bo VoiceOver mógłby przestać działać.
 
 ## 2026-12-29, od działającej gry do gotowej
 

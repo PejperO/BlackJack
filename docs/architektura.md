@@ -69,5 +69,8 @@ W testach to samo robi `stage.decks.push('…')`.
 | `tools/loudness.js` | głośność każdego dźwięku; instrukcja w pliku |
 
 `check.mjs` niczego nie otwiera na ekranie i nie rusza myszy. Z `--shots folder` zapisuje zrzuty, a przy błędzie także zdjęcie
-chwili, w której się wywrócił. Silnik Safari na Macu to nie to samo co iPhone: wibracji, przełącznika wyciszenia i paska
-adresu nie da się tak sprawdzić.
+chwili, w której się wywrócił.
+
+Prawdziwe Safari z iOS jest w symulatorze z Xcode. Gra z komputera ma tam adres `http://localhost:8021`, działają skróty
+z adresu, a etykiety przycisków („Rozdaj za 150") da się odczytać jako tekst. Tego, co zależy od samego urządzenia, czyli
+wibracji, przełącznika wyciszenia i brzmienia głośnika, symulator nie pokaże.

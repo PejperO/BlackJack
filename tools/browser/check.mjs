@@ -47,6 +47,25 @@ async function visit({ page, url, ok, shot }) {
   ok(`płynność, ${frames} klatek na sekundę`, frames > 45);
 }
 
+async function thumbs({ page, url, ok }) {
+  await page.open(`${url}?go=wild&lang=pl&balance=1000&bet=50`);
+  await sleep(500);
+  const bet = async (what, amount) => {
+    await sleep(900); // z zapasem na kliknięcie, które przeglądarka dosyła za palcem
+    const [real, seen] = await page.eval(`[dev.game.seat.bet, ${TABLE}.counted]`);
+    ok(what, real === amount && seen === amount, `stawka ${real}, w stosiku ${seen}, a miało być ${amount}`);
+  };
+  const [ten, hundred] = [await page.spot('chip-10'), await page.spot('chip-100')];
+  await page.tap(...ten);
+  await bet('jedno stuknięcie to jeden żeton', 60);
+  await page.together(ten, hundred);
+  await bet('dwa kciuki naraz to dwa żetony', 170);
+  for (let i = 0; i < 5; i++) await page.tap(...ten);
+  await bet('pięć szybkich stuknięć to pięć żetonów', 220);
+  await page.swipe(...ten, ten[0], ten[1] - 120);
+  await bet('palec zsunięty z żetonu niczego nie dokłada', 220);
+}
+
 async function table({ page, url, ok, shot }) {
   await page.open(`${url}?go=school&lang=pl&balance=1000&bet=50&played=18`);
   await page.eval("dev.next('8♠ 6♥ 8♦ 10♦ 3♥ K♣ 10♥ 9♠ 5♣', '10♠ A♥ 9♦ 7♣', 'A♠ 9♥ K♦ 7♣')");
@@ -192,7 +211,7 @@ async function offline({ page, url, ok, port }) {
 /* ---------- przebieg ---------- */
 
 const PORT = 8031, SETS = [
-  ['chrome', Chrome, {}, [visit, table]],
+  ['chrome', Chrome, {}, [visit, thumbs, table]],
   ['chrome', Chrome, {}, [summary, rotation]],
   ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
