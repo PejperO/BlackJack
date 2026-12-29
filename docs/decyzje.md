@@ -25,6 +25,9 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   (dobieranie na 17 i więcej, double na 16), i za czwartym szturchnięciem z rzędu. Częściej przestałoby śmieszyć.
 - **Palec wskazujący wyleciał.** W tej skali każdy pojedynczy palec wygląda jak środkowy, także z odstawionym kciukiem.
   Przy powitaniach i radach Bolec celuje w stół pistoletem z palców.
+- **Zdrapki tłumaczą się same.** Autor nie wiedział, kiedy się pojawiają i po co są. Między rozdaniami w miejscu biletu widać
+  teraz, za ile rozdań będzie następny („za 7"), a po stuknięciu Bolec mówi resztę. Sam złoty pasek pod licznikiem monet nikomu
+  nic nie mówił. Gdy bilet już leży, Bolec każe w niego stuknąć.
 - **Licencja: PolyForm Strict i osobna zgoda na ocenę przy rekrutacji.** Autor chce, żeby można było popatrzeć, uczyć się i odpalić
   grę u siebie, ale nie zarabiać na niej ani wrzucać jej gdzie indziej, nawet z podpisem. Licencje z listy GitHuba (MIT, GPL i reszta)
   na to pozwalają, więc odpadły. Sama PolyForm Strict obejmuje tylko cele niekomercyjne, a rekruter działa dla firmy, stąd

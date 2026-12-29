@@ -17,7 +17,8 @@ English.
 After a session you get a casino receipt: a grade, the share of right moves, what the mistakes cost, how much of it was
 luck, and every hand you played.
 
-It is play money only. Coins cannot be bought and win nothing, and when they run out, Bolec hands you a scratch card.
+It is play money only. Coins cannot be bought and win nothing. When they run out, Bolec hands you a scratch card worth a
+fresh start, and every 21 hands you earn another one just for playing.
 
 ## Table rules
 

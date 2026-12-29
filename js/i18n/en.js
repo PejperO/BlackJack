@@ -220,7 +220,11 @@ export const en = {
     },
     ticket: {
       rescue: ['Empty pockets? *Bolec has a scratch card.*', 'The house won a battle. *Scratch, we play on.*', 'Don\'t cry. *Scratch.*'],
-      bonus: ['*{n} hands!* You\'ve earned a scratch card.', 'For persistence. *Scratch!*', 'A scratch card from Bolec. *Don\'t ask.*'],
+      wait: [
+        'A scratch card every *{n} hands*. *{left} to go.*', 'A scratch card always wins. *{left} more* and it\'s yours.', 'You also get one *when you go broke*. Not my advice.',
+        'It\'s for playing, not for winning. *{left} to go.*',
+      ],
+      bonus: ['*{n} hands!* A scratch card for you. *Tap it.*', 'For persistence. *Tap the card and scratch!*', 'A card from Bolec. Don\'t ask, *scratch*.'],
       done: ['*+{total}!* Just not on insurance.', '*+{total}!* Take it before I change my mind.', '*+{total}!* Back to the table.'],
     },
     menu: {
@@ -259,5 +263,5 @@ export const en = {
     better: '{move} on {sum}, better {best}', insurance: 'Insurance never pays off',
     scroll: 'scroll',
   },
-  ticket: { title: 'SCRATCH CARD', rescue: 'for a fresh start', bonus: 'for {n} hands', hint: 'scratch with your finger', mouse: 'scratch with the cursor', auto: 'SCRATCH FOR ME', take: 'TAKE {total}' },
+  ticket: { title: 'SCRATCH CARD', rescue: 'for a fresh start', bonus: 'for {n} hands', hint: 'scratch with your finger', mouse: 'scratch with the cursor', auto: 'SCRATCH FOR ME', take: 'TAKE {total}', in: 'in {left}', wait: 'Hands until the next scratch card: {left}' },
 };

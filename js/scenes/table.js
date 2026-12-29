@@ -5,7 +5,7 @@
 import { CARD_H } from '../art/cards.js';
 import { CHIPS, COIN, change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
-import { TICKET_ICON } from '../art/ticket.js';
+import { TICKET_ICON, ticketSlot } from '../art/ticket.js';
 import { button, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring } from '../core/anim.js';
@@ -457,6 +457,7 @@ export class Table extends Felt {
     ui.announce(this.spoken);
     this.drawRoom(s);
     if (!this.dealer.cards.length && !this.gone.length) this.drawPrint(s);
+    this.drawSlot(s, over);
     this.drawCards(s);
     this.drawTicket(s, over);
     this.drawBeads(s);
@@ -490,9 +491,24 @@ export class Table extends Felt {
     });
   }
 
+  /** Dopóki nie ma zdrapki, w jej miejscu widać, za ile rozdań będzie. Stuknięcie tłumaczy, o co chodzi. */
+  drawSlot(s, ui) {
+    if (this.seat.tickets || this.phase !== 'bet') return;
+    const [x, y] = this.at.ticket, left = TICKET_EVERY - (this.seat.played % TICKET_EVERY);
+    const state = ui.button('ticket-wait', this.ticketBox, t('ticket.wait', { left }), () => this.explain(left), { keys: ['z'] });
+    s.blit(ticketSlot(t('ticket.in', { left }), this.progress, this.at.portrait), x - 1, y - (state.hot ? 1 : 0) + (state.down ? 1 : 0));
+  }
+
+  explain(left) {
+    this.speak({ topic: 'ticket.wait', mood: 'wink', params: { n: TICKET_EVERY, left }, first: !this.explained });
+    this.explained = true;
+  }
+
+  get ticketBox() { const [x, y] = this.at.ticket; return [x - 3, y - 4, TICKET_ICON.w + 6, TICKET_ICON.h + 8]; }
+
   drawTicket(s, ui) {
     if (!this.seat.tickets || this.phase !== 'bet') return;
-    const [x, y] = this.at.ticket, state = ui.button('ticket', [x - 3, y - 4, TICKET_ICON.w + 6, TICKET_ICON.h + 8], `${t('ticket.title')}: ${this.seat.tickets}`, () => { this.settleDown(); this.scratch('bonus'); }, { keys: ['z'] });
+    const [x, y] = this.at.ticket, state = ui.button('ticket', this.ticketBox, `${t('ticket.title')}: ${this.seat.tickets}`, () => { this.settleDown(); this.scratch('bonus'); }, { keys: ['z'] });
     const time = this.game.time % 2.4, tilt = time < 0.5 ? Math.sin(time * 38) * 6 : 0, art = tilt ? TICKET_ICON.rotated(tilt) : TICKET_ICON;
     s.shadow(art, x + 1, y + 2).blit(art, x, y - (state.hot ? 2 : 0) + (state.down ? 1 : 0));
   }

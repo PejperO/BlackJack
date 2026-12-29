@@ -304,6 +304,24 @@ test('bankrut, który wróci do stołu, od razu dostaje zdrapkę', async () => {
   assert.equal(stage.scene.paper?.kind, 'rescue');
 });
 
+test('między rozdaniami widać, za ile będzie zdrapka, a Bolec tłumaczy po co', async () => {
+  for (const school of [false, true]) {
+    const stage = await sit(['10♠ 9♥ 10♦ 8♦', '10♠ 9♥ 10♦ 8♦'], { played: 19, school });
+    stage.draw();
+    assert.match(stage.spots.get('ticket-wait').label, /: 2$/);
+    stage.press('ticket-wait');
+    await stage.run(3);
+    assert.match(stage.scene.joker.text, /21 rozdań.*jeszcze 2/);
+    await play(stage, 'deal');
+    assert.ok(!stage.can('ticket-wait'), 'w trakcie ręki nie zawraca głowy');
+    await play(stage, 'stand');
+    stage.draw();
+    assert.match(stage.spots.get('ticket-wait').label, /: 1$/);
+    await play(stage, 'deal', 'stand');
+    assert.ok(stage.can('ticket') && !stage.can('ticket-wait'), 'bilet zajmuje swoje miejsce');
+  }
+});
+
 test('zdrapka po 21 rozdaniach, zdrapana palcem', async () => {
   for (const device of [DEVICES[3], DEVICES[8], WIDE[5]]) {
     const stage = await sit('10♠ 9♥ 10♦ 8♦', { played: 20, device });

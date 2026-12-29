@@ -24,6 +24,19 @@ export const TICKET_ICON = (() => {
   return s;
 })();
 
+/** Miejsce na następną zdrapkę: ile rozdań zostało, a pod spodem pasek. felt: nadruk na suknie, inaczej tabliczka na ścianie. */
+export function ticketSlot(text, part, felt) {
+  const w = TICKET_ICON.w + 2, { h } = TICKET_ICON, full = Math.round((w - 6) * part), [edge, back, rail, ink] = felt ? ['e4', 'e0', 'e2', 'e5'] : ['n4', 'n0', 'n2', 'i1'];
+  return cached(`slot|${text}|${full}|${felt}`, () => {
+    const s = new Surface(w, h);
+    s.panel(0, 0, w, h, edge, 2).panel(1, 1, w - 2, h - 2, back, 1).rect(3, h - 5, w - 6, 2, rail).rect(3, h - 5, full, 2, 'g3');
+    if (full) s.rect(2 + full, h - 5, 1, 2, 'g5');
+    for (const y of [5, 9, 13]) for (const x of [0, w - 1]) s.set(x, y, 0).set(x, y + 1, 0);
+    small7.center(s, text, w / 2, 4, ink);
+    return s;
+  });
+}
+
 /** Folia: złoto w skośne pasy ze znakami kart. */
 export function foil(w, h, seed = 0) {
   return cached(`foil|${w}|${h}|${seed}`, () => {

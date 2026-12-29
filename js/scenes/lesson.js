@@ -222,6 +222,7 @@ export class Lesson extends Table {
   reward() {}
   drawPrint() {}
   drawBeads() {}
+  drawSlot() {}
 
   /** Po żarcie na boku Bolec wraca do lekcji. */
   listen() {

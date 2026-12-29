@@ -264,7 +264,11 @@ export const pl = {
     },
     ticket: {
       rescue: ['Pusto w kieszeni? *Bolec ma zdrapkę.*', 'Kasyno wygrało bitwę. *Drap, gramy dalej.*', 'Nie płacz. *Zdrap.*'],
-      bonus: ['*{n} rozdań!* Należy ci się zdrapka.', 'Za wytrwałość. *Drap!*', 'Zdrapka od Bolca. *Nie pytaj skąd.*'],
+      wait: [
+        'Co *{n} rozdań* daję zdrapkę. Do tej *jeszcze {left}*.', 'Zdrapka zawsze wygrywa. *Jeszcze {left}* i drapiesz.', 'Dostaniesz ją też, *gdy zbankrutujesz*. Nie polecam.',
+        'Za wytrwałość, nie za wygrane. *Jeszcze {left}.*',
+      ],
+      bonus: ['*{n} rozdań!* Masz zdrapkę. *Stuknij w bilet.*', 'Za wytrwałość. *Stuknij w bilet i drap!*', 'Bilet od Bolca. Nie pytaj skąd, *drap*.'],
       done: ['*+{total}!* Tylko nie na ubezpieczenia.', '*+{total}!* Bierz, zanim się rozmyślę.', '*+{total}!* Wracamy do stołu.'],
     },
     menu: {
@@ -306,5 +310,5 @@ export const pl = {
     better: '{move} na {sum}, lepiej {best}', insurance: 'Ubezpieczenie się nie opłaca',
     scroll: 'przewiń',
   },
-  ticket: { title: 'ZDRAPKA', rescue: 'na nowy start', bonus: 'za {n} rozdań', hint: 'drap palcem', mouse: 'drap kursorem', auto: 'ZDRAP ZA MNIE', take: 'BIORĘ {total}' },
+  ticket: { title: 'ZDRAPKA', rescue: 'na nowy start', bonus: 'za {n} rozdań', hint: 'drap palcem', mouse: 'drap kursorem', auto: 'ZDRAP ZA MNIE', take: 'BIORĘ {total}', in: 'za {left}', wait: 'Rozdań do następnej zdrapki: {left}' },
 };
