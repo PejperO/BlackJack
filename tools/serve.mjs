@@ -18,10 +18,10 @@ const types = {
 };
 
 createServer(async (request, response) => {
-  const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-  const file = normalize(join(root, path.endsWith('/') ? path + 'index.html' : path));
-  const hidden = file.slice(root.length).split(sep).some((part) => part.startsWith('.'));
   try {
+    const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    const file = normalize(join(root, path.endsWith('/') ? path + 'index.html' : path));
+    const hidden = file.slice(root.length).split(sep).some((part) => part.startsWith('.'));
     if (!file.startsWith(root) || hidden) throw new Error('poza projektem');
     const body = await readFile(file);
     response.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
@@ -30,6 +30,10 @@ createServer(async (request, response) => {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     response.end('Nie ma takiego pliku');
   }
+}).on('error', (error) => {
+  if (error.code !== 'EADDRINUSE') throw error;
+  console.error(`Port ${port} jest zajęty. Podaj inny, np. node tools/serve.mjs ${port + 1}${lan ? ' --lan' : ''}`);
+  process.exit(1);
 }).listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`http://localhost:${port}/`);
   if (lan) {
