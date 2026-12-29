@@ -95,9 +95,11 @@ function transition(dt) {
 function frame(now) {
   requestAnimationFrame(frame);
   if (back && !game.change) { back = false; current.exit(); }
-  // gdy nic się nie dzieje, wystarczy 20 klatek na świece i oddech kota
-  if (!current.busy && !game.change && !game.quake && now - touched > 900 && now - last < 48) return;
-  const dt = Math.min(0.05, (now - last) / 1000), s = screen.surface;
+  // na baterii oszczędza podwójnie: ekran 120 Hz dostaje co drugą klatkę, a gdy nic się nie dzieje,
+  // wystarczy 20 na świece i oddech kota
+  const rest = now - last, idle = !current.busy && !game.change && !game.quake && now - touched > 900;
+  if (rest < (idle ? 48 : 10)) return;
+  const dt = Math.min(0.05, rest / 1000), s = screen.surface;
   last = now;
   game.time += dt;
   const closed = transition(dt);
