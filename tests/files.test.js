@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { VERSION } from '../js/core/version.js';
 import { RAMPS } from '../js/gfx/palette.js';
 import { listed, modules } from '../tools/modules.mjs';
 
@@ -31,6 +32,10 @@ test('wszystko, do czego odsyła strona, istnieje i ma ścieżkę względną', (
   assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630]);
   const about = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(about.url, html.match(/rel="canonical" href="([^"]+)"/)[1], 'opis dla wyszukiwarek');
+});
+
+test('numer wersji w grze to ostatni wpis na liście zmian', () => {
+  assert.equal(read('CHANGELOG.md').match(/^## (\S+)/m)[1], VERSION);
 });
 
 test('gra nie sięga do obcych serwerów i nie wpisuje kolorów z ręki', () => {
