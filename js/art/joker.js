@@ -423,9 +423,9 @@ export function drawJoker({ mood = 'idle', blink = false, mouth = null, sway = n
   };
   const arm = (hand, side) => {
     const [name, gap, down] = hand, glove = hands[name], x = CX + (side < 0 ? -gap - glove.w : gap), y = CY + down;
-    const wrist = [x + glove.w / 2, y + glove.h - 1, 4.6], shoulder = [CX + side * 21, CY + 37, 6.5];
-    const elbow = [Math.max(shoulder[0] * side, wrist[0] * side) * side + side * 5, CY + 50, 6];
-    flat([shoulder, elbow, wrist], side < 0 ? RED : BLUE, side);
+    // łokieć zawsze jest pod krawędzią, więc widać samo przedramię
+    const wrist = x + glove.w / 2;
+    flat([[wrist + side * 3, JOKER_H + 4, 7], [wrist, y + glove.h - 1, 4.6]], side < 0 ? RED : BLUE, 1);
     s.blit(glove, x, y, { flipX: side < 0 });
   };
 
