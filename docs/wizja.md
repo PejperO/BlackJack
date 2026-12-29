@@ -20,7 +20,7 @@ działać i dobrze wyglądać, ale to nie on dyktuje układ.
   Drugi wzór to **Scritchy Scratchy**: fizyczna przyjemność zdrapywania. Co bierzemy, a czego nie, jest w `styl.md`.
 - Znak **PejperO** (terminal w ramce) ma być w grze, ale w naszych pikselach: rewers kart jako znak wodny, kurtyna na
   dzień dobry, stopka menu.
-- Słownictwo kasynowe. Nikt przy stole nie mówi „fura", więc przebicie to **BUST**.
+- Słownictwo kasynowe. Nikt przy stole nie mówi „fura", więc przebicie to po polsku **ZA DUŻO**, a po angielsku BUST.
 
 ## Uczciwość
 

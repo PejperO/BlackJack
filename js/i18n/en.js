@@ -21,6 +21,7 @@ export const en = {
     odds: '{label}, {sub}, {percent}% chance to win',
     best: 'best move',
     bust: 'bust',
+    busted: 'BUST',
     stake: 'Bet {bet}',
     next: 'NEXT',
     skip: 'Skip the tutorial',

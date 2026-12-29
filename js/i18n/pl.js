@@ -20,7 +20,8 @@ export const pl = {
     site: 'Strona autora: PejperO',
     odds: '{label}, {sub}, szansa na wygraną {percent}%',
     best: 'najlepszy ruch',
-    bust: 'bust',
+    bust: 'za dużo',
+    busted: 'ZA DUŻO',
     stake: 'Stawka {bet}',
     next: 'DALEJ',
     skip: 'Pomiń samouczek',
@@ -33,8 +34,8 @@ export const pl = {
   felt: { title: 'BLACKJACK', pays: 'płaci 3 do 2', stands: 'krupier dobiera do 17', cover: 'zwraca stawkę, gdy krupier ma BJ' },
   dealer: { insurance: 'Ubezpieczenie?', silence: '...' },
   banner: {
-    natural: ['BLACK', 'JACK!'], win: ['WYGRANA!'], push: ['REMIS'], lose: ['KASYNO', 'GÓRĄ'], bust: ['BUST!'],
-    house: ['BLACKJACK', 'KRUPIERA'], double: ['PODWÓJNIE!'], houseBust: ['KRUPIER', 'BUST!'], even: ['NA ZERO'],
+    natural: ['BLACK', 'JACK!'], win: ['WYGRANA!'], push: ['REMIS'], lose: ['KASYNO', 'GÓRĄ'], bust: ['ZA DUŻO!'],
+    house: ['BLACKJACK', 'KRUPIERA'], double: ['PODWÓJNIE!'], houseBust: ['KRUPIER', 'ZA DUŻO!'], even: ['NA ZERO'],
     goal: ['21'], done: ['GOTOWE!'],
   },
   menu: {
@@ -52,19 +53,19 @@ export const pl = {
   say: {
     hit: {
       free: [
-        '*HIT*, tu się nie da przebić.', 'Dobieraj w ciemno, *HIT*. Bustu nie będzie.', '{sum} to nie ręka, to zapowiedź. *HIT*.',
+        '*HIT*, tu się nie da przebić.', 'Dobieraj w ciemno, *HIT*. Za dużo nie będzie.', '{sum} to nie ręka, to zapowiedź. *HIT*.',
         'Zero ryzyka, zero wstydu: *HIT*.', 'Klikaj *HIT*. Nawet kot by kliknął.', '{sum}? Rośnij, maleństwo. *HIT*.',
         'Stanie na {sum} to wstyd na sali. *HIT*.', 'Darmowa karta! Bierz, póki dają. *HIT*.', '*HIT* i nie dyskutuj z matmą.',
         'Mało. Dużo za mało. *HIT*.', 'No, ja bym klikał *HIT*.',
       ],
       stiff: [
-        'Boli, ale *HIT*. On stoi za mocno.', 'Od patrzenia ładniejsza nie będzie. *HIT*.', '{bust}% na bust, a stanie i tak gorsze. *HIT*.',
+        'Boli, ale *HIT*. On stoi za mocno.', 'Od patrzenia ładniejsza nie będzie. *HIT*.', 'Za dużo w {bust}%, a stanie i tak gorsze. *HIT*.',
         'Zaciśnij zęby i *HIT*.', 'Na jego {up} samo {sum} nie starczy. *HIT*.', 'Najgorsza ręka świata. *HIT* i kciuki.',
         'Strach radzi stać. Matma mówi *HIT*.', 'Oczy zamknij, palec na *HIT*.', 'Ja bym klikał *HIT*. Też się boję.',
         'On ma pewnie z 17 albo lepiej. Gonimy: *HIT*.', '{win}% to niewiele, ale lepiej się nie da. *HIT*.', '{sum}? Ohyda. *HIT*.',
       ],
       twelve: [
-        'Dwunastka to zmyłka. *HIT*, bustuje tylko dycha.', 'Tylko {bust}% na bust. *HIT*.', 'Kusi, żeby stać? Jeszcze nie. *HIT*.',
+        'Dwunastka to zmyłka. *HIT*, boli tylko dycha.', 'Za dużo tylko w {bust}%. *HIT*.', 'Kusi, żeby stać? Jeszcze nie. *HIT*.',
         'Na 12 przeciw {up} się dobiera. *HIT*.',
       ],
       soft: [
@@ -76,7 +77,7 @@ export const pl = {
     },
     stand: {
       pat: [
-        '*STAND*. Szału nie ma, ale nie kombinuj.', '{sum}. Udawaj, że tak miało być. *STAND*.', '{bust}% na bust przy dobraniu. *STAND*.',
+        '*STAND*. Szału nie ma, ale nie kombinuj.', '{sum}. Udawaj, że tak miało być. *STAND*.', 'Dobierzesz i w {bust}% masz za dużo. *STAND*.',
         'Ręce przy sobie i *STAND*.', 'Dobieranie na {sum} to sport ekstremalny. *STAND*.', '*STAND*. Teraz jego problem.',
         'Od 17 w górę się stoi. *STAND* i koniec.', 'Ani dobre, ani złe. *STAND*.', '*STAND* i mina pokerzysty.',
       ],
@@ -86,7 +87,7 @@ export const pl = {
         '{win}% na wygraną. *STAND*, oczywiście.', 'Kto dobiera na {sum}, ten budzi kota. *STAND*.', 'Lepiej nie będzie. *STAND*.',
       ],
       weak: [
-        'Stój, *STAND*. Niech krupier się poci.', 'On ma {up}, czyli kłopoty. *STAND*.', 'Krupier bustuje tu w {house}%. *STAND* i popcorn.',
+        'Stój, *STAND*. Niech krupier się poci.', 'On ma {up}, czyli kłopoty. *STAND*.', 'Krupier ma tu za dużo w {house}%. *STAND* i popcorn.',
         'Słabe {sum}, ale jego {up} gorsze. *STAND*.', 'Nie przeszkadzaj mu przegrywać. *STAND*.', 'Nic nie rób. Serio, to jest ruch. *STAND*.',
         'Zaufaj jego pechowi. *STAND*.', 'On musi dobierać, ty nie. *STAND*.', 'Cierpliwości. *STAND* i patrz, jak się wykłada.',
         'Kusi *HIT*? Głęboki oddech i *STAND*.', 'No, ja bym stał. *STAND*.',
@@ -137,7 +138,7 @@ export const pl = {
         'Monety lubią *mądrych*.', 'Zasłużone. *Zapamiętaj ten układ.*', 'Dobry ruch, dobry wynik. *Rzadki luksus.*', 'Elegancko. *Następna!*', '*Uuaa!* Gładko poszło.',
       ],
       houseBust: [
-        '*Krupier bust!* Cierpliwość popłaca.', 'Wyłożył się sam. *O to chodziło.*', 'Mówiłem, że się spoci. *Bust!*', '*Za dużo!* Nie u ciebie, u niego.',
+        '*Krupier ma za dużo!* Cierpliwość popłaca.', 'Wyłożył się sam. *O to chodziło.*', 'Mówiłem, że się spoci. *I pękł!*', '*Za dużo!* Nie u ciebie, u niego.',
         'O jedną kartę za daleko. *Dziękujemy!*', 'Krupier przesadził. *My liczymy monety.*',
       ],
       lose: [
@@ -146,7 +147,7 @@ export const pl = {
         'Ruch był dobry. *Talia ma humory.*', 'Boli, co? A i tak *było słusznie*.', 'Matma ma rację, tylko *czasem się spóźnia*.', 'No była szansa. *Następnym razem.*',
       ],
       bust: [
-        'Trzeba było dobrać i tyle. *Pech.*', 'Bust, ale *ruch był dobry*. Serio.', 'Zła karta, *dobra decyzja*.', 'Stanie wyszłoby *jeszcze gorzej*. Wierz mi.', 'Akurat ta karta. *Akurat teraz.*',
+        'Trzeba było dobrać i tyle. *Pech.*', 'Za dużo, ale *ruch był dobry*. Serio.', 'Zła karta, *dobra decyzja*.', 'Stanie wyszłoby *jeszcze gorzej*. Wierz mi.', 'Akurat ta karta. *Akurat teraz.*',
       ],
     },
     slip: {
@@ -229,9 +230,9 @@ export const pl = {
       hit: ['Masz *9*, czyli mało. *HIT* i dobierasz kartę.'],
       stand: ['*19!* Lepiej nie ruszać. *STAND*, czyli stoisz.'],
       dealer: ['Teraz on. Poniżej *17* musi dobierać, *zawsze*.'],
-      won: ['Ponad 21 to *BUST*. Wyleciał, monety *twoje!*'],
+      won: ['Ponad 21 to *ZA DUŻO*. Wyleciał, monety *twoje!*'],
       danger: ['*16*, paskudna ręka. Dobierz i *zobacz, co grozi*.'],
-      lost: ['*BUST* i po stawce. Dlatego czasem *lepiej stać*.'],
+      lost: ['*ZA DUŻO* i po stawce. Dlatego czasem *lepiej stać*.'],
       best: ['A teraz *najlepszy układ* w całej grze...'],
       natural: ['As i dycha na start: *BLACKJACK!* Płaci *3 do 2*.'],
       double: ['*DOUBLE* to stawka razy dwa i *jedna* karta.'],

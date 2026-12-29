@@ -19,6 +19,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Poziomy w LUFS:** blackjack -14, wygrana -19, przegrana -21, żetony -23, muzyka średnio -24, kliknięcie -30, najechanie -31.
   Głuche stuki (karta, STAND, pieczątka) mają też składnik powyżej 1 kHz, bo inaczej na telefonie znikały.
 - **Bolec przedstawia się pełnym zdaniem**: „tu Bolec", „jestem Bolec". Samo „Siema, Bolec!" brzmiało, jakby tak nazywał się gracz.
+- **Po polsku ZA DUŻO, nie BUST.** Zrozumie to każdy bez słownika. Na środku stołu jeden wiersz, bo dwa zasłaniały karty i sumę.
+  Dopisek przy sumie jest przez to szerszy, więc nie wystaje w lewo poza karty: tam sięga dzwonek Bolca.
 
 ## 2026-12-29, od działającej gry do gotowej
 
@@ -53,7 +55,7 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Znak PejperO w trzech miejscach:** rewers karty (tylko terminal, z mrugającym kursorem), kurtyna startowa i stopka menu
   (pełne logo). Na rewersie nie psuje klimatu, bo prawdziwe kasyna też drukują swój znak na kartach.
 - **Kurtyna na start** ma też drugi cel: przeglądarka pozwala grać dźwięk dopiero po dotknięciu strony.
-- **BUST zamiast „fury"**, a nazwy ruchów zostają angielskie także po polsku, bo tak się mówi w kasynie.
+- **Bez „fury"**, a nazwy ruchów zostają angielskie także po polsku, bo tak się mówi w kasynie.
 - **Ubezpieczenie jest, surrendera nie ma.** Żart Bolca ma pokrycie w matematyce: ubezpieczenie zawsze ma ujemną wartość
   oczekiwaną, więc w Szkółce liczy się jako błąd, a w podsumowaniu ma swoją linijkę.
 - **Dokładne szanse zamiast symulacji.** `odds.js` liczy wszystkie układy pozostałej talii. Jedna decyzja to kilka milisekund,

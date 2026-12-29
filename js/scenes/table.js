@@ -283,7 +283,7 @@ export class Table extends Felt {
     for (const card of hand.cards) card.dim = true;
     audio.play('bust');
     if (this.hands.length > 1) {
-      this.label('BUST', hand.x + hand.shownWidth / 2, hand.y + 20, 'r5');
+      this.label(t('ui.busted'), hand.x + hand.shownWidth / 2, hand.y + 17, 'bad');
       this.game.shake(2, 0.2);
       await this.clock.wait(380);
       return;

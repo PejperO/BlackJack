@@ -225,7 +225,8 @@ export class Felt {
     audio.play('chip');
   }
 
-  label(text, x, y, ink = 'g4') { this.labels.push({ text, x, y, ink, age: 0 }); }
+  /** Napis ulatujący nad kartami: złota liczba albo, gdy ma ton, plakietka. */
+  label(text, x, y, tone = '') { this.labels.push({ text, x, y, tone, age: 0 }); }
 
   /** Wielki napis na środku stołu. top i wide: największa skala liter w pionie i w poziomie. */
   show(name, { look = null, hold = 1.15, top = 3, wide = 2 } = {}) { this.banner = { lines: find(`banner.${name}`), age: 0, hold, look, top: this.at.portrait ? top : Math.min(top, wide) }; }
@@ -316,9 +317,12 @@ export class Felt {
       // przy kilku rękach suma leży na środku kart, bo niżej stoi Bolec, a po rozliczeniu zamienia się w wynik
       const below = house || this.exhibit, crowd = many && !below, text = crowd && hand.result ? hand.result : hand.shown;
       const art = tag(text, { tone: hand.tone, note: crowd && (at.tight || hand.result) ? '' : hand.note, ink: hand.ink, column: side || crowd });
-      const x = side ? hand.x + hand.width + 3 : hand.x + hand.shownWidth / 2 - art.w / 2;
+      // szeroka tabliczka nie wystaje w lewo poza karty, bo tam sięga dzwonek Bolca
+      const x = side ? hand.x + hand.width + 3 : Math.max(hand.x + 6, hand.x + hand.shownWidth / 2 - art.w / 2);
       const y = hand.y + (side ? (house ? 18 : 6) : crowd ? 24 : CARD_H - 9);
-      s.blit(art, Math.max(2, Math.min(s.w - art.w - 2, x)), y - Math.round(hand.pop * 5));
+      const left = Math.round(Math.max(2, Math.min(s.w - art.w - 2, x))), top = Math.round(y - Math.round(hand.pop * 5));
+      s.blit(art, left, top);
+      hand.badge = [left, top, art.w, art.h];
     }
     this.fx.draw(s);
   }
@@ -358,10 +362,15 @@ export class Felt {
   drawAir(s) {
     const { at } = this;
     for (const { index, x, y } of this.chips) s.shadow(tops[index], x - 11, y - 8).blit(tops[index], x - 12, y - 13);
-    for (const { text, x, y, age, ink } of this.labels) {
+    for (const { text, x, y, age, tone } of this.labels) {
       const up = Math.round(14 * Math.min(1, age * 4));
+      if (tone) {
+        const art = tag(text, { tone });
+        s.blit(art, Math.max(2, Math.min(s.w - art.w - 2, x - art.w / 2)), y - up);
+        continue;
+      }
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) royal10.center(s, text, x + dx, y - up + dy, 'n0');
-      royal10.center(s, text, x, y - up, ink);
+      royal10.center(s, text, x, y - up, 'g4');
     }
     if (this.whisper) drawWhisper(s, this.whisper, at.cx, Math.max(at.arcY - 15, at.dealerTop + 25));
     this.drawSpeech(s);

@@ -381,6 +381,23 @@ test('Szkółka: procenty na przyciskach, korona i rada, a na żywioł nic z teg
   assert.ok(!wild.scene.joker.here, 'Bolca na żywioł nie ma');
 });
 
+test('Bolec nie zasłania sumy ani dopisku na żadnym telefonie', async () => {
+  for (const lang of ['pl', 'en']) {
+    for (const device of DEVICES) {
+      const stage = await sit('10♠ 9♥ 6♠ 8♦', { ...SCHOOL, device, lang });
+      await play(stage, 'deal');
+      await stage.run(0.8);
+      stage.draw();
+      const { scene } = stage, { hands: [{ badge: [x, y, w, h], note }] } = scene, bubble = scene.joker.speech;
+      const look = () => { const s = stage.draw(); return Array.from({ length: h }, (_, row) => [...s.px.subarray((y + row) * s.w + x, (y + row) * s.w + x + w)]); };
+      assert.ok(note && bubble && x >= 2 && x + w <= stage.surface.w - 2, device[0]);
+      const seen = look();
+      scene.joker.vanish();
+      assert.deepEqual(seen, look(), `${device[0]}, ${lang}`);
+    }
+  }
+});
+
 test('na żywioł Bolec wpada po wpadce i sam wychodzi', async () => {
   const stage = await sit(['10♠ 10♥ 9♦ 8♦', '10♠ 6♥ 7♦ 10♦ K♣']);
   await play(stage, 'deal', 'stand');
