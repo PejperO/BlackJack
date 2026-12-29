@@ -34,6 +34,8 @@ Szybki zabijacz czasu, przede wszystkim na telefon, docelowo pod `pejpero.com/Bl
 - Nazwy w kodzie po angielsku, komentarze i teksty w grze po polsku, README i commity po angielsku.
 - Zasady, strategia i sceny bez dostępu do strony przy imporcie, żeby dało się je testować w Node.
 - Każdy tekst w obu językach (`js/i18n`). Kwestie Bolca bez rodzaju gramatycznego gracza.
+- Testy obejmują minimum: najczęstsze sytuacje i błędy, które mają realną szansę się zdarzyć. Żadnego wymyślania egzotycznych
+  przypadków ani psucia gry na siłę. Do nowej rzeczy jeden test, a przed pushem raz `node --test` i `check.mjs`.
 - Najpierw telefon w pionie, potem reszta. Układ sprawdza `tests/layout.test.js` na liście prawdziwych urządzeń.
 - Wszystko, co rysowane na płótnie, używa tylko kolorów z `js/gfx/palette.js` i jednej siatki pikseli.
 

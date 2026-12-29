@@ -112,8 +112,8 @@ ani wrzucać jej gdzie indziej, nawet z podpisem autora.
 - Przerywać autorowi tylko przy ważnych decyzjach, które dużo zmieniają, albo gdy naprawdę nie da się iść dalej. Wtedy
   powiadomienie na telefon i pytanie z gotowymi odpowiedziami do kliknięcia, bo autor często jest poza komputerem.
 - **Nie przytakiwać.** Autor chce szczerej opinii z powodami, także gdy się z nim nie zgadzamy.
-- Pierwsze wydanie było testowane dokładnie. Przy kolejnych zmianach autorowi wystarczy, że nie ma głupiego błędu ani niczego mocno
-  zepsutego: test do nowej rzeczy, a przed pushem raz `node --test` i `check.mjs`.
+- Pierwsze wydanie było testowane dokładnie. Dalej testy mają obejmować minimum: najczęstsze sytuacje i to, co ma spore szanse się
+  zepsuć. Bez szukania na siłę egzotycznych błędów. Test do nowej rzeczy, a przed pushem raz `node --test` i `check.mjs`.
 - Commity naturalne i przemyślane. Wszystko sprawdzone na localhoście, zanim cokolwiek zostanie wypchnięte.
 - Push na `main` i sprawdzanie na żywej stronie bez pytania. Gdy coś się popsuje: powiedzieć i naprawić.
 - Kafelek w portfolio ma nadążać za grą: po większej zmianie wyglądu nowy obrazek, po nowej funkcji zdanie w opisie.
