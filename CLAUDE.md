@@ -1,0 +1,40 @@
+# BlackJack
+
+Przeglądarkowy blackjack w cosy pixel arcie, z Jokerem, który uczy podstawowej strategii i trashtalkuje.
+Szybki zabijacz czasu na telefon i laptopa, docelowo pod `pejpero.com/BlackJack`.
+
+## Zaczynasz nową sesję albo słyszysz „kontynuuj"
+
+1. Przeczytaj `docs/stan.md`: co jest zrobione, co w toku i jaki jest następny krok.
+2. Zajrzyj do reszty `docs/` wtedy, gdy temat tego wymaga (tabela niżej).
+3. Rób następny krok ze `stan.md`. Nie proś o ponowne tłumaczenie projektu, wszystko jest tutaj.
+
+| Plik | Co w nim jest |
+| --- | --- |
+| `docs/stan.md` | stan prac, następny krok, otwarte pytania |
+| `docs/wizja.md` | czego chce autor gry: tryby, Joker, klimat, zasady współpracy |
+| `docs/decyzje.md` | dziennik decyzji z powodami |
+| `docs/styl.md` | paleta, siatka pikseli, wymiary, zasady rysowania |
+| `docs/architektura.md` | moduły, przepływ danych, jak coś dodać |
+
+## Baza wiedzy to pamięć projektu
+
+- Aktualizuj ją w tym samym commicie co zmiana, której dotyczy. `stan.md` po każdym skończonym etapie.
+- Nowa decyzja albo uwaga autora: wpis w `decyzje.md`, a jeśli zmienia wymagania, to też w `wizja.md`.
+- Zapisuj to, czego nie widać w kodzie: powody, odrzucone pomysły, pułapki. Nieaktualne usuwaj.
+- Repo jest publiczne: żadnych danych prywatnych, tokenów ani ścieżek z czyjegoś komputera.
+
+## Zasady kodu
+
+- Czysty HTML, CSS i JavaScript (moduły ES). Bez zależności i bez builda, GitHub Pages serwuje pliki wprost z repo.
+- Ścieżki zawsze względne, bo gra działa w podkatalogu domeny.
+- Nazwy w kodzie po angielsku, komentarze i teksty w grze po polsku, README i commity po angielsku.
+- Zasady gry i strategia bez dostępu do strony, żeby dało się je testować w Node.
+- Wszystko, co rysowane na płótnie, używa tylko kolorów z `js/gfx/palette.js` i jednej siatki pikseli.
+
+## Polecenia
+
+```bash
+node tools/serve.mjs         # http://localhost:8021, z --lan widać też z telefonu
+node --test                  # testy
+```
