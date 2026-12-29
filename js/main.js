@@ -9,6 +9,7 @@ import { Seat } from './game/seat.js';
 import { language, setLanguage } from './i18n/index.js';
 import { Menu } from './scenes/menu.js';
 import { Splash } from './scenes/splash.js';
+import { Summary } from './scenes/summary.js';
 import { Table } from './scenes/table.js';
 
 const canvas = document.getElementById('screen'), controls = document.getElementById('controls');
@@ -48,7 +49,7 @@ const game = {
   },
 };
 const SHUT = 0.36;
-const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game) };
+const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game), summary: new Summary(game) };
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne. */
 function prepare(scene) {
