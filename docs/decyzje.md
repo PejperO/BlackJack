@@ -2,6 +2,18 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30, wersja 1.3
+
+- **Bolec narysowany od nowa: blondyn, płasko.** Autorowi nie pasował do klimatu, zwłaszcza czapka, która udawała coś realnego.
+  Rogi były rurkami cieniowanymi na okrągło w czterech tonach, a reszta gry (kot, figury na kartach, jego własny kołnierz) jest
+  płaska. Teraz wszystko na nim ma dwa tony, twarz ma kolor skóry jak figury, a oczy to ciemne owale z błyskiem.
+- **Czapka zamiast kaptura.** Kaptur opinał twarz jak kominiarka i zostawiał z włosów wąską lamówkę. Czapka siedzi na głowie, więc
+  widać całą blond czuprynę. Wzorem była ikona czapki ze sklepiku.
+- **Ubranie jest o ton ciemniejsze.** Przy świecach najjaśniejsze mają być twarz, włosy i dzwonki. Strój domino dostał za to
+  jaśniejsze rampy, bo jego czarna połowa zlewała się z mrokiem.
+- **Prawy róg nie może sięgać dalej niż 37 px od środka twarzy na wysokości sumy ręki.** Szerszy zasłaniał tabliczkę na iPhonie SE.
+  Pilnuje tego test w `table.test.js`.
+
 ## 2026-12-30, wersja 1.2
 
 - **Przy stole żadnych ulg.** Autor chce szans jak w legalnym kasynie, więc pomoc przychodzi tylko spoza stołu. Talia, zasady

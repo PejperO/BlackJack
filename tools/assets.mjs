@@ -42,23 +42,23 @@ savePNG(file('icons/icon-180.png'), icon(60), 3);
 
 /** Bolec w szesnastu pikselach, na kartę przeglądarki. */
 const TINY = `
-................
 ......kkkkk.....
-.kkkkkrrrGgk....
-kRRrrkrrrkkkkkk.
-kRkkrrrrrdbbBBbk
-kGgkkrrrrdbbkkbk
-.kk.kRgggggbkkGg
-...kRgGggGggbk.k
-...krikiikiibk..
-...krikiikiibk..
-...kriiiiiiibk..
-...krirrrrribk..
-...kkrirrriibk..
-....kkiiiibbk...
-......kkkkkk....
-................`;
-savePNG(file('icons/favicon.png'), Surface.from(TINY, { k: 'n0', r: 'r3', R: 'r4', d: 'r2', b: 'b3', B: 'b4', G: 'g4', g: 'g3', i: 'i4' }), 2);
+.kkkkkrrrrrk....
+krrrkrrrddGgkkk.
+krddkrrrddgobbbk
+kGgkkrrrddkDDkGg
+.kkkGGGGGGGGkkgo
+..kggggggggggkk.
+.kGiGGGGGiGGGGk.
+.kGGGSGGSGGSGGk.
+.kGGSTSSTSSTGGk.
+.kGTTkTTTTkTTGk.
+.kGTTkTTTTkTTGk.
+.kGTTTTTTTTTTGk.
+..kTTTrrrrTTTk..
+...kTTTTTTTTk...
+....kkkkkkkk....`;
+savePNG(file('icons/favicon.png'), Surface.from(TINY, { k: 'n0', r: 'r3', d: 'r2', b: 'b3', D: 'b2', i: 'g5', G: 'g4', g: 'g3', o: 'g2', T: 's3', S: 's2' }), 2);
 
 /* ---------- sceny ---------- */
 

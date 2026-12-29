@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.3.0 (30 December 2026)
+
+### Changed
+
+- Bolec has a new look. He is blond now, wears a proper cap instead of a hood, and is drawn as flat as the faces on the
+  cards. When he shows the finger for being poked, he sticks his tongue out too.
+
 ## 1.2.0 (30 December 2026)
 
 ### Changed

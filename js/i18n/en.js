@@ -418,7 +418,7 @@ export const en = {
       'Hey, *hands off!*', '*That tickles!*', 'Tap the buttons, *not me*.', 'Poking *doesn\'t pay*.', 'Want one back? *Thought so.*',
       'Once more and *I\'ll advise you wrong*.', 'Bolec. Not a *button*. *Bolec.*', 'The bells are *decorative*.', 'Having *fun, are we?*',
       'The nose is *real*. Leave it.', 'I\'m not a *vending machine*. No change.', 'Fine, *I\'m keeping count*.', 'Poke the dealer. *He won\'t notice.*',
-      'Yes, I\'m *soft*. So what?',
+      'Yes, I\'m *soft*. So what?', 'The blond is *natural*. Don\'t check.',
     ],
     sheet: {
       hint: ['Lost? There\'s a *cheat sheet* in the corner.', 'Don\'t guess. The *cheat sheet* is top right.', 'A tip: the *colourful icon* up there is a cheat sheet.'],
@@ -602,7 +602,7 @@ export const en = {
         'Cat shuffles, candles burn. *Shall we?*', 'Stuck in a queue? *We\'re sitting.*', 'Cards are ready, *the dealer is... himself*.',
         'Pick a tile. *I\'ll pick a face.*', 'The internet can wait. *Aces won\'t.*', 'One hand? *Nobody ever played just one.*',
         'Your thumb is bored anyway. *Let\'s hire it.*', 'I feel *good cards* today. Felt them yesterday too.', 'No ads here. *Only my jokes.*',
-        'Free entry. *Leaving is harder.*',
+        'Free entry. *Leaving is harder.*', 'New haircut. *Not a word.*',
       ],
       night: [
         'Can\'t sleep? *Neither can we.*', 'At this hour the cards *whisper*.', 'The table is *quietest* after midnight.',

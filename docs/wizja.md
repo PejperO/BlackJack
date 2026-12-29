@@ -42,6 +42,8 @@ Joker ma na imię **Bolec**. Siedzi z boku, gada w dymkach i ma mieć **bogato**
 trochę przeszkadza i trashtalkuje, a przy okazji uczy. Miły dla oka, wychyla się zza krawędzi ekranu. Na wyjątkowe okazje ma
 środkowy palec.
 
+Jest **blondynem** i ma wyglądać jak czysty pixel art, a nie jak próba pokazania czegoś realnie z pikseli.
+
 ## Ekran powitalny
 
 Gra wita pytaniem, co właściwie chcemy robić. W rogu przełącznik języka na angielski. Trzy kafelki od góry:

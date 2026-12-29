@@ -417,7 +417,7 @@ export const pl = {
       'Ej, *łapy!*', '*Łaskocze!*', 'Klikaj w przyciski, *nie we mnie*.', 'Za szturchanie *nie płacą*.', 'Mam ci oddać? *No.*',
       'Jeszcze raz i *podpowiadam źle*.', 'Bolec. Nie *guzik*. *Bolec.*', 'Dzwonki są *do ozdoby*.', 'I co, *fajnie ci?*', 'Nos jest *prawdziwy*. Zostaw.',
       'Nie jestem *automatem*. Reszty nie wydaję.', 'Dobra, *policzyłem to sobie*.', 'Szturchaj krupiera. *On nie zauważy.*',
-      'Tak, jestem *miękki*. I co z tego?',
+      'Tak, jestem *miękki*. I co z tego?', 'Blond jest *naturalny*. Nie sprawdzaj.',
     ],
     sheet: {
       hint: ['Gubisz się? W rogu masz *ściągę*.', 'Nie zgaduj. *Ściąga* leży w prawym rogu.', 'Podpowiem: *kolorowa ikona* w rogu to ściąga.'],
@@ -599,7 +599,7 @@ export const pl = {
         'Krupier o ciebie pytał. *Znaczy, spojrzał.*', 'Scrollowanie poczeka. *Siadaj.*', 'Pięć minut? *Jasne. Wszyscy tak mówią.*',
         'Kot tasuje, świece płoną. *Gramy?*', 'Kolejka stoi? *My siedzimy.*', 'Karty gotowe, *krupier jak zwykle*.', 'Wybierz kafelek. *Ja wybiorę minę.*',
         'Internet poczeka. *As nie będzie.*', 'Jedna ręka? *Nikt nigdy nie zagrał jednej.*', 'Palec i tak się nudzi. *Zatrudnijmy go.*',
-        'Czuję dziś *dobre karty*. Wczoraj też czułem.', 'Tu nie ma reklam. *Są tylko moje żarty.*', 'Wstęp wolny. *Z wyjściem trudniej.*',
+        'Czuję dziś *dobre karty*. Wczoraj też czułem.', 'Tu nie ma reklam. *Są tylko moje żarty.*', 'Wstęp wolny. *Z wyjściem trudniej.*', 'Nowa fryzura. *Ani słowa.*',
       ],
       night: [
         'Nie śpisz? *My też nie.*', 'O tej porze karty *szepczą*.', 'Po północy stół jest *najcichszy*.', 'Cały dom śpi, *a stół nie*.',

@@ -10,6 +10,8 @@
 - Uwaga na święta: czerwień, zieleń i złoto obok siebie wyglądają jak Boże Narodzenie. Sukno jest głębokie i chłodne,
   wygrana złota, przegrana burgundowa albo szara.
 - Kontury w `n0`, nie w czerni.
+- **Postacie są płaskie, jak figury na kartach.** Materiał ma dwa tony, stronę światła i stronę cienia, z twardą granicą między
+  nimi. Żadnego cieniowania na okrągło i połysków wzdłuż krawędzi: wygląda to jak udawanie realizmu, a nie jak pixel art.
 
 ## Paleta
 
@@ -27,7 +29,7 @@ nimi. Karty zawsze na środku ekranu.
 
 ## Postacie
 
-- **Bolec**: czapka z trzema rogami i dzwonkami, które bujają się na sprężynach, złota grzywka, serduszko na policzku. Miny:
+- **Bolec**: rozczochrany blondyn w czapce z trzema rogami, ze złotą opaską i karem na policzku. Dzwonki bujają się na sprężynach. Miny:
   idle, smug, happy, wink, shock, angry, sad, a ze środkowym palcem rude i cheeky. W pionie wychyla się z lewej, w menu z prawej.
 - **Krupier**: cień w cylindrze, widać tylko oczy. Nigdy nie mówi, czasem mruga.
 - **Talia**: kotka na szuflerze, z natury ruda. Śpi, tasuje, mruczy po dotknięciu.

@@ -91,5 +91,5 @@ export const SUITS = {
   forest: dye({ r: 'e0 e1 e2 e3 e4 e5', b: 'w0 w1 w2 w3 w4' }),
   ember: dye({ b: 'g0 g0 g1 g2 g3' }),
   royal: dye({ r: 'n0 n1 n3 n4 n5 n5', b: 'g0 g0 g1 g2 g3' }),
-  domino: dye({ r: 'n0 n0 n1 n2 n3 n4', b: 'i0 i0 i1 i2 i3' }),
+  domino: dye({ r: 'n0 n0 n2 n3 n4 n5', b: 'i0 i1 i2 i3 i4' }),
 };

@@ -1,8 +1,9 @@
 /*
- * Joker: składany z części, żeby mógł się ruszać. Rogi czapki to giętkie rurki z dzwonkami na końcach,
- * twarz jest narysowana na sztywno, a oczy, brwi i usta podmienia nastrój.
+ * Joker: składany z części, żeby mógł się ruszać. Rogi czapki to giętkie pasy z dzwonkami na końcach,
+ * głowa jest narysowana na sztywno, a oczy, brwi i usta podmienia nastrój.
+ * Wszystko jest płaskie, w dwóch tonach, tak jak figury na kartach: żadnego cieniowania na okrągło.
  */
-import { C, swap } from '../gfx/palette.js';
+import { swap } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { look } from './look.js';
 import { SUITS } from './styles.js';
@@ -12,122 +13,126 @@ const JOKER_H = 110;
 /** Środek twarzy na płótnie Jokera. */
 const CX = 52, CY = 62;
 
-const RED = ['r0', 'r1', 'r2', 'r3', 'r4'];
-const BLUE = ['b0', 'b1', 'b2', 'b3', 'b4'];
+/** Materiał czapki i rękawów: strona światła i strona cienia. */
+const RED = ['r3', 'r2'], BLUE = ['b3', 'b2'];
 
 const LEGEND = {
-  k: 'n0', K: 'n2',
-  1: 'r1', 2: 'r2', 3: 'r3', 4: 'r4', 5: 'r5',
-  L: 'i4', I: 'i3', i: 'i2', d: 'i1', D: 'i0',
+  k: 'n0', 1: 'r1', 2: 'r2', 3: 'r3', p: 'r5', m: 'r0', t: 'r4', e: 'e4', E: 'e3',
   g: 'g1', G: 'g2', Y: 'g3', W: 'g4', O: 'g5',
-  e: 'e4', E: 'e3', F: 'e5', n: 'n1', p: 'r5', q: 'r4', m: 'r0', t: 'r4', u: 'n3', U: 'n4',
+  s: 's1', S: 's2', T: 's3',
+  L: 'i4', I: 'i3', i: 'i2', d: 'i1',
 };
 
-/** Giętka rurka wzdłuż krzywej, cieniowana jak walec oświetlony z lewej u góry. */
-function tube(s, [ax, ay], [bx, by], [cx, cy], r0, r1, ramp) {
-  const best = new Float32Array(s.w * s.h).fill(1.0001);
-  const colors = ramp.map((name) => C[name]);
-  const steps = 90;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps, u = 1 - t;
-    const x = u * u * ax + 2 * u * t * bx + t * t * cx, y = u * u * ay + 2 * u * t * by + t * t * cy;
-    const r = r0 + (r1 - r0) * t;
-    for (let py = Math.max(0, Math.floor(y - r)); py <= Math.min(s.h - 1, y + r); py++) {
-      for (let px = Math.max(0, Math.floor(x - r)); px <= Math.min(s.w - 1, x + r); px++) {
-        const dx = (px + 0.5 - x) / r, dy = (py + 0.5 - y) / r, d = dx * dx + dy * dy, at = py * s.w + px;
-        if (d > 1 || d >= best[at]) continue;
-        best[at] = d;
-        const light = -(dx * 0.55 + dy * 0.83);
-        const level = light > 0.62 ? 4 : light > 0.12 ? 3 : light > -0.45 ? 2 : 1;
-        s.px[at] = colors[level];
-      }
-    }
-  }
+/** Płaski pas wzdłuż łamanej [[x, y, połowa szerokości], ...]. side: z której strony pada światło. */
+function ribbon(s, line, [light, dark], side) {
+  const edge = (out) => line.map(([x, y, r], i) => {
+    const [ax, ay] = line[Math.max(0, i - 1)], [bx, by] = line[Math.min(line.length - 1, i + 1)], far = Math.hypot(bx - ax, by - ay);
+    return [x + ((by - ay) / far) * r * out, y - ((bx - ax) / far) * r * out];
+  });
+  const fold = edge(0).reverse();
+  s.poly([...edge(side), ...fold], light).poly([...edge(-side), ...fold], dark);
 }
 
 const BELL = Surface.from(`
 ...kkkk...
-..kWOWYk..
-.kWOWYYGk.
-kWOWYYYGGk
-kWWYYYYGGk
+..kOWWYk..
+.kOWWWYYk.
+kWWWWYYYGk
+kWWWYYYYGk
 kkkkkkkkkk
-kGYYkkYGgk
-.kGGkkGgk.
-..kggggk..
+kYYYkkYGGk
+.kYYkkGGk.
+..kGGGGk..
 ...kkkk...`, LEGEND);
 
-const HOOD = `
-.........kkkkkkkkk
-......kkk333333333
-....kk333333333333
-...k33444333333333
-..k334443333333333
-..k344433333333333
-.k3443333333333333
-.k34433333kkkkkkkk
-.k3433kkkkYYYYYYYY
-k3433kYYYYWWWYYYYW
-k343kYWWYYYYYYYYYY
-k343kYYYYGYYYYYGYY
-k333kGYYGkGYYGkGYY
-k333kkGGkIkGGkIkGG
-k333kIkkIIIkkIIIkk
-k333kIIIIIIIIIIIII
-k333kIIIIILLLLLLLL
-k333kIIIILLLLLLLLL
-k333kIIILLLLLLLLLL
-k333kIIILLLLLLLLLL
-k333kIIILLLLLLLLLL
-k333kIIILLLLLLLLLL
-k233kiIIILLLLLLLLL
-k233kiIIIILLLLLLLL
-k233kiIIIIILLLLLLL
-k233kiIIIIIIILLLLL
-k233kiIIIIIIIIIIII
-k2333kiIIIIIIIIIII
-.k233kiIIIIIIIIIII
-.k233kiiIIIIIIIIII
-.k2233kiIIIIIIIIII
-..k2233kiiIIIIIIII
-..k22233kiiIIIIIII
-...k22233kiiiIIIII
-....k22233kkiiiiii
-.....kk22233kkkddd
-.......kk22222kkkk
-.........kkkkk2222
-..............kkkk`;
-/** Od tego wiersza w dół kaptur przykrywa nasadę środkowego rogu. */
-const BAND = 7;
+/** Twarz i kosmyk z boku: lewe połowy, prawe powstają z odbicia. */
+const FACE = `
+${Array(18).fill('gTTTTTTTTTTTTT').join('\n')}
+kSTTTTTTTTTTTT
+.kSTTTTTTTTTTT
+.kSTTTTTTTTTTT
+..kSTTTTTTTTTT
+...kSSTTTTTTTT
+....kkSSTTTTTT
+......kkSSSSSS
+........kkkkkk`;
+const LOCK = `
+......kkkkkk
+.....kWWWWWW
+....kWOWWWWW
+....kWOWWWWY
+...kWOWWWWWY
+...kWOWWWWWY
+...kWOWWWWYY
+...kWWWWWWYY
+..kWWWWWWWYY
+..kWWWWWWYYY
+..kWWWWWWYYg
+..kWWWWWWYYg
+.kWWWWYWWYYg
+.kWWWWYWWYg.
+.kWWWYWWWYg.
+kWWWWYWWYYg.
+kWWWYYWWYg..
+kWWYgYWWYg..
+.kkk.kWYYk..
+.....kWYk...
+.....kYk....
+......k.....`;
+/** Grzywka: trzy kosmyki zaczesane na bok, a pod nimi cień na czole. */
+const FRINGE = `
+YYYYYYYYYYYYYYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYYYYYYYYYYYYYY
+YYYYYYYYYYYYYYYYYYYYYYYYYYYY
+WWWWWWWWWWWWWWWWWWWWWWWWWWWW
+WWOOOOWWWWWOOOOWWWWWWOOOWWWW
+WOOWWWWWWOOOWWWWWWWOOWWWWWWW
+OWWWWWWYOOWWWWWWgWWWWWWWYWWW
+WWWWWWYgWWWWWWYgSWWWWWWYgWWW
+WWWWWYgSWWWWWYgSSWWWWWYgSWWY
+YWWWYgSSgWWWYgSSSgWWWYgSSgWY
+gYWYgSSSgYWYgSSSSgYWYgSSSSgY
+SgYgSSSSSgYgSSSSSSgYgSSSSSSg
+SSgSSSSSSSgSSSSSSSSgSSSSSSSS`;
+/** Złota opaska, pod którą chowają się nasady rogów. */
+const BRIM = `
+..........kkkkkkkkkk
+.....kkkkkWWWOOOWWWW
+..kkkWWWWWYYYYYYYYYY
+.kWWWYYYYYYYYYYYYYYY
+kWYYYYYYYYGGGGGGGGGG
+kYYYYGGGGGkkkkkkkkkk
+.kGGGkkkkk..........
+..kkk...............`;
 
 /** Kryza: płatki [kolor, cień, punkty, koniec z dzwonkiem], liczone od środka twarzy, lewa strona i środek. */
 const PETALS = [
   ['g3', 'g2', [[-9, 16], [-21, 17], [-31, 31], [-18, 32], [-7, 24]], [-31, 31]],
-  ['r4', 'r3', [[-3, 16], [-14, 17], [-18, 38], [-8, 31], [-2, 24]], [-18, 38]],
+  ['r3', 'r2', [[-3, 16], [-14, 17], [-18, 38], [-8, 31], [-2, 24]], [-18, 38]],
 ];
 
 /** Tułów, w większości schowany za krawędzią ekranu albo panelem. */
 const BODY = `
 ................kkkkkkkkkkkk
 ............kkkk222222222222
-.........kkk3333322222222222
-.......kk3334433333222222222
-.....kk33344333333333322222k
-....k3334433333323333333333k
-...k33344333333222333333333Y
-..k333443333332222233333333k
-..k334433333322222223333333k
-.k3334333333332222233333333W
-.k3344333333333222333333333Y
-k33343333323333323333333333k
-k33343333222333333333333333k
-k33433332222233333333233333W
-k33433322222223333332223333Y
-k33433332222233333322222333k
-k33333333222333333222222233k
-k23333333323333333322222333W
-k23333333333333333332223333Y
-k22333333333333333333233333k`;
+.........kkk2222222222222222
+.......kk2222222222222222222
+.....kk222222222222222222222
+....k2222222222222212222222k
+...k22222222222222111222222Y
+..k222222222222221111122222k
+..k222222212222222111222222k
+.k2222222111222222212222222W
+.k2222221111122222222222222Y
+k22222222111222222222222222k
+k22222222212222222222222222k
+k22222222222222222222122222W
+k22222222222222222221112222Y
+k22222222222222222211111222k
+k22222212222222222221112222k
+k22222111222222222222122222W
+k22221111122222222222222222Y
+k22222111222222222222222222k`;
 
 /** Rękawiczki, wszystkie dla dłoni po prawej stronie rysunku. */
 const HANDS = {
@@ -199,15 +204,14 @@ kLLLkLLLLLLLLIik
 
 const EYES = {
   open: `
+.......
+..kkk..
+.kLLkk.
+.kLLkk.
 .kkkkk.
-kkkkkkk
-kLLEEEk
-kLELkEk
-kLEkkEk
-kLekkek
-kLLeFek
-.KLLLK.
-..KKK..`,
+.kkkek.
+.kkeEk.
+..kkk..`,
   happy: `
 .......
 .......
@@ -216,25 +220,22 @@ kLLeFek
 kkk.kkk
 kk...kk
 .......
-.......
 .......`,
   smug: `
 .......
 .......
+.......
 kkkkkkk
-kiiiiik
-kkkkkkk
-kLEkkEk
-kLekkek
-.KLeFK.
-..KKK..`,
+.kLLkk.
+.kkkek.
+..kkk..
+.......`,
   wide: `
 ..kkk..
 .kLLLk.
 kLLLLLk
-kLLkkLk
-kLLkkLk
-kLLLLLk
+kLLkLLk
+kLLkLLk
 kLLLLLk
 .kLLLk.
 ..kkk..`,
@@ -246,59 +247,62 @@ kLLLLLk
 kk...kk
 .kkkkk.
 ..kkk..
-.......
 .......`,
 };
 
 const BROWS = {
-  flat: ['.......', '.KKKKK.', 'KKKKKKK'],
-  up: ['..KKKK.', '.KKKKKK', 'KK.....'],
-  angry: ['KKK....', '.KKKKK.', '...KKKK'],
-  sad: ['....KKK', '.KKKKK.', 'KKKK...'],
+  flat: ['.......', '.gggggg', 'ggggg..'],
+  up: ['..gggg.', '.ggggg.', 'gg.....'],
+  angry: ['ggg....', '.ggggg.', '...gggg'],
+  sad: ['....ggg', '.ggggg.', 'gggg...'],
 };
 
 const MOUTHS = {
   smile: `
-k..........k
-kk........kk
-.kkkkkkkkkk.
-...kiiiik...`,
+.k........k.
+.kk......kk.
+..kkkkkkkk..`,
   smirk: `
-..........kk
-.........kkd
-k.....kkkkd.
-.kkkkkkkd...`,
+.........kk.
+........kk..
+.kk...kkk...
+..kkkkkLk...`,
   grin: `
-kkkkkkkkkkkk
-kLLLiLLiLLLk
-kLLLiLLiLLLk
-.kmmmmmmmmk.
-.kmmttttmmk.
-..kkttttkk..
-....kkkk....`,
-  talk: `
-..kkkkkkkk..
+.kkkkkkkkkk.
+.kLLLLLLLLk.
 .kLLLLLLLLk.
 .kmmmmmmmmk.
 ..kmttttmk..
 ...kkkkkk...`,
+  tongue: `
+.k........k.
+.kkkkkkkkkk.
+..kmmttttk..
+...kkttttk..
+.....kttk...
+......kk....`,
+  talk: `
+..kkkkkkkk..
+..kLLLLLLk..
+..kmmmmmmk..
+...kttttk...
+....kkkk....`,
   small: `
 ....kkkk....
-...kmmmmk...
-...kmttmk...
+....kmmk....
+....kttk....
 ....kkkk....`,
   shock: `
 ....kkkk....
 ...kmmmmk...
-..kmmmmmmk..
-..kmmmmmmk..
-..kmttttmk..
+...kmmmmk...
+...kmmmmk...
 ...kttttk...
 ....kkkk....`,
   wavy: `
-.kk...kk....
-k..k.k..k..k
-....k....kk.`,
+..kk...kk...
+.k..k.k..kk.
+.....k......`,
 };
 
 /** Nastrój: oczy lewe i prawe, brwi lewa i prawa z przesunięciem w pionie, usta. */
@@ -306,12 +310,12 @@ const MOODS = {
   idle: { eyes: ['open', 'open'], brows: ['flat', 'flat'], lift: [0, 0], mouth: 'smile' },
   smug: { eyes: ['smug', 'smug'], brows: ['flat', 'up'], lift: [2, -1], mouth: 'smirk' },
   happy: { eyes: ['happy', 'happy'], brows: ['up', 'up'], lift: [-1, -1], mouth: 'grin' },
-  wink: { eyes: ['open', 'happy'], brows: ['up', 'flat'], lift: [-2, 0], mouth: 'smirk' },
+  wink: { eyes: ['open', 'happy'], brows: ['up', 'flat'], lift: [-1, 0], mouth: 'smirk' },
   shock: { eyes: ['wide', 'wide'], brows: ['up', 'up'], lift: [-2, -2], mouth: 'shock' },
   angry: { eyes: ['smug', 'smug'], brows: ['angry', 'angry'], lift: [3, 3], mouth: 'wavy' },
   sad: { eyes: ['open', 'open'], brows: ['sad', 'sad'], lift: [-1, -1], mouth: 'wavy' },
   rude: { eyes: ['smug', 'smug'], brows: ['angry', 'angry'], lift: [3, 3], mouth: 'grin' },
-  cheeky: { eyes: ['happy', 'happy'], brows: ['up', 'up'], lift: [-1, -1], mouth: 'grin' },
+  cheeky: { eyes: ['happy', 'happy'], brows: ['up', 'up'], lift: [-1, -1], mouth: 'tongue' },
 };
 
 const sprite = (rows) => Surface.from(rows, LEGEND);
@@ -325,8 +329,8 @@ function halves(rows) {
   return s.blit(left, 0, 0).blit(left, left.w, 0, { flipX: true, map: redToBlue });
 }
 
-const hood = halves(HOOD), body = halves(BODY);
-const face = hood.crop(0, BAND, hood.w, hood.h - BAND);
+const face = halves(FACE), brim = halves(BRIM), body = halves(BODY);
+const lock = sprite(LOCK), fringe = sprite(FRINGE);
 const hands = parts(HANDS);
 
 /** O ile pikseli środkowy palec wystaje z pięści, gdy jest już cały na wierzchu. */
@@ -358,9 +362,9 @@ for (let n = 0; n <= FINGER + 3; n++) {
   ]);
 }
 const smallBell = sprite(['.kkk.', 'kWOYk', 'kYYGk', 'kGkgk', '.kkk.']);
-const mark = sprite(['.4.', '343', '333', '323', '.2.']);
-const nose = sprite(['.iI.', 'iIIi', 'diid', '.dd.']);
-const blush = sprite(['.pp.', 'pppp', '.pp.']);
+const mark = sprite(['.3.', '333', '333', '.3.']);
+const nose = sprite(['ss', 'ss']);
+const blush = sprite(['.ppp.', 'ppppp']);
 
 const collar = (() => {
   const s = new Surface(72, 48), ox = 36, oy = 8 - 16;
@@ -387,11 +391,16 @@ const collar = (() => {
   return s;
 })();
 
-/** Rogi czapki: nasada, punkt gięcia i koniec, liczone od środka twarzy. */
+/**
+ * Rogi czapki: łamana [x, y, połowa szerokości, ile punkt bierze z wychylenia dzwonka], liczona od środka twarzy.
+ * Nasada stoi w miejscu, a koniec idzie za dzwonkiem.
+ */
+const SIDE = [[-9, -13, 10, 0], [-13, -26, 8, 0.15], [-19, -31, 7, 0.35], [-25, -30, 6, 0.55], [-31, -22, 4.5, 0.8], [-37, -8, 3, 1]];
+const MIDDLE = [[0, -17, 9, 0], [0, -27, 9, 0.15], [4, -36, 7.5, 0.35], [10, -41, 6, 0.55], [15, -40, 5, 0.8], [20, -33, 3, 1]];
 export const HORNS = [
-  { base: [-9, -15], bend: [-26, -42], tip: [-38, -9], r: [8.5, 2.6], ramp: RED },
-  { base: [9, -15], bend: [26, -42], tip: [38, -9], r: [8.5, 2.6], ramp: BLUE },
-  { base: [0, -13], bend: [3, -48], tip: [19, -40], r: [8.5, 2.6], ramp: RED },
+  { line: SIDE, cloth: RED, side: -1 },
+  { line: SIDE.map(([x, ...rest]) => [-x, ...rest]), cloth: BLUE, side: 1 },
+  { line: MIDDLE, cloth: RED, side: 1 },
 ];
 
 /**
@@ -402,22 +411,21 @@ export const HORNS = [
  */
 export function drawJoker({ mood = 'idle', blink = false, mouth = null, sway = null, glance = 0, left = null, right = null } = {}) {
   const s = new Surface(JOKER_W, JOKER_H), { eyes: eyeSet, brows: browSet, lift, mouth: rest } = MOODS[mood], map = SUITS[look.suit];
-  const limb = (...shape) => {
+  const flat = (...shape) => {
     const p = new Surface(JOKER_W, JOKER_H);
-    tube(p, ...shape);
+    ribbon(p, ...shape);
     s.blit(p.outlined('n0'), -1, -1, { map });
   };
   const horn = (i) => {
-    const { base, bend, tip, r, ramp } = HORNS[i], [dx, dy] = sway ? sway[i] : [0, 0];
-    const at = ([x, y], k) => [CX + x + dx * k, CY + y + dy * k];
-    limb(at(base, 0), at(bend, 0.45), at(tip, 1), ...r, ramp);
-    s.blit(BELL, CX + tip[0] + dx - 5, CY + tip[1] + dy - 2);
+    const { line, cloth, side } = HORNS[i], [dx, dy] = sway ? sway[i] : [0, 0], [x, y] = line.at(-1);
+    flat(line.map(([px, py, r, k]) => [CX + px + dx * k, CY + py + dy * k, r]), cloth, side);
+    s.blit(BELL, CX + x + dx - 5, CY + y + dy - 2);
   };
   const arm = (hand, side) => {
     const [name, gap, down] = hand, glove = hands[name], x = CX + (side < 0 ? -gap - glove.w : gap), y = CY + down;
-    const wrist = [x + glove.w / 2, y + glove.h - 1], shoulder = [CX + side * 21, CY + 37];
-    const elbow = [Math.max(shoulder[0] * side, wrist[0] * side) * side + side * 5, CY + 50];
-    limb(shoulder, elbow, wrist, 6.5, 4.6, side < 0 ? RED : BLUE);
+    const wrist = [x + glove.w / 2, y + glove.h - 1, 4.6], shoulder = [CX + side * 21, CY + 37, 6.5];
+    const elbow = [Math.max(shoulder[0] * side, wrist[0] * side) * side + side * 5, CY + 50, 6];
+    flat([shoulder, elbow, wrist], side < 0 ? RED : BLUE, side);
     s.blit(glove, x, y, { flipX: side < 0 });
   };
 
@@ -427,19 +435,20 @@ export function drawJoker({ mood = 'idle', blink = false, mouth = null, sway = n
   if (left) arm(left, -1);
   if (right) arm(right, 1);
   s.blit(collar, CX - collar.w / 2, CY + 8, { map });
-  s.blit(hood, CX - hood.w / 2, CY - 20, { map });
+  s.blit(lock, CX - 22, CY - 13).blit(lock, CX + 10, CY - 13, { flipX: true });
+  s.blit(face, CX - face.w / 2, CY - 11).blit(fringe, CX - fringe.w / 2, CY - 14);
   horn(2);
-  s.blit(face, CX - hood.w / 2, CY - 20 + BAND, { map });
+  s.blit(brim, CX - brim.w / 2, CY - 19);
 
-  s.blit(blush, CX - 12, CY + 6).blit(blush, CX + 8, CY + 6);
-  s.blit(mark, CX - 9, CY + 6);
+  s.blit(blush, CX - 13, CY + 5).blit(blush, CX + 8, CY + 5);
+  s.blit(mark, CX - 9, CY + 5);
   const eye = (i) => eyes[blink && eyeSet[i] !== 'happy' ? 'closed' : eyeSet[i]];
-  s.blit(eye(0), CX - 11 + glance, CY - 3);
-  s.blit(eye(1), CX + 4 + glance, CY - 3);
-  s.blit(brows[browSet[0]], CX - 11, CY - 7 + lift[0]);
-  s.blit(brows[browSet[1]], CX + 4, CY - 7 + lift[1], { flipX: true });
-  s.blit(nose, CX - 2, CY + 4);
+  s.blit(eye(0), CX - 10 + glance, CY - 2);
+  s.blit(eye(1), CX + 3 + glance, CY - 2);
+  s.blit(brows[browSet[0]], CX - 11, CY - 6 + lift[0]);
+  s.blit(brows[browSet[1]], CX + 4, CY - 6 + lift[1], { flipX: true });
+  s.blit(nose, CX - 1, CY + 5);
   const lips = mouths[mouth || rest];
-  s.blit(lips, CX - 6, CY + 9 - (lips.h > 6 ? 1 : 0));
+  s.blit(lips, CX - 6, CY + 8);
   return s;
 }
