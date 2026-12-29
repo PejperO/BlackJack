@@ -10,7 +10,7 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 1. Uwagi testerów. Przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie. Zmiany dopisuj do `CHANGELOG.md`, a numer
    podnoś w `js/core/version.js`.
 2. Wpis w portfolio, gdy autor da znać: `public/portfolio.json` w repo PejperO.github.io, w obu językach, w stylu pozostałych wpisów.
-3. Następna większa rzecz, jeśli autor zechce: Piątka dnia i wynik do wysłania znajomym. Opis w `rynek.md`.
+3. Następna większa rzecz, jeśli autor zechce: Piątka dnia i wynik do wysłania znajomym. Opis i szkic w `piatka.md`.
 
 ## Zrobione
 
