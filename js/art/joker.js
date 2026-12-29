@@ -156,29 +156,6 @@ kIIikIIikIIikIiik
 .....kYYYYYYGk.....
 .....kYWYYYGGk.....
 ......kkkkkkk......`,
-  // środkowy palec: na najgorsze ruchy i dla tych, co szturchają
-  finger: `
-.......kkk.......
-......kLLLk......
-......kLLIk......
-......kLLIk......
-......kLLIk......
-......kLLIk......
-......kLLIk......
-......kLLIk......
-..kkkkkLLIkkkkk..
-.kLLLkkLLIkLLkLk.
-.kLLIkkLLIkLIkLIk
-.kLLIkkLLIkLIkLIk
-.kkkkkLLLLkkkkkk.
-kLLLLLLLLLLLLLLIk
-kLLkkkLLLLLLLLLIk
-kLLLLLkLLLLLLLIik
-.kkkkkLLLLLLLIik.
-...kLLLLLLLLIik..
-...kYYYYYYYYYGk..
-...kYWYYYYYYGGk..
-....kkkkkkkkkk...`,
   // kciuk w górę
   thumb: `
 .....kkk......
@@ -349,6 +326,35 @@ function halves(rows) {
 const hood = halves(HOOD), body = halves(BODY);
 const face = hood.crop(0, BAND, hood.w, hood.h - BAND);
 const hands = parts(HANDS);
+
+/** O ile pikseli środkowy palec wystaje z pięści, gdy jest już cały na wierzchu. */
+export const FINGER = 11;
+/**
+ * Środkowy palec, na najgorsze ruchy i dla tych, co szturchają: grzbiet dłoni, a po obu stronach zgięte palce.
+ * Przy zerze to zwykła pięść, więc palec może wyjechać z niej jak na korbkę. Zapas ponad FINGER jest na rozpęd.
+ */
+for (let n = 0; n <= FINGER + 3; n++) {
+  hands[`finger${n}`] = sprite([
+    '..........kk.........',
+    '.........kLLk........',
+    // zgięcie w połowie palca
+    ...Array.from({ length: n }, (_, i) => (i === 5 ? '........kLiiIk.......' : '........kLLLIk.......')),
+    '....kkkkLLLIkkkk.....',
+    '.kkkLLLkLLLIkLLLk....',
+    'kLLkLLIkLLLIkLLIk....',
+    'kLLkLLIkLLLIkLLIkkk..',
+    'kLIkLLIkLLLIkLLIkLLk.',
+    'kLLdLLLdLLLLdLLLkLLIk',
+    'kLLdLLLdLLLLdLLLkLLIk',
+    'kLLLLLLLLLLLLLLLkLLIk',
+    'kLLLLLLLLLLLLLLLLLIik',
+    'kiLLLLLLLLLLLLLLLIik.',
+    '.kiILLLLLLLLLLIIiik..',
+    '..kkYYYYYYYYYYYGkk...',
+    '...kYWYYYYYYYYGGk....',
+    '....kkkkkkkkkkkk.....',
+  ]);
+}
 const smallBell = sprite(['.kkk.', 'kWOYk', 'kYYGk', 'kGkgk', '.kkk.']);
 const mark = sprite(['.4.', '343', '333', '323', '.2.']);
 const nose = sprite(['.iI.', 'iIIi', 'diid', '.dd.']);

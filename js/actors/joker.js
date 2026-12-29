@@ -1,5 +1,5 @@
 /* Bolec, czyli Joker: wychyla się zza krawędzi, mruga, gada w dymku, a dzwonki bujają się za ruchem. */
-import { HORNS, drawJoker } from '../art/joker.js';
+import { FINGER, HORNS, drawJoker } from '../art/joker.js';
 import { drawBubble, layoutSpeech, speechLength } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring, ease } from '../core/anim.js';
@@ -15,13 +15,18 @@ const HANDS = {
   shock: { left: ['open', 24, 8], right: ['open', 24, 8] },
   angry: {},
   sad: { left: ['open', 24, 14], right: ['open', 24, 14] },
-  rude: { right: ['finger', 23, -2] },
-  cheeky: { right: ['finger', 23, -2] },
+  rude: { right: ['finger', 19, -5] },
+  cheeky: { right: ['finger', 19, -5] },
 };
-/** Ruch dłoni w sekundę po odezwaniu się: palec wyjeżdża jak na korbkę, pistolet odskakuje po strzale. */
+/** Ruch dłoni w sekundę po odezwaniu się: [rysunek, o ile w dół]. */
 const GESTURES = {
-  finger: (t) => 22 * (1 - ease.back(Math.min(1, t / 0.5))),
-  aim: (t) => (t > 0.12 && t < 0.26 ? -4 : 0),
+  // najpierw wjeżdża pięść, a potem palec wysuwa się z niej jak na korbkę
+  finger(t) {
+    const rise = 24 * (1 - ease.out(Math.min(1, t / 0.14))), out = Math.max(0, Math.round(FINGER * ease.back(Math.min(1, Math.max(0, t - 0.12) / 0.34))));
+    return [`finger${Math.min(FINGER + 3, out)}`, rise + FINGER - out];
+  },
+  // pistolet odskakuje po strzale
+  aim: (t) => ['aim', t > 0.12 && t < 0.26 ? -4 : 0],
 };
 
 export class JokerActor {
@@ -124,7 +129,10 @@ export class JokerActor {
     const limit = (v) => Math.max(-9, Math.min(9, Math.round(v)));
     const { front, ...hands } = HANDS[this.mood];
     if (front) hands[this.tilt < 0 ? 'left' : 'right'] = front;
-    for (const [side, [name, gap, down]] of Object.entries(hands)) hands[side] = [name, gap, down + Math.round(GESTURES[name]?.(this.since) || 0)];
+    for (const [side, [name, gap, down]] of Object.entries(hands)) {
+      const [glove, by] = GESTURES[name]?.(this.since) || [name, 0];
+      hands[side] = [glove, gap, down + Math.round(by)];
+    }
     const art = drawJoker({
       mood: this.mood, mouth, blink: this.blinkAt < 0,
       sway: this.sway.map(([x, y]) => [limit(x.value), limit(y.value)]),

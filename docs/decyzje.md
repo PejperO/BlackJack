@@ -2,6 +2,12 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-29, uwagi pierwszych testerów
+
+- **Środkowy palec wyjeżdża z pięści.** Autorowi wyglądał nienaturalnie i dało się go wziąć za wskazujący. Teraz widać grzbiet
+  dłoni, po obu stronach zgięte palce, a środkowy jest grubszy i dłuższy. Najpierw wjeżdża sama pięść, potem palec wysuwa się
+  z niej jak na korbkę, w rytm terkotu, który już był w dźwięku. Symetria i ruch mówią, o który palec chodzi.
+
 ## 2026-12-29, przed oficjalnym wydaniem
 
 - **Całość zostaje statyczna.** Autor powiedział wprost: bez bazy danych i serwera, ma być przyjazna dla sieci. Wszystko, co gra
