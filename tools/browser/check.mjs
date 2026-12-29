@@ -42,8 +42,8 @@ async function visit({ page, url, ok, shot }) {
   await page.press('language');
   ok('język angielski', await page.eval('document.documentElement.lang') === 'en');
   await page.press('language');
-  for (const mode of ['fx', 'off', 'all']) {
-    await page.press('sound');
+  for (const [icon, mode] of [['music', 'fx'], ['sound', 'none'], ['sound', 'fx'], ['music', 'all'], ['sound', 'off'], ['music', 'all']]) {
+    await page.press(icon);
     ok(`dźwięk: ${mode}`, await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.mode)") === mode);
   }
   const frames = await page.eval('new Promise((done) => { let n = 0; const start = performance.now(); (function next() { n++; if (performance.now() - start > 1000) done(n); else requestAnimationFrame(next); })(); })');

@@ -1,19 +1,19 @@
-/* Ikony w prawym górnym rogu: dźwięk, wyjście i język. Wspólne dla wszystkich scen. */
+/* Ikony w prawym górnym rogu: dźwięk, muzyka, wyjście, ściąga i język. Wspólne dla wszystkich scen. */
 import { small7 } from '../art/font.js';
 import { iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { language, setLanguage, t } from '../i18n/index.js';
-
-const SOUND = { all: ['sound', 'ui.soundAll'], fx: ['fx', 'ui.soundFx'], off: ['mute', 'ui.soundOff'] };
 
 /** Pole do trafienia palcem jest większe niż rysunek: sięga krawędzi ekranu. */
 const reach = (x, top, w, last = false) => [x - 1, top - 4, w + (last ? 5 : 2), 25];
 
 /** [right, top]: prawy górny róg na ikony. exit: co zrobić po wyjściu, exitLabel: jego opis, sheet: otwiera ściągę, fresh: ściągi nikt jeszcze nie widział, onLanguage: co po zmianie języka. */
 export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('ui.menuLabel'), sheet = null, fresh = false, onLanguage = null } = {}) {
-  const [icon, label] = SOUND[audio.mode];
+  const { on, tuned } = audio;
   let x = right - 19;
-  s.blit(iconButton(icon, ui.button('sound', reach(x, top, 19, true), t(label), () => audio.cycle(), { keys: ['m'] })), x, top);
+  s.blit(iconButton(on ? 'sound' : 'mute', ui.button('sound', reach(x, top, 19, true), t(on ? 'ui.soundOn' : 'ui.soundOff'), () => audio.toggle(), { keys: ['m'] })), x, top);
+  x -= 21;
+  s.blit(iconButton(tuned ? 'music' : 'hush', ui.button('music', reach(x, top, 19), t(tuned ? 'ui.musicOn' : 'ui.musicOff'), () => audio.toggleMusic(), { keys: ['n'] })), x, top);
   if (exit) {
     x -= 21;
     s.blit(iconButton('exit', ui.button('exit', reach(x, top, 19), exitLabel, exit, { keys: ['escape'] })), x, top);

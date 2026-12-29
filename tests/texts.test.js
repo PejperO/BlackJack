@@ -33,7 +33,7 @@ test('parametry w tekstach są znane, a w interfejsie takie same w obu językach
 test('czcionki mają wszystkie potrzebne znaki', () => {
   for (const [lang, book] of Object.entries(BOOKS)) {
     for (const [path, text] of walk(book)) {
-      if (path.startsWith('voice') || /Label$|^ui\.(title|sound|language|site|odds|best|skip|chip|clear)|^ticket\.wait/.test(path)) continue; // tylko dla czytnika ekranu
+      if (path.startsWith('voice') || /Label$|^ui\.(title|sound|music|language|site|odds|best|skip|chip|clear)|^ticket\.wait/.test(path)) continue; // tylko dla czytnika ekranu
       const font = path.startsWith('banner') || /^menu\.\w+\.0/.test(path) ? royal10 : small7;
       for (const ch of filled(text).replaceAll('*', '')) assert.ok(ch === ' ' || font.glyphs.has(ch), `${lang} ${path}: brak znaku "${ch}" w "${text}"`);
     }

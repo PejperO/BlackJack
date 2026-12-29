@@ -1,12 +1,13 @@
 /*
  * Dźwięki kasyna składane w locie z prostych tonów i szumu, bez żadnych plików.
- * Trzy tryby: all (efekty i muzyka), fx (same efekty), off.
+ * Dwa wyłączniki: cały dźwięk i sama muzyka.
  */
 import { Music } from './music.js';
 import { Synth, rand } from './synth.js';
 
 const KEY = 'blackjack-sound';
-const MODES = ['all', 'fx', 'off'];
+/** Oba wyłączniki w zapisie to jedno słowo: [czy cokolwiek słychać, czy z muzyką]. */
+const MODES = { all: [true, true], fx: [true, false], off: [false, true], none: [false, false] };
 /** Pentatonika: kolejne stopnie zawsze brzmią razem dobrze. */
 const SCALE = [0, 2, 4, 7, 9];
 const note = (step, base = 523.25) => base * 2 ** ((SCALE[((step % 5) + 5) % 5] + 12 * Math.floor(step / 5)) / 12);
@@ -31,15 +32,16 @@ export function rig(ctx) {
 
 class Sound {
   constructor() {
-    this.mode = 'all';
-    try { const saved = localStorage.getItem(KEY); if (MODES.includes(saved)) this.mode = saved; } catch { /* bez dostępu do pamięci */ }
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch { /* bez dostępu do pamięci */ }
+    [this.on, this.tunes] = Object.hasOwn(MODES, saved) ? MODES[saved] : MODES.all;
     this.place = 'splash';
     this.heat = 0;
   }
 
   /** Przeglądarka pozwala grać dopiero po dotknięciu strony, a iPhone usypia dźwięk po każdym telefonie. */
   unlock() {
-    if (this.mode === 'off' || globalThis.document?.hidden) return;
+    if (!this.on || globalThis.document?.hidden) return;
     if (!this.ctx) {
       const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
       // palec na ekranie to jeszcze nie zgoda, dopiero jego puszczenie
@@ -48,7 +50,7 @@ class Sound {
       try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* starszy system */ }
       this.ctx = new Context();
       Object.assign(this, rig(this.ctx));
-      if (this.mode !== 'all') this.quiet.gain.value = 0;
+      if (!this.tunes) this.quiet.gain.value = 0;
       this.music.set(this.place, this.heat);
       setInterval(() => this.tick(), 200);
     }
@@ -56,9 +58,14 @@ class Sound {
     this.tick();
   }
 
-  get live() { return this.mode !== 'off' && this.ctx?.state === 'running'; }
+  get mode() { return Object.keys(MODES).find((name) => MODES[name][0] === this.on && MODES[name][1] === this.tunes); }
 
-  tick() { if (this.live && this.mode === 'all') this.music.tick(); }
+  /** Czy słychać też muzykę. */
+  get tuned() { return this.on && this.tunes; }
+
+  get live() { return this.on && this.ctx?.state === 'running'; }
+
+  tick() { if (this.live && this.tunes) this.music.tick(); }
 
   /** Pierwszy klik budzi dźwięk; to, co miało wtedy zagrać, gra chwilę później. */
   flush() {
@@ -70,12 +77,18 @@ class Sound {
 
   sleep() { this.ctx?.suspend().catch(() => {}); }
 
-  cycle() {
-    this.mode = MODES[(MODES.indexOf(this.mode) + 1) % MODES.length];
+  /** Cały dźwięk. Po włączeniu muzyka wraca taka, jaka była. */
+  toggle() { this.set(!this.on, this.tunes); }
+
+  /** Sama muzyka. Gdy wszystko było wyciszone, włącza też resztę. */
+  toggleMusic() { this.set(true, !this.tuned); }
+
+  set(on, tunes) {
+    Object.assign(this, { on, tunes });
     try { localStorage.setItem(KEY, this.mode); } catch { /* tryb prywatny */ }
-    if (this.mode === 'off') { this.sleep(); return; }
+    if (!on) { this.sleep(); return; }
     this.unlock();
-    this.fade(this.mode === 'all' ? MUSIC : 0, 0.1);
+    this.fade(tunes ? MUSIC : 0, 0.1);
   }
 
   /** Nowa głośność muzyki; kasuje powrót zaplanowany po wcześniejszym przyciszeniu. */
@@ -93,10 +106,10 @@ class Sound {
   }
 
   play(name, value) {
-    if (this.mode === 'off' || !this.ctx) return;
+    if (!this.on || !this.ctx) return;
     if (this.ctx.state !== 'running') { this.late = { name, value, at: performance.now() }; return; }
     SOUNDS[name](this.synth, value);
-    if (!DUCK[name] || this.mode !== 'all') return;
+    if (!DUCK[name] || !this.tunes) return;
     const [level, hold] = DUCK[name];
     this.fade(MUSIC * level, 0.04);
     this.quiet.gain.setTargetAtTime(MUSIC, this.ctx.currentTime + hold, 0.4);

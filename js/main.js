@@ -34,7 +34,7 @@ const game = {
   /** Wstrząs ekranu; wyłączony, gdy ktoś prosi system o mniej ruchu. */
   shake(force, seconds) { if (!calm.matches) this.quake = { force, left: seconds, all: seconds }; },
   /** Wibracja telefonu. Milczy razem z dźwiękiem, a przed pierwszym dotknięciem przeglądarka jej nie pozwala. */
-  buzz(pattern) { if (audio.mode !== 'off' && !calm.matches && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern); },
+  buzz(pattern) { if (audio.on && !calm.matches && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern); },
   /** Przejście za kurtyną: zasłania, podmienia scenę, odsłania. closed: kurtyna już zasłania. */
   go(next, options, { closed = false } = {}) {
     if (this.change) return;

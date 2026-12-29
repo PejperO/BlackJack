@@ -107,16 +107,26 @@ WWWWW..q.q.
 .WWWW.q...q
 ...WW......
 ....W......`),
-  fx: icon(`
-....W......
-...WW......
-.WWWW..W...
-WWWWW...W..
-WWWWW...W..
-WWWWW...W..
-.WWWW..W...
-...WW......
-....W......`),
+  music: icon(`
+...WWWWWWW.
+...WWWWWWW.
+...W.....W.
+...W.....W.
+...W.....W.
+.WWW...WWW.
+WWWW..WWWW.
+WWWW..WWWW.
+.WW....WW..`),
+  hush: icon(`
+...WWWW....
+...WWWW....
+...W..q...q
+...W...q.q.
+...W....q..
+.WWW...q.q.
+WWWW..q...q
+WWWW.......
+.WW........`),
   exit: icon(`
 WWWWWW.....
 W....W.....

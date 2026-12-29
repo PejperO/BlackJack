@@ -7,6 +7,9 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Środkowy palec wyjeżdża z pięści.** Autorowi wyglądał nienaturalnie i dało się go wziąć za wskazujący. Teraz widać grzbiet
   dłoni, po obu stronach zgięte palce, a środkowy jest grubszy i dłuższy. Najpierw wjeżdża sama pięść, potem palec wysuwa się
   z niej jak na korbkę, w rytm terkotu, który już był w dźwięku. Symetria i ruch mówią, o który palec chodzi.
+- **Muzyka ma swój wyłącznik.** Same efekty dało się włączyć od początku, ale ta sama ikona po kolei przechodziła przez trzy tryby
+  i nikt tego nie odkrył. Teraz w rogu są dwie ikony, nuta i głośnik, każda robi jedną rzecz. Nuta przy wyciszonej grze
+  włącza dźwięk, a głośnik pamięta, czy muzyka grała.
 - **Teczka gracza: jedno miejsce na wszystko, co trwa dłużej niż jedno posiedzenie.** Tester chciał ogólnego bilansu, a podobne
   gry chwalone są za osiągnięcia. W teczce jest bilans od pierwszej ręki z wykresem, odznaki, pola do poćwiczenia, zasady stołu
   i kilka zdań o prywatności. Leży w rogu menu i nikomu nie wchodzi w drogę: nową odznakę ogłasza tylko mała plakietka między
