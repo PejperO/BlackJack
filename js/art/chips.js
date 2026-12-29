@@ -66,8 +66,8 @@ export function change(amount) {
 /** Ile jest wart stosik. */
 export const worth = (chips) => chips.reduce((sum, i) => sum + CHIPS[i].value, 0);
 
-/** Wyższego stosu krupier nie stawia. */
-const TALL = 8;
+/** Wyższego stosu krupier nie stawia. Tyle żetonów potrzebuje najbardziej drobna stawka, czyli 490. */
+const TALL = 9;
 
 /**
  * Stosik po zmianie kwoty. Dołożone żetony kładą się na wierzch, więc widać, że go przybyło, a gdy zrobi się

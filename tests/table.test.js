@@ -1,7 +1,7 @@
 /* Cały stół bez przeglądarki: test klika przyciski jak gracz i sprawdza, co widać i co zostało w portfelu. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { worth } from '../js/art/chips.js';
+import { restack, worth } from '../js/art/chips.js';
 import { Store } from '../js/core/store.js';
 import { Seat } from '../js/game/seat.js';
 import { find } from '../js/i18n/index.js';
@@ -218,6 +218,10 @@ test('stawka: żetony, limit portfela i czyszczenie', async () => {
   await play(stage, 'deal');
   await stage.until(({ phase }) => phase !== 'busy');
   assert.equal(stage.game.seat.round.bet, 10);
+});
+
+test('każda stawka od 10 do 500 ma w stosiku wszystkie swoje żetony', () => {
+  for (let from = 0; from <= 500; from += 10) for (let to = from + 10; to <= 500; to += 10) assert.equal(worth(restack(restack([], from), to)), to, `${from} -> ${to}`);
 });
 
 test('stosik rośnie z każdym żetonem, także między rękami', async () => {
