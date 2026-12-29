@@ -5,16 +5,17 @@
 import { CARD_H } from '../art/cards.js';
 import { CHIPS, COIN, change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
+import { award } from '../art/badges.js';
 import { TICKET_ICON, ticketSlot } from '../art/ticket.js';
 import { button, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
-import { Spring } from '../core/anim.js';
+import { Spring, ease } from '../core/anim.js';
 import { cameo, hint, insuranceQuip, money, reaction, verdict, welcome } from '../game/coach.js';
 import { spell, total } from '../game/deck.js';
 import { insuranceOdds } from '../game/odds.js';
 import { TICKET_EVERY } from '../game/seat.js';
 import { find, quip, t } from '../i18n/index.js';
-import { DARKER } from '../gfx/palette.js';
+import { DARKER, LIGHTER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { corner } from './corner.js';
 import { Felt, LOOKS, pile, tops } from './felt.js';
@@ -22,6 +23,8 @@ import { Scratch } from './scratch.js';
 import { Sheet } from './sheet.js';
 
 const MOVES = [['hit', 'e', 'h'], ['stand', 'r', 's'], ['double', 'g', 'd'], ['split', 'b', 'p']];
+/** Tyle sekund wisi nad stołem nowa odznaka. */
+const AWARD = 2.8;
 const MUTE = { button: () => ({ hot: false, down: false }), announce() {} };
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `-${-n}` : '0');
 
@@ -37,7 +40,7 @@ export class Table extends Felt {
 
   get seat() { return this.game.seat; }
 
-  get busy() { return super.busy || this.pop.moving || this.flying.size > 0 || Boolean(this.paper?.busy || this.sheet?.moving); }
+  get busy() { return super.busy || this.pop.moving || this.flying.size > 0 || Boolean(this.prize || this.paper?.busy || this.sheet?.moving); }
 
   enter({ school = false, graduate = false } = {}) {
     const { seat } = this, first = !seat.store.get('met');
@@ -63,7 +66,7 @@ export class Table extends Felt {
     }).then(() => { if (seat.playing && this.phase === 'busy') this.proceed(); });
   }
 
-  leave() { super.leave(); this.settleDown(); }
+  leave() { super.leave(); this.settleDown(); this.prize = null; }
 
   /** Przerywa animacje, które dotyczą tylko wyglądu, i pokazuje stan końcowy. */
   settleDown() {
@@ -422,6 +425,28 @@ export class Table extends Felt {
     this.paper.resize(this.screen);
   }
 
+  /* ---------- odznaki ---------- */
+
+  /** Nowa odznaka zjeżdża z góry, gdy na stole nic się nie dzieje. Portfel wie o niej wcześniej, bo wyprzedza karty. */
+  honour(dt) {
+    const { news } = this.game.seat.ledger;
+    if (this.prize) { if ((this.prize.age += dt) > AWARD) this.prize = null; }
+    else if (news.length && this.phase !== 'busy' && !this.clock.busy && !this.paper) {
+      this.prize = { id: news.shift(), age: 0 };
+      audio.play('award');
+      this.game.buzz([15, 40, 15]);
+    }
+  }
+
+  drawPrize(s) {
+    if (!this.prize) return;
+    const { id, age } = this.prize, art = award(id, t('folder.earned'), find(`badges.${id}`)[0]), out = 1 - ease.out(Math.min(1, age / 0.3)) + ease.inOut(Math.max(0, (age - AWARD + 0.35) / 0.35));
+    const x = Math.round(this.at.cx - art.w / 2), y = Math.round(this.at.hud[1] - 2 - out * (this.at.hud[1] + art.h));
+    s.shadow(art, x + 2, y + 3).blit(art, x, y);
+    // błysk przechodzi po medalu
+    for (let i = 0; i < 25; i++) for (let j = 0; j < 4; j++) { const px = x + 4 + Math.round((age - 0.3) * 60) - i + j, py = y + 3 + i; if (px >= x + 5 && px < x + 28 && Math.hypot(px - x - 16, py - y - 15) < 11) s.set(px, py, LIGHTER[s.get(px, py)]); }
+  }
+
   /* ---------- ściąga ---------- */
 
   /** Tabela strategii nad stołem, w każdej chwili. Dopóki leży, gra stoi. */
@@ -490,6 +515,7 @@ export class Table extends Felt {
     super.update(dt);
     this.pop.update(dt);
     this.paper?.update(dt);
+    this.honour(dt);
     this.listen();
   }
 
@@ -509,6 +535,7 @@ export class Table extends Felt {
     for (const { x, y, t: at } of this.flying) s.blit(COIN[Math.floor(at * 12) % 4], x - 4, y - 4);
     this.paper?.draw(s, ui);
     this.sheet?.draw(s, ui);
+    this.drawPrize(s);
   }
 
   /** Dla czytnika ekranu: co na stole i co mówi Bolec. */
@@ -652,7 +679,9 @@ export class Table extends Felt {
   tap(x, y) {
     if (this.sheet?.open) { this.sheet.press(x, y); return; }
     if (this.paper) { this.paper.press(x, y); return; }
-    const what = this.touch(x, y), chatty = this.school && this.joker.here && this.phase !== 'busy';
+    const what = this.touch(x, y);
+    if (what === 'cat') this.seat.ledger.pet();
+    const chatty = this.school && this.joker.here && this.phase !== 'busy';
     if (what === 'dealer') {
       this.whisper = t('dealer.silence');
       this.clock.wait(900).then(() => { if (this.phase !== 'insurance') this.whisper = ''; });

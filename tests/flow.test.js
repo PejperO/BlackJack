@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { STEPS } from '../js/core/trail.js';
-import { cards, total } from '../js/game/deck.js';
+import { cards, stackedDeck, total } from '../js/game/deck.js';
 import { BOOKS, find, language, t } from '../js/i18n/index.js';
+import { Folder } from '../js/scenes/folder.js';
 import { Lesson } from '../js/scenes/lesson.js';
 import { Menu } from '../js/scenes/menu.js';
 import { Splash } from '../js/scenes/splash.js';
@@ -12,7 +13,7 @@ import { Table } from '../js/scenes/table.js';
 import { DEVICES, WIDE } from './devices.js';
 import { Stage, play } from './stage.js';
 
-const SCENES = { splash: Splash, menu: Menu, table: Table, lesson: Lesson, summary: Summary };
+const SCENES = { splash: Splash, menu: Menu, table: Table, lesson: Lesson, summary: Summary, folder: Folder };
 
 /** Przechodzi samouczek: DALEJ, karty z wystawy i ruch pod koroną, co akurat jest. */
 async function study(stage) {
@@ -169,6 +170,8 @@ test('podsumowanie: przewijanie, same błędy, powrót i brak wyjścia poza para
       if (seat.round.phase === 'insurance') seat.insure(false);
       while (seat.playing) seat.act(i % 5 ? seat.advice.best : 'hit');
     }
+    seat.deal(stackedDeck('10♠ 6♥ 9♦ 10♦ 5♣'));
+    seat.act('hit'); // przynajmniej jeden błąd jest zawsze
     stage.start(SCENES, 'summary', {});
     await stage.run(4, { draw: 10 });
     const { scene } = stage;
@@ -188,7 +191,7 @@ test('podsumowanie: przewijanie, same błędy, powrót i brak wyjścia poza para
     await stage.run(2);
     scene.wheel(-1e5);
     const { limit } = scene;
-    while (!stage.can('only')) scene.wheel(40);
+    for (let i = 0; !stage.can('only'); i++) { assert.ok(i < 99, `${device[0]}: nie widać przycisku z samymi błędami, przewinięte ${scene.scroll} z ${scene.limit}`); scene.wheel(40); }
     stage.press('only');
     assert.ok(scene.only && scene.limit <= limit);
     stage.press('only');

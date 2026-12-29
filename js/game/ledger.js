@@ -1,0 +1,151 @@
+/*
+ * Teczka gracza: co się wydarzyło od pierwszej ręki, odznaki i pola ściągi, na których trafiają się błędy.
+ * Obok tego, co wypadło, liczy też, co powinno wypaść przy uczciwej talii, więc każdy może sprawdzić kasyno.
+ */
+import { cards, total } from './deck.js';
+import { rate } from './session.js';
+import { DISGRACE } from './strategy.js';
+
+/** Odznaki w kolejności z teczki. */
+export const BADGES = ['course', 'natural', 'cat', 'finger', 'streak', 'book', 'miracle', 'pair', 'regular', 'comeback', 'rich'];
+/** Progi odznak. */
+export const GOALS = { cat: 21, streak: 5, book: 21, miracle: 0.2, regular: 100, comeback: 2000, rich: 10000 };
+/** Blackjack z dwóch pierwszych kart: 2 · (4/52) · (16/51). */
+const NATURAL = 128 / 2652;
+/** Od tylu rozdań porównanie z teorią ma sens. */
+export const SAMPLE = 50;
+/** Tyle odchyleń od średniej jeszcze nikogo nie powinno dziwić. Dalej trafia raz na sto teczek. */
+const ODD = 3;
+/** Najwyższy dług pola. Jeden błąd to dwa, dobry ruch spłaca jeden. */
+const DEBT = 3;
+/** Tyle punktów wykresu wystarczy na całe życie. Gdy się zapełni, zostaje co drugi. */
+const POINTS = 120;
+
+const COUNTS = [
+  'hands', 'wins', 'pushes', 'losses', 'naturals', 'houses', 'decisions', 'right', 'blunders', 'best', 'run', 'streak', 'clean', 'pets',
+  'broken', 'brokenDue', 'brokenVar', 'landed', 'landedDue', 'landedVar',
+];
+
+/** Dzień z zegara gracza, np. '2026-12-29'. */
+export const today = (date = new Date()) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+const isDay = (text) => /^\d{4}-\d\d-\d\d$/.test(text);
+
+const natural = (text) => { const list = cards(text); return list.length === 2 && total(list).sum === 21; };
+
+export class Ledger {
+  constructor(store) { this.store = store; this.load(); }
+
+  /** Czyta teczkę z zapisu i bierze z niej tylko to, co ma sens. */
+  load() {
+    const saved = this.store.get('ledger') || {};
+    for (const name of COUNTS) this[name] = Number.isFinite(saved[name]) && saved[name] > 0 ? saved[name] : 0;
+    this.since = isDay(saved.since) ? saved.since : null;
+    this.fell = Boolean(saved.fell);
+    this.net = Number.isFinite(saved.net) ? saved.net : 0;
+    // wykres zysku: punkt co tyle rozdań, ile mówi every
+    const drawn = Array.isArray(saved.curve) && saved.curve.length && saved.curve.every(Number.isFinite) && saved.every >= 1;
+    Object.assign(this, drawn ? { curve: saved.curve, every: saved.every } : { curve: [0], every: 1 });
+    this.badges = Object.fromEntries(BADGES.filter((id) => isDay(saved.badges?.[id])).map((id) => [id, saved.badges[id]]));
+    this.unseen = BADGES.filter((id) => this.badges[id] && [saved.unseen].flat().includes(id));
+    this.debts = Object.fromEntries(Object.entries(saved.debts || {}).filter(([field, debt]) => /^\d+$/.test(field) && debt > 0 && debt <= DEBT));
+    this.news = []; // odznaki, których stół jeszcze nie ogłosił
+  }
+
+  toJSON() { const { store, news, ...data } = this; return data; }
+
+  save() { this.store.set({ ledger: this.toJSON() }); }
+
+  /** Czy nikt tu jeszcze nic nie zapisał. */
+  get blank() { return !this.store.get('ledger'); }
+
+  earn(id) {
+    if (this.badges[id]) return;
+    this.badges[id] = today();
+    this.unseen.push(id);
+    this.news.push(id);
+    this.save();
+  }
+
+  /** Dopisuje zakończone rozdanie w postaci z game/seat.js. wealth: ile monet jest teraz w portfelu. */
+  add({ net, dealer, hands, notes }, wealth = 0) {
+    const moves = notes.filter(({ move }) => move !== 'insure' && move !== 'decline'), final = moves.at(-1);
+    this.since ||= today();
+    this.hands++;
+    this.net += net;
+    if (this.hands % this.every === 0) this.curve.push(this.net);
+    if (this.curve.length > POINTS) { this.curve = this.curve.filter((_, i) => i % 2 === 0); this.every *= 2; }
+    this[net > 0 ? 'wins' : net < 0 ? 'losses' : 'pushes']++;
+    this.best = Math.max(this.best, net);
+    if (net) this.run = net > 0 ? this.run + 1 : 0; // remis nie przerywa passy
+    this.streak = Math.max(this.streak, this.run);
+    if (hands.length === 1 && natural(hands[0].cards)) this.naturals++;
+    if (natural(dealer)) this.houses++;
+    // po STAND gracz nic już nie zmieni, więc pokazana szansa musi się zgadzać z tym, ile rąk naprawdę weszło
+    for (const { hand, move, win } of moves) {
+      if (move !== 'stand') continue;
+      this.landedDue += win;
+      this.landedVar += win * (1 - win);
+      if (hands[hand]?.result === 'win') this.landed++;
+    }
+    // tak samo krupier: za dużo ma wtedy, gdy w ogóle gra, czyli gdy gracz nie przebił
+    if ((final?.move === 'stand' || final?.move === 'double') && final.house >= 0 && hands.some(({ result }) => result !== 'bust')) {
+      this.brokenDue += final.house;
+      this.brokenVar += final.house * (1 - final.house);
+      if (total(cards(dealer)).sum > 21) this.broken++;
+    }
+    for (const { grade, field } of notes) {
+      const good = grade === 'good';
+      this.decisions++;
+      if (good) this.right++; else if (grade === 'blunder') this.blunders++;
+      this.clean = good ? this.clean + 1 : 0;
+      if (this.clean >= GOALS.book) this.earn('book');
+      if (field >= 0) this.owe(field, good);
+    }
+    if (hands[0].result === 'blackjack') this.earn('natural');
+    if (hands.length > 1 && hands.every(({ result }) => result === 'win')) this.earn('pair');
+    if (this.run >= GOALS.streak) this.earn('streak');
+    if (net < 0 && moves.some(({ loss }) => loss >= DISGRACE)) this.earn('finger');
+    if (moves.some(({ hand, move, win }) => move !== 'split' && win < GOALS.miracle && hands[hand]?.result === 'win')) this.earn('miracle');
+    if (this.hands >= GOALS.regular) this.earn('regular');
+    if (this.fell && wealth >= GOALS.comeback) this.earn('comeback');
+    if (wealth >= GOALS.rich) this.earn('rich');
+    this.save();
+  }
+
+  /** Błąd zaznacza pole na ściądze, a dwa dobre ruchy w tej samej sytuacji zdejmują znak. */
+  owe(field, good) {
+    const debt = Math.min(DEBT, (this.debts[field] || 0) + (good ? -1 : 2));
+    if (debt > 0) this.debts[field] = debt; else delete this.debts[field];
+  }
+
+  /** Pola, na których najczęściej coś nie wychodzi. */
+  get weak() { return Object.entries(this.debts).sort((a, b) => b[1] - a[1]).map(([field]) => Number(field)); }
+
+  /** Kotka pogłaskana. */
+  pet() { this.pets++; this.save(); if (this.pets >= GOALS.cat) this.earn('cat'); }
+
+  /** Bolec dał zdrapkę ratunkową. Od tej chwili można się odbić od dna. */
+  fall() { this.fell = true; this.save(); }
+
+  /** Teczka przejrzana, żadna odznaka nie jest już nowa. */
+  see() { if (this.unseen.length) { this.unseen = []; this.save(); } }
+
+  /** Jak daleko do odznaki: [ile jest, ile trzeba], a gdy nie ma czego liczyć, null. wealth: ile monet jest w portfelu. */
+  progress(id, wealth = 0) {
+    const have = { cat: this.pets, streak: this.run, book: this.clean, regular: this.hands, rich: wealth, comeback: this.fell ? wealth : undefined }[id];
+    return have === undefined ? null : [Math.min(have, GOALS[id]), GOALS[id]];
+  }
+
+  get accuracy() { return this.decisions ? this.right / this.decisions : 1; }
+
+  get grade() { return rate(this, 30); }
+
+  /** Czy kasyno oszukuje: [co, ile było, ile powinno być, typowa różnica]. */
+  get fair() {
+    const { hands, naturals, houses } = this, due = hands * NATURAL, spread = Math.sqrt(due * (1 - NATURAL));
+    return [['mine', naturals, due, spread], ['house', houses, due, spread], ...['broken', 'landed'].map((name) => [name, this[name], this[`${name}Due`], Math.sqrt(this[`${name}Var`])])];
+  }
+
+  /** Czy któraś liczba odstaje bardziej, niż zwykle potrafi przypadek. */
+  get odd() { return this.fair.some(([, was, due, spread]) => Math.abs(was - due) > ODD * spread + 0.5); }
+}

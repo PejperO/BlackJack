@@ -5,11 +5,11 @@ import { fullLogo } from '../art/brand.js';
 import { drawEyes } from '../art/dealer.js';
 import { logo } from '../art/logo.js';
 import { curtain, illuminate, nightWindow, random, valance, wainscot, wallpaper } from '../art/room.js';
-import { tile } from '../art/ui.js';
+import { iconButton, tile } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
 import { menuQuip } from '../game/coach.js';
-import { find } from '../i18n/index.js';
+import { find, t } from '../i18n/index.js';
 import { C, LIGHTER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { corner } from './corner.js';
@@ -92,6 +92,7 @@ export class Menu {
     at.markHot = fullLogo({ frame: 'g4', ink: 'g5', word: 'i4' });
     at.foot = [portrait ? Math.round((w - at.mark.w) / 2) : w - safe.right - at.mark.w - 8, foot + (portrait ? 1 : 0)];
     at.icons = [w - 4 - safe.right, safe.top + 4];
+    at.shelf = [safe.left + 4, safe.top + 4];
     this.joker.setWidth(at.bubble.width);
   }
 
@@ -121,7 +122,18 @@ export class Menu {
     this.joker.drawSpeech(s, at.bubble, at.joker[1] + 8);
     const [fx, fy] = at.foot, site = ui.button('site', [fx - 5, fy - 4, at.mark.w + 10, 20], find('ui.site'), null, { href: SITE });
     s.shadow(at.mark, fx + 1, fy + 1).blit(site.hot || site.down ? at.markHot : at.mark, fx, fy);
+    this.shelf(s, ui);
     corner(s, ui, this.game, at.icons, { onLanguage: () => { this.candles.blaze(0.5); this.joker.quip({ topic: 'menu.english', mood: 'wink' }); } });
+  }
+
+  /** Lewy górny róg: teczka gracza. Czerwona pieczęć mruga, gdy jest w niej coś nowego. */
+  shelf(s, ui) {
+    const [x, y] = this.at.shelf, fresh = this.game.seat.ledger.unseen.length > 0;
+    const state = ui.button('folder', [x - 4, y - 4, 25, 25], t('folder.openLabel'), () => this.game.go('folder'), { keys: ['t'] });
+    s.blit(iconButton('folder', state), x, y);
+    if (!fresh) return;
+    const up = Math.round(Math.abs(Math.sin(this.game.time * 3)) * 1.4);
+    s.panel(x + 13, y - 2 - up, 7, 7, 'n0', 2).panel(x + 14, y - 1 - up, 5, 5, 'r4', 1).set(x + 15, y - up, 'r5');
   }
 
   sky(s, time) {

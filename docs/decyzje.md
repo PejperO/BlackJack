@@ -7,6 +7,16 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Środkowy palec wyjeżdża z pięści.** Autorowi wyglądał nienaturalnie i dało się go wziąć za wskazujący. Teraz widać grzbiet
   dłoni, po obu stronach zgięte palce, a środkowy jest grubszy i dłuższy. Najpierw wjeżdża sama pięść, potem palec wysuwa się
   z niej jak na korbkę, w rytm terkotu, który już był w dźwięku. Symetria i ruch mówią, o który palec chodzi.
+- **Teczka gracza: jedno miejsce na wszystko, co trwa dłużej niż jedno posiedzenie.** Tester chciał ogólnego bilansu, a podobne
+  gry chwalone są za osiągnięcia. W teczce jest bilans od pierwszej ręki z wykresem, odznaki, pola do poćwiczenia, zasady stołu
+  i kilka zdań o prywatności. Leży w rogu menu i nikomu nie wchodzi w drogę: nową odznakę ogłasza tylko mała plakietka między
+  rozdaniami.
+- **Bilans liczy samą grę, bez zdrapek i prezentów.** Portfel mówi, ile można wydać, a bilans, jak naprawdę idzie z kasynem.
+- **Odznak jest jedenaście i żadna nie wymaga codziennego grania.** Za cierpliwość, dobre ruchy i rzadkie układy, a jedna za ruch
+  tak zły, że Bolcowi zabrakło słów. Seria dni z karą za przerwę zamieniłaby zabijacz czasu w obowiązek.
+- **„Czy kasyno oszukuje?"** Najczęstsza skarga pod grami w blackjacka to ustawione karty. Teczka zestawia, ile czego było, z tym,
+  ile powinno być przy uczciwej talii, więc każdy może to sprawdzić na własnych rękach.
+- **Wykres ma najwyżej 120 punktów.** Gdy się zapełni, zostaje co drugi, więc zapis nie rośnie z liczbą rozegranych rąk.
 
 ## 2026-12-29, przed oficjalnym wydaniem
 

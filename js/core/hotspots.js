@@ -9,7 +9,10 @@ const SLIP = 10;
 const ECHO = 700;
 
 export class Hotspots {
-  /** on: { hover, down, press } wołane przy najechaniu, dotknięciu i zadziałaniu przycisku. voice: element czytany na głos. */
+  /**
+   * on: { hover, down, press } wołane przy najechaniu, dotknięciu i zadziałaniu przycisku, a slide(event) przy dotknięciu
+   * przycisku na przesuwanym papierze; fałsz znaczy, że to dotknięcie ma nic nie kliknąć. voice: element czytany na głos.
+   */
   constructor(root, screen, voice, on = {}) {
     Object.assign(this, { root, screen, voice, on, spots: new Map(), enabled: true, tapped: -ECHO });
     addEventListener('keydown', (event) => {
@@ -29,11 +32,11 @@ export class Hotspots {
 
   begin() { for (const spot of this.spots.values()) spot.used = false; }
 
-  /** href zamienia przycisk w odnośnik do innej strony. */
-  button(id, [x, y, w, h], label, action, { off = false, keys = [], href = '' } = {}) {
+  /** href zamienia przycisk w odnośnik do innej strony. slide: leży na papierze, który można złapać i przesunąć także za ten przycisk. */
+  button(id, [x, y, w, h], label, action, { off = false, keys = [], href = '', slide = false } = {}) {
     let spot = this.spots.get(id);
     if (!spot) {
-      spot = { el: this.create(href), down: false, hot: false, flash: 0, box: '' };
+      spot = { el: this.create(href), down: false, hot: false, flash: 0, box: '', slide };
       this.listen(spot);
       this.root.append(spot.el);
       this.spots.set(id, spot);
@@ -63,17 +66,22 @@ export class Hotspots {
   listen(spot) {
     const { el } = spot;
     el.addEventListener('pointerup', (event) => {
-      if (event.pointerType === 'mouse' || el.href || !spot.down || !this.over(el, event)) return;
+      if (event.pointerType === 'mouse' || el.href || !spot.down || !this.over(spot, event)) return;
       this.tapped = performance.now();
       this.press(spot);
     });
     el.addEventListener('click', (event) => {
       const echo = !el.href && performance.now() - this.tapped < ECHO; // ten palec już zadziałał
-      if (!echo) this.press(spot);
+      if (event.detail && spot.slide && !this.over(spot, event)) event.preventDefault(); // papier pojechał za palcem, więc to nie stuknięcie
+      else if (!echo) this.press(spot);
       // po kliknięciu fokus wraca do gry, żeby skróty z klawiatury działały dalej
       if (event.detail) el.blur();
     });
-    el.addEventListener('pointerdown', () => { spot.down = true; this.on.down?.(); });
+    el.addEventListener('pointerdown', (event) => {
+      spot.down = true;
+      if (spot.slide) spot.from = this.on.slide?.(event) === false ? [Infinity, 0] : [event.clientX, event.clientY];
+      else this.on.down?.();
+    });
     for (const type of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(type, () => { spot.down = false; });
     el.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { spot.hot = true; this.on.hover?.(); } });
     el.addEventListener('pointerleave', () => { spot.hot = false; });
@@ -81,8 +89,9 @@ export class Hotspots {
     el.addEventListener('contextmenu', (event) => event.preventDefault());
   }
 
-  /** Czy palec puścił jeszcze nad przyciskiem. */
-  over(el, { clientX, clientY }) {
+  /** Czy palec puścił jeszcze nad przyciskiem. Przycisk na papierze jedzie razem z palcem, więc tam liczy się, czy palec stał w miejscu. */
+  over({ el, slide, from }, { clientX, clientY }) {
+    if (slide) return Math.hypot(clientX - from[0], clientY - from[1]) < SLIP;
     const { left, right, top, bottom } = el.getBoundingClientRect();
     return clientX > left - SLIP && clientX < right + SLIP && clientY > top - SLIP && clientY < bottom + SLIP;
   }
@@ -96,7 +105,7 @@ export class Hotspots {
   end() {
     let lost = false;
     for (const [id, spot] of this.spots) {
-      if (spot.used) continue;
+      if (spot.used || (spot.slide && spot.down)) continue; // usunięty spod palca przestałby prowadzić papier
       lost ||= spot.el === document.activeElement;
       spot.el.remove();
       this.spots.delete(id);

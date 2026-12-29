@@ -3,12 +3,12 @@
 | Katalog | Co robi |
 | --- | --- |
 | `js/gfx/` | paleta i `Surface`, czyli obraz z indeksów palety, bez dostępu do strony |
-| `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, logo |
+| `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, odznaki, logo |
 | `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece |
 | `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis |
-| `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), zdrapki i głowa Bolca (`coach.js`) |
+| `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
-| `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie, a nad stołem zdrapka i ściąga |
+| `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie i teczka, a nad stołem zdrapka i ściąga |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
 | `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
 | `sw.js` | praca bez internetu |
@@ -29,6 +29,10 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   portfel oraz to, co mówi Bolec.
 - Zdrapka (`scratch.js`) i ściąga (`sheet.js`) to nakładki należące do stołu. Dopóki leżą, stół rysuje się bez przycisków, a pod
   otwartą ściągą nie płynie nawet jego zegar.
+- Podsumowanie i teczka dziedziczą po `Papers` (`papers.js`): papier, przewijanie, Bolec w rogu i przyciski na dole. Papier maluje
+  się raz w `write()`, a to, co da się na nim nacisnąć, teczka trzyma w `spots`.
+- `Ledger` (teczka) ma własny wpis w zapisie i dostaje każde skończone rozdanie od `Seat`. Odznakę daje `earn(id)`: trafia do
+  `news`, skąd ogłasza ją stół, i do `unseen`, od którego świeci kropka w menu.
 - Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan
   `{ hot, down }`, a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu.
 - Scenariusze (rozdanie, wypłata, samouczek) to funkcje `async` czekające na `Clock`. `clock.clear()` porzuca je razem ze sceną:
@@ -55,8 +59,9 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   jest, odpowiada za Escape i Wstecz, a liczbę kroków do menu trzeba wtedy dopisać do `STEPS` w `core/trail.js`.
 - **Plik w `js/`**: po dodaniu albo usunięciu `node tools/modules.mjs`, bo z listy w `index.html` korzysta też praca bez sieci.
   Zapomnianą listę złapie `tests/files.test.js`.
+- **Odznaka**: nazwa w `BADGES` i warunek w `ledger.js`, rysunek w `art/badges.js`, nazwa z opisem w `badges` w obu językach.
 - **Przycisk**: pole dotyku ma mieć co najmniej 26 CSS px i nie zachodzić na sąsiadów, także gdy rysunek jest mniejszy.
-  Pilnuje tego `tests/buttons.test.js` na 28 ekranach. Znak, którego czcionka nie ma, wywraca testy scen.
+  Na papierze, który da się przesuwać, dostaje `slide: true`. Pilnuje tego `tests/buttons.test.js` na 28 ekranach. Znak, którego czcionka nie ma, wywraca testy scen.
 
 ## Wymuszanie sytuacji
 

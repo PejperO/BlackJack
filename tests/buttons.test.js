@@ -1,6 +1,7 @@
 /* Przyciski na wszystkich ekranach: nie wystają, nie nachodzą na siebie i da się w nie trafić palcem. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Folder } from '../js/scenes/folder.js';
 import { Lesson } from '../js/scenes/lesson.js';
 import { Menu } from '../js/scenes/menu.js';
 import { Summary } from '../js/scenes/summary.js';
@@ -66,6 +67,12 @@ for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
       check(table, `${name}, podsumowanie`);
       table.scene.wheel(300);
       check(table, `${name}, podsumowanie przewinięte`);
+
+      table.open(Folder);
+      await table.run(3.5);
+      check(table, `${name}, teczka`);
+      for (let at = 0; at < table.scene.limit; at += 90) { table.scene.wheel(90 / 0.4); check(table, `${name}, teczka przewinięta o ${at + 90}`); }
+      assert.ok(table.can('reset'), `${name}: do końca teczki da się dojechać`);
     }
   });
 }

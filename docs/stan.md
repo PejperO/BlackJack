@@ -24,6 +24,7 @@ testy, potem push.
 - [x] zdrapki: ratunkowa i za 21 rozdań
 - [x] ściąga ze strategią podstawową w Szkółce, otwierana w każdej chwili
 - [x] podsumowanie z oceną, wykresem i przeglądem rąk
+- [x] teczka gracza: bilans od pierwszej ręki, jedenaście odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
 - [x] samouczek w siedmiu scenach
 - [x] dźwięki, muzyka zależna od miejsca i passy, poziomy zmierzone
 - [x] praca bez sieci, ikony, obrazek do udostępniania, README po angielsku, licencja

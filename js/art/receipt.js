@@ -17,6 +17,33 @@ export function strip(w, h, { top = true, bottom = true } = {}) {
   return s;
 }
 
+/** Papier z nagłówkiem, zwykle z nazwą kasyna. */
+export function letterhead(w, h, title = 'PejperO CASINO') {
+  const s = strip(w, h, { bottom: false });
+  small7.center(s, title, w / 2, 9, 'i0');
+  return s.rect(8, 19, w - 16, 1, 'i1');
+}
+
+/** Wiersz rachunku: nazwa, kropki i wartość dosunięta do prawej. */
+export function entry(s, y, label, value, ink = 'n2', right = 118) {
+  const text = String(value), end = right - small7.measure(text);
+  small7.draw(s, label, 9, y, 'n3');
+  small7.draw(s, text, end, y, ink);
+  for (let dot = 12 + small7.measure(label); dot < end - 3; dot += 3) s.set(dot, y + 6, 'i1');
+}
+
+/** Wygrane, remisy i przegrane jako pasek. */
+export function score(s, x, y, { wins, pushes, losses }) {
+  const full = 109, all = Math.max(1, wins + pushes + losses), at = (n) => x + Math.round((n / all) * full);
+  s.rect(x, y, full, 11, 'n2');
+  let sum = 0;
+  for (const [n, color, lit] of [[wins, 'e3', 'e4'], [pushes, 'i0', 'i1'], [losses, 'r3', 'r4']]) {
+    const from = at(sum), wide = at(sum += n) - from, text = String(n);
+    if (n) s.rect(from, y + 1, wide, 9, color).rect(from, y + 1, wide, 1, lit);
+    if (n && wide > small7.measure(text) + 3) small7.center(s, text, from + wide / 2, y + 2, 'i4');
+  }
+}
+
 const SUIT = {
   spade: ['..#..', '.###.', '#####', '#####', '..#..'],
   heart: ['.#.#.', '#####', '#####', '.###.', '..#..'],

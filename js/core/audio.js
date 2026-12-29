@@ -171,6 +171,11 @@ export const SOUNDS = {
   /** Zdmuchnięta i zapalona świeca. */
   puff(a) { a.hiss(900, { to: 220, attack: 0.03, decay: 0.24, gain: 0.26, q: 0.6 }); },
   match(a) { a.hiss(2600, { to: 6200, attack: 0.02, decay: 0.26, gain: 0.16 }); for (let i = 0; i < 5; i++) a.hiss(rand(2000, 5000), { at: 0.12 + i * 0.05, q: 2, decay: 0.01, gain: 0.1 }); },
+  /** Nowa odznaka: medal brzęka o blat i rozbłyska. */
+  award(a) {
+    a.hiss(2100, { decay: 0.03, gain: 0.16 });
+    [5, 7, 9, 12].forEach((step, i) => { a.tone(note(step), { type: 'triangle', at: i * 0.075, decay: i === 3 ? 0.6 : 0.16, gain: 0.1 }); a.tone(note(step + 5), { type: 'sine', at: i * 0.075, decay: 0.3, gain: 0.035 }); });
+  },
   ticket(a) { for (let i = 0; i < 4; i++) a.hiss(rand(3000, 5200), { at: i * 0.05, decay: 0.035, gain: 0.14 }); [0, 2, 4].forEach((step, i) => a.tone(note(step + 5), { type: 'sine', at: 0.16 + i * 0.07, decay: 0.3, gain: 0.07 })); },
   scratch(a, amount = 20) { a.hiss(rand(2600, 4400), { q: 1.4, attack: 0.004, decay: rand(0.025, 0.05), gain: Math.min(0.2, 0.05 + amount * 0.002) }); },
   stamp(a) { a.tone(130, { to: 46, type: 'sine', decay: 0.2, gain: 0.55 }); a.hiss(600, { type: 'lowpass', decay: 0.07, gain: 0.28 }); a.hiss(1700, { decay: 0.06, gain: 0.34 }); a.tone(784, { at: 0.06, decay: 0.4, gain: 0.05 }); },

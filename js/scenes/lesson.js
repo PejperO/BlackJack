@@ -108,6 +108,7 @@ export class Lesson extends Table {
     this.party(true);
     this.shine = Infinity;
     this.tell('finale', 'happy');
+    this.game.seat.ledger.earn('course');
   }
 
   /* ---------- narzędzia scenariusza ---------- */

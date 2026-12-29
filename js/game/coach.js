@@ -110,6 +110,7 @@ export function menuQuip(seat, { first = false, date, random = Math.random } = {
   const time = daytime(date), balance = seat.balance;
   if (first) return { topic: 'menu.first', mood: 'wink' };
   if (seat.playing) return { topic: 'menu.resume', mood: 'smug' };
+  if (seat.ledger.unseen.length && random() < 0.7) return { topic: 'menu.badge', mood: 'happy' };
   if (balance >= 3000 && random() < 0.35) return { topic: 'menu.rich', mood: 'shock', params: { balance: money(balance) } };
   if (balance <= 200 && random() < 0.5) return { topic: 'menu.poor', mood: 'sad' };
   return { topic: time !== 'any' && random() < 0.6 ? `menu.${time}` : 'menu.any', mood: oneOf(['wink', 'happy', 'smug'], random) };
@@ -133,3 +134,5 @@ export function summaryQuip(session) {
 
 /** 12500 -> "12 500" */
 export const money = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
+/** Zysk albo strata ze znakiem: "+1 250", "-50", "0". */
+export const signed = (n) => (n > 0 ? `+${money(n)}` : n < 0 ? `-${money(-n)}` : '0');

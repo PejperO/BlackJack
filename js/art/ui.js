@@ -139,6 +139,16 @@ YYY.RRR.eee
 ...........
 bbb.YYY.RRR
 bbb.YYY.RRR`),
+  folder: icon(`
+.WWWW......
+WYYYYWWWWW.
+WYYYYYYYYYG
+WOOOOOOOOOG
+WYYYYYYYYYG
+WYYYqRRYYYG
+WYYYRRRYYYG
+WYYYYrYYYYG
+.GGGGGGGGG.`),
   clear: icon(`
 WW...WW
 WWW.WWW

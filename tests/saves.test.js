@@ -81,13 +81,13 @@ test('po długiej przerwie zaczyna się nowe posiedzenie, ale przerwana ręka cz
   seat.deal(stackedDeck('10♠ 9♥ 10♦ 8♦'));
   seat.act('stand');
   assert.equal(new Seat(new Store(storage)).session.count, 1, 'chwila przerwy niczego nie zmienia');
-  const fresh = new Seat(new Store(storage), later());
+  const fresh = new Seat(new Store(storage), { now: later() });
   assert.deepEqual([fresh.session.count, fresh.balance, fresh.played], [0, seat.balance, 1], 'monety i licznik zostają');
   assert.ok(!seat.rested);
   seat.store.data.last -= BREAK + 1000;
   assert.ok(seat.rested);
   seat.deal(stackedDeck('10♠ 9♥ 6♦ 8♦'));
-  const waiting = new Seat(new Store(storage), later());
+  const waiting = new Seat(new Store(storage), { now: later() });
   assert.ok(waiting.playing && waiting.session.count === 1);
 });
 

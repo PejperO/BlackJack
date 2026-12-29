@@ -8,6 +8,7 @@ import { store } from './core/store.js';
 import { STEPS, Trail } from './core/trail.js';
 import { Seat, TICKET_EVERY } from './game/seat.js';
 import { language, setLanguage } from './i18n/index.js';
+import { Folder } from './scenes/folder.js';
 import { Lesson } from './scenes/lesson.js';
 import { Menu } from './scenes/menu.js';
 import { Splash } from './scenes/splash.js';
@@ -20,6 +21,7 @@ const ui = new Hotspots(controls, screen, document.getElementById('voice'), {
   hover: () => audio.play('hover'),
   down: () => audio.play('press'),
   press: () => audio.play('click'),
+  slide: (event) => touch(event),
 });
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover) and (pointer: fine)');
 let current, name, last = 0, touched = 0, half, halfKey, stopped = false;
@@ -51,7 +53,7 @@ const game = {
   },
 };
 const SHUT = 0.36;
-const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game) };
+const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game), folder: new Folder(game) };
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
 function prepare(scene) {
@@ -80,7 +82,7 @@ function restage(next = name) {
 function comeBack() {
   if (document.hidden || stopped) return;
   const { stale } = store();
-  if (name === 'table' ? stale || game.seat.rested : stale && name === 'summary') restage();
+  if (stale ? ['table', 'summary', 'folder'].includes(name) : name === 'table' && game.seat.rested) restage();
   else if (stale) { store().read(); game.seat = new Seat(store()); }
 }
 
@@ -176,11 +178,13 @@ for (const type of ['pointerup', 'click', 'keydown']) addEventListener(type, () 
 // najpierw poganianie, potem przycisk: inaczej klawisz ruchu poganiałby animację, którą sam zaczyna
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (!game.change) current.rush?.(); }, { capture: true, passive: true });
 let pressed = false;
-canvas.addEventListener('pointerdown', (event) => {
-  if (game.change || !event.isPrimary) return;
+/** Dotknięcie sceny, wprost na płótnie albo przez przycisk na przesuwanym papierze. Fałsz: niech ten przycisk nie działa. */
+function touch(event) {
+  if (game.change || !event.isPrimary) return false;
   pressed = true;
-  current.tap(...screen.point(event));
-});
+  return current.tap(...screen.point(event));
+}
+canvas.addEventListener('pointerdown', touch);
 addEventListener('pointermove', (event) => {
   touched = performance.now();
   if (pressed && event.isPrimary) for (const step of event.getCoalescedEvents?.() || [event]) current.drag?.(...screen.point(step));
@@ -188,6 +192,9 @@ addEventListener('pointermove', (event) => {
 });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; current.drop?.(); });
 canvas.addEventListener('wheel', (event) => { touched = performance.now(); current.wheel?.(event.deltaY); }, { passive: true });
+/** Klawisze do przewijania papierów. */
+const SCROLL = { ArrowDown: 100, ArrowUp: -100, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 };
+addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) audio.sleep(); else if (audio.ctx) audio.unlock(); });
 for (const type of ['focus', 'pageshow', 'storage']) addEventListener(type, comeBack);

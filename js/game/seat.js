@@ -3,10 +3,11 @@
  * grają całe rozdania bez przeglądarki. Każda zmiana od razu trafia do zapisu, także ręka przerwana w połowie.
  */
 import { freshDeck, spell } from './deck.js';
+import { Ledger } from './ledger.js';
 import { insuranceOdds } from './odds.js';
 import { RULES, Round } from './round.js';
 import { Session } from './session.js';
-import { BLUNDER, CLOSE, advise, judge } from './strategy.js';
+import { BLUNDER, CLOSE, advise, judge, locate } from './strategy.js';
 import { ticket } from './ticket.js';
 
 /** Co tyle rozdań dostaje się zdrapkę. */
@@ -15,8 +16,15 @@ export const TICKET_EVERY = 21;
 export const BREAK = 6 * 3600e3;
 
 export class Seat {
-  constructor(store, now = Date.now()) {
+  constructor(store, { now, ledger = new Ledger(store) } = {}) {
     this.store = store;
+    this.ledger = ledger;
+    this.load(now);
+  }
+
+  /** Bierze z zapisu to, co w nim jest. */
+  load(now = Date.now()) {
+    const { store, ledger } = this;
     const whole = (name, fallback) => { const value = Math.floor(store.get(name)); return value >= 0 && value <= Number.MAX_SAFE_INTEGER ? value : fallback; };
     this.balance = whole('balance', RULES.start);
     this.bet = Math.max(RULES.min, Math.min(RULES.max, Math.floor(whole('bet', 50) / 10) * 10));
@@ -26,7 +34,13 @@ export class Seat {
     this.round = Round.from(store.get('round'));
     this.session = new Session(!this.round && now - whole('last', now) > BREAK ? null : store.get('session'));
     this.view = null;
+    ledger.load();
+    // kto grał, zanim pojawiły się teczki, nie zaczyna od pustej
+    if (ledger.blank) for (const record of this.session.hands) ledger.add(record);
   }
+
+  /** Czyta zapis jeszcze raz, bo mogła go zmienić druga karta z grą. */
+  reload() { this.store.read(); this.load(); }
 
   save() {
     const { balance, bet, played, tickets, notes, round, session } = this;
@@ -38,6 +52,9 @@ export class Seat {
 
   /** Czy od ostatniej ręki minęło tyle czasu, że to już nowe posiedzenie. */
   get rested() { return !this.playing && this.session.count > 0 && Date.now() - this.store.get('last', Date.now()) > BREAK; }
+
+  /** Majątek, który liczy się do odznak. */
+  get wealth() { return this.balance; }
 
   /** Nie ma nawet na najniższą stawkę. */
   get broke() { return !this.playing && this.balance < RULES.min; }
@@ -91,8 +108,11 @@ export class Seat {
 
   act(move) {
     if (!this.options()[move]) throw new Error(`Ruch niedozwolony: ${move}`);
-    const { round, advice } = this, { cards, bet } = round.hand, { loss, grade } = judge(advice, move);
-    this.notes.push({ hand: round.active, cards: spell(cards), move, best: advice.best, loss, grade, win: advice.moves[move].win, top: advice.moves[advice.best].win });
+    const { round, advice } = this, { cards, bet } = round.hand, { loss, grade } = judge(advice, move), { row, column } = locate(cards, round.up, this.options());
+    this.notes.push({
+      hand: round.active, cards: spell(cards), move, best: advice.best, loss, grade, win: advice.moves[move].win, top: advice.moves[advice.best].win,
+      house: advice.dealerBust, field: row * 10 + column,
+    });
     if (move === 'double' || move === 'split') this.balance -= bet;
     return this.after(round.act(move));
   }
@@ -104,10 +124,12 @@ export class Seat {
       this.balance += round.pay;
       this.played++;
       if (this.played % TICKET_EVERY === 0) this.tickets++;
-      this.session.add({
+      const record = {
         bet: round.bet, net: round.net, stake: round.stake, insurance: round.insurance, dealer: spell(round.dealer), notes: this.notes,
         hands: round.hands.map(({ cards, bet, result, doubled }) => ({ cards: spell(cards), bet, result, doubled })),
-      });
+      };
+      this.session.add(record);
+      this.ledger.add(record, this.wealth);
       if (this.balance >= RULES.min) this.bet = Math.min(this.bet, this.limit);
     }
     this.save();
@@ -132,9 +154,18 @@ export class Seat {
   /** Odbiera zdrapkę. */
   claim(kind, amount) {
     if (kind === 'bonus') this.tickets = Math.max(0, this.tickets - 1);
+    else this.ledger.fall();
     this.store.set({ scratch: null });
     this.gift(amount);
   }
 
   newSession() { this.session = new Session(); this.save(); }
+
+  /** Zapomina wszystko oprócz języka, jakby nikt tu jeszcze nie grał. */
+  forget() {
+    const { store } = this, lang = store.get('lang');
+    store.data = {};
+    store.set({ lang });
+    this.load();
+  }
 }

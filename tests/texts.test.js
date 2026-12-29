@@ -64,7 +64,7 @@ test('żadna kwestia przy stole nie zasłania sumy kart gracza', () => {
   for (const device of DEVICES) {
     const { side, playerY, bubble } = tableLayout(screenOf(device));
     if (side) continue; // suma leży wtedy obok kart
-    for (const [lang, { say: { menu, summary, ...table } }] of Object.entries(BOOKS)) {
+    for (const [lang, { say: { menu, summary, folder, ...table } }] of Object.entries(BOOKS)) {
       for (const [path, text] of walk(table)) {
         const top = bubble.bottom - layoutSpeech(filled(text), bubble.width).height - 14;
         assert.ok(top >= playerY + CARD_H + 5, `${device[0]}, ${lang} ${path}: dymek o ${playerY + CARD_H + 5 - top} px za wysoki: ${text}`);
