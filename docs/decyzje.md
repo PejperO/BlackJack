@@ -44,6 +44,9 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   błędzie, a jej ikona mruga, dopóki ktoś jej nie otworzy.
 - **Stosik mieści dziewięć żetonów, nie osiem.** Stawka 490 miała wszystkie żetony dopiero w liczbie, a nie w stosiku. Znalazł to
   losowy gracz z testów.
+- **Serwer do pracy pomija `modulepreload`, a GitHub Pages nie.** Safari po odświeżeniu dalej grało w starą wersję, więc poprawka
+  wyglądała na telefonie, jakby nie działała. Na prawdziwej stronie lista zostaje, bo skraca pierwsze wczytanie, a gracz dostanie
+  nową wersję po ponownym otwarciu karty. Do tego czasu ma cały stary komplet, bo na liście są wszystkie moduły.
 - **Licencja: PolyForm Strict i osobna zgoda na ocenę przy rekrutacji.** Autor chce, żeby można było popatrzeć, uczyć się i odpalić
   grę u siebie, ale nie zarabiać na niej ani wrzucać jej gdzie indziej, nawet z podpisem. Licencje z listy GitHuba (MIT, GPL i reszta)
   na to pozwalają, więc odpadły. Sama PolyForm Strict obejmuje tylko cele niekomercyjne, a rekruter działa dla firmy, stąd

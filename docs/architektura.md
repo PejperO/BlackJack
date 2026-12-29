@@ -84,6 +84,9 @@ bo `history.back()` ze skryptu niczego nie pomija i błędu nie pokaże. Między
 czytać ze strony: w WebKit zaciera to ślad dotknięcia. Chrome sterowany z zewnątrz nie ma przycisku Wstecz, więc jego zasady są
 tylko odwzorowane w `tests/trail.test.js`.
 
+`tools/serve.mjs` podaje stronę bez `modulepreload`, żeby po zmianie w kodzie wystarczyło odświeżyć. Safari trzyma takie moduły
+także po odświeżeniu i nie pyta o nie serwera, dopóki nie zamknie się karty. Test na telefonie potrafi przez to sprawdzać stary kod.
+
 Prawdziwe Safari z iOS jest w symulatorze z Xcode. Gra z komputera ma tam adres `http://localhost:8021`, działają skróty
 z adresu, a etykiety przycisków („Rozdaj za 150") da się odczytać jako tekst. Tego, co zależy od samego urządzenia, czyli
 wibracji, przełącznika wyciszenia i brzmienia głośnika, symulator nie pokaże.

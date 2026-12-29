@@ -23,7 +23,9 @@ createServer(async (request, response) => {
     const file = normalize(join(root, path.endsWith('/') ? path + 'index.html' : path));
     const hidden = file.slice(root.length).split(sep).some((part) => part.startsWith('.'));
     if (!file.startsWith(root) || hidden) throw new Error('poza projektem');
-    const body = await readFile(file);
+    let body = await readFile(file);
+    // moduły z modulepreload Safari trzyma nawet po odświeżeniu, mimo no-store, więc nie byłoby widać zmian w kodzie
+    if (extname(file) === '.html') body = body.toString().replaceAll('rel="modulepreload"', 'rel="module"');
     response.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     response.end(body);
   } catch {
