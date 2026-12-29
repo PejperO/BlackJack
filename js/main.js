@@ -116,7 +116,8 @@ requestAnimationFrame(frame);
 const wake = () => { touched = performance.now(); audio.unlock(); };
 // iPhone uznaje za zgodę na dźwięk dopiero puszczenie palca, stąd kilka zdarzeń
 for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, wake, { passive: true });
-for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (!game.change) current.rush?.(); });
+// najpierw poganianie, potem przycisk: inaczej klawisz ruchu poganiałby animację, którą sam zaczyna
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (!game.change) current.rush?.(); }, { capture: true, passive: true });
 let pressed = false;
 canvas.addEventListener('pointerdown', (event) => {
   if (game.change || !event.isPrimary) return;

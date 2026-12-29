@@ -5,7 +5,8 @@ body { position: fixed; inset: 0; font: 14px/1.4 system-ui, sans-serif; user-sel
 #screen { position: absolute; image-rendering: pixelated; touch-action: none; }
 #controls { position: absolute; }
 #controls > * { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
-#controls > :disabled { cursor: default; }
+/* dotknięcie wyłączonego przycisku trafia w stół, czyli popędza karty */
+#controls > :disabled { pointer-events: none; }
 #controls > :focus-visible { outline: 3px solid #fff2bd; outline-offset: 1px; }
 /* tekst tylko dla czytnika ekranu */
 #voice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
