@@ -10,7 +10,7 @@ import { suitsRow } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring } from '../core/anim.js';
 import { t } from '../i18n/index.js';
-import { LIGHTER } from '../gfx/palette.js';
+import { C, LIGHTER } from '../gfx/palette.js';
 
 export class Splash {
   constructor(game) {
@@ -50,10 +50,10 @@ export class Splash {
     if (age > 0.15) {
       const x = Math.round(cx - logo.w / 2), wide = Math.round(logo.w * Math.min(1, (age - 0.15) / 0.5)), clip = [x, 0, wide, h];
       s.shadow(logo, x + 2, y + 4, { clip }).blit(logo, x, y, { clip });
-      // błysk przechodzi po złocie jak światło przez szparę w kurtynie
+      // błysk przechodzi po złocie jak światło przez szparę w kurtynie; konturów nie rusza
       const sweep = ((time % 4.2) - 0.4) * 170;
       for (let j = 0; j < logo.h; j++) {
-        for (let i = Math.max(0, Math.floor(sweep - j)); i < Math.min(wide, sweep - j + 9); i++) if (logo.px[j * logo.w + i]) s.set(x + i, y + j, LIGHTER[LIGHTER[s.get(x + i, y + j)]]);
+        for (let i = Math.max(0, Math.floor(sweep - j)); i < Math.min(wide, sweep - j + 9); i++) if (logo.px[j * logo.w + i] > C.n5) s.set(x + i, y + j, LIGHTER[LIGHTER[s.get(x + i, y + j)]]);
       }
     }
     if (age > 0.7) small7.center(s, t('ui.presents'), cx, y + logo.h + 6, 'g3');

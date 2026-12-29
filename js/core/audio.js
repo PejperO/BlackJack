@@ -40,7 +40,8 @@ class Sound {
     if (this.mode === 'off' || globalThis.document?.hidden) return;
     if (!this.ctx) {
       const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
-      if (!Context) return;
+      // palec na ekranie to jeszcze nie zgoda, dopiero jego puszczenie
+      if (!Context || globalThis.navigator?.userActivation?.isActive === false) return;
       // na iPhonie: nie przerywaj muzyki z innej aplikacji i słuchaj przełącznika wyciszenia
       try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* starszy system */ }
       this.ctx = new Context();

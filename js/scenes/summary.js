@@ -177,6 +177,8 @@ export class Summary {
     this.joker.update(dt);
     this.candles.update(dt);
     this.fx.update(dt);
+    // przeczytany dymek znika, żeby nie zasłaniał listy
+    if (this.joker.speech && !this.joker.talking && this.joker.quiet > 6) this.joker.hush();
     if (this.held === null && Math.abs(this.speed) > 1) { this.move(this.scroll + this.speed * dt); this.speed *= Math.exp(-dt * 4.2); }
   }
 
@@ -284,7 +286,7 @@ export class Summary {
   /** Strzałka mówi, że niżej jest coś jeszcze. */
   arrow(s, ui, time) {
     const { limit, scroll, stamped } = this;
-    if (!stamped || limit - scroll < 12) return;
+    if (!stamped || limit - scroll < 12 || this.joker.speech) return;
     const box = this.list || this.sheet, x = Math.round(this.list ? box.x + box.w / 2 - 9 : box.x + box.w - 22), y = this.panelY - 25 + Math.round(Math.abs(Math.sin(time * 3)) * -3);
     const state = ui.button('down', [x, this.panelY - 28, 20, 22], t('summary.scroll'), () => { this.speed = 330; }, { keys: ['arrowdown', 'pagedown'] });
     s.blit(plaque(18, 18, { fill: state.hot ? 'r3' : 'r2', edge: 'g3' }), x, y);

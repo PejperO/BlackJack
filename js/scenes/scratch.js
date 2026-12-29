@@ -132,7 +132,7 @@ export class Scratch {
     });
     const mid = x + this.w / 2;
     if (this.result) {
-      const grow = Math.min(1, this.result * 5), sum = gilded(`+${total}`, { scale: 2, depth: 3 });
+      const grow = Math.min(1, this.result * 5), sum = gilded(String(total), { scale: 2, depth: 3 });
       s.blit(sum, mid - sum.w / 2, y + this.sumY - 8 - Math.round((1 - grow) * 14));
     } else {
       const [a, b] = this.fields;

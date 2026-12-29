@@ -10,7 +10,7 @@ import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
 import { menuQuip } from '../game/coach.js';
 import { find } from '../i18n/index.js';
-import { LIGHTER } from '../gfx/palette.js';
+import { C, LIGHTER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { corner } from './corner.js';
 
@@ -153,7 +153,7 @@ export class Menu {
     if (sweep > title.w + 90) return;
     for (let j = 0; j < title.h; j++) {
       for (let i = Math.max(0, Math.floor(sweep - j * 0.7)); i < Math.min(title.w, sweep - j * 0.7 + 11); i++) {
-        if (title.px[j * title.w + i]) s.set(x + i, y + j, LIGHTER[LIGHTER[s.get(x + i, y + j)]]);
+        if (title.px[j * title.w + i] > C.n5) s.set(x + i, y + j, LIGHTER[LIGHTER[s.get(x + i, y + j)]]);
       }
     }
   }

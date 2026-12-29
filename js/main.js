@@ -52,7 +52,7 @@ const game = {
 const SHUT = 0.36;
 const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game) };
 
-/** Tło sceny maluje się dopiero, gdy jest potrzebne. */
+/** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
 function prepare(scene) {
   if (scene.sized === screen.key) return;
   scene.sized = screen.key;
