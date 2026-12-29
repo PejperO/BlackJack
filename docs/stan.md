@@ -2,12 +2,14 @@
 
 Ostatnia aktualizacja: 2026-12-29
 
-**Gra jest skończona i czeka na obejrzenie przez autora.** Wszystko leży na gałęzi `art-style`, nic nie jest wypchnięte.
+**Gra jest skończona, uwagi autora po graniu na telefonie są wprowadzone.** Wszystko leży na gałęzi `art-style`, także na GitHubie.
+Gałąź `main` i GitHub Pages czekają na zgodę autora.
 
 ## Następny krok
 
-1. Uwagi autora po graniu, najlepiej na telefonie: `node tools/serve.mjs --lan` pokaże adres w domowej sieci.
-2. Po jego wyraźnej zgodzie: scalenie do `main`, push, włączenie GitHub Pages w ustawieniach repo (gałąź `main`, katalog główny).
+1. Dokładniejsze testy, które autor odłożył na później: przede wszystkim gest Wstecz od krawędzi przy otwartej ściądze w Safari na
+   iOS (poprawka ma na razie tylko test w Node) i pełne `node tools/browser/check.mjs` po tej poprawce.
+2. Po wyraźnej zgodzie autora: scalenie do `main`, push, włączenie GitHub Pages w ustawieniach repo (gałąź `main`, katalog główny).
 3. Sprawdzenie pod `pejpero.com/BlackJack/`: dźwięk, praca bez sieci, podgląd linku, ikona na ekranie głównym.
 4. Wpis w portfolio: `public/portfolio.json` w repo PejperO.github.io, w obu językach, w stylu pozostałych wpisów.
 

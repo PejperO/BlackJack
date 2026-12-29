@@ -143,6 +143,18 @@ test('ściąga jest tylko w Szkółce, a Wstecz najpierw ją zamyka', async () =
   assert.equal(stage.scene.fold(), false);
 });
 
+test('palec od krawędzi telefonu nie zamyka ściągi, bo to początek gestu Wstecz', async () => {
+  for (const device of [DEVICES[3], DEVICES[12], WIDE[5], WIDE[0]]) {
+    const stage = await sit([], { school: true, device });
+    stage.press('sheet');
+    await stage.run(1);
+    const { scene: { sheet }, screen: { w, h }, game } = stage;
+    for (const x of [0, w - 1]) { stage.scene.tap(x, Math.round(h / 2)); if (game.hover) break; }
+    assert.equal(sheet.open, !game.hover, `${device[0]}: myszą można kliknąć wszędzie obok, palcem nie przy krawędzi`);
+    if (sheet.open) assert.ok(stage.scene.fold() && !sheet.open, `${device[0]}: zamyka ją dopiero samo Wstecz`);
+  }
+});
+
 test('po pierwszym błędzie Bolec raz mówi, gdzie leży ściąga', async () => {
   const hints = find('say.sheet.hint'), hear = async (save) => {
     const stage = await sit(['10♠ 6♥ 9♦ 8♣ K♣', '10♠ 6♥ 9♦ 8♣ K♣'], { ...SCHOOL, ...save }), heard = [];

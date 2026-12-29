@@ -67,6 +67,9 @@ class Game {
   tap(change) { this.browser.tap(); this.trail.touch(this.browser.now); change(); this.settle(); }
 
   back() { this.browser.back(); if (!this.out) this.settle(); }
+
+  /** Gest od krawędzi: przeglądarka oddaje stronie dotknięcie, a dopiero potem cofa. */
+  swipe() { this.tap(() => {}); this.back(); }
 }
 
 for (const name of ['safari', 'chrome']) {
@@ -93,7 +96,7 @@ for (const name of ['safari', 'chrome']) {
         const { scene, sheet, hands } = game, before = `SEED ${seed}: ${road.slice(-8).join(' > ')}`;
         if (chance() < 0.3) { game.settle(pick([2000, 30000])); road.push('przerwa'); continue; }
         if (chance() < 0.55) { game.tap(sheet ? () => { game.sheet = false; } : pick(moves[scene])); road.push(`${game.scene}${game.sheet ? '+ściąga' : ''}`); continue; }
-        game.back();
+        if (chance() < 0.5) game.back(); else game.swipe();
         road.push('WSTECZ');
         if (scene === 'menu') { assert.ok(game.out, `${before}: z menu wychodzi się z gry`); break; }
         assert.ok(!game.out, `${before}: ${scene}${sheet ? ' ze ściągą' : ''}, a Wstecz zamknęło grę`);

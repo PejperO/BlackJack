@@ -36,6 +36,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   gracza, a gra dokładała wpis w odpowiedzi na samo Wstecz. Kto czytał ściągę ponad 10 sekund i cofnął dwa razy, lądował poza grą.
   Teraz wpisy powstają tylko zaraz po dotknięciu, od razu na całą drogę do menu. Sprawdzone w Safari na iOS w symulatorze, strzałką
   i palcem od krawędzi. Dla Chrome na Androidzie jest tylko model jego zasad w testach.
+- **Dotknięcie przy bocznej krawędzi telefonu nie zamyka ściągi.** Gest Wstecz zaczyna się od dotknięcia, które przeglądarka najpierw
+  oddaje stronie. Ściąga brała je za stuknięcie obok karty, zamykała się, a Wstecz cofało jeszcze raz, od razu od stołu.
 - **Ściąga od razu świeci na pole dla ręki na stole**, a palec albo mysz czyta każde inne. Kolory są takie jak na przyciskach,
   a litery dla tych, którzy ich nie odróżniają. Zamiast kasynowych skrótów Dh i Ds pod D jest pasek w kolorze ruchu zapasowego.
 - **Gdy dokładny rachunek przegłosuje tabelę, ściąga mówi to wprost** („Z tymi kartami lepiej STAND"). Zdarza się to na przykład

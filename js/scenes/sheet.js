@@ -14,6 +14,8 @@ import { find, t } from '../i18n/index.js';
 
 const LABEL = 27; // kolumna z nazwami wierszy
 const HEAD = 17, TOP = 12, FOOT = 31, GAP = 3, TITLE = 9, BACK = 29;
+/** Tyle CSS px od bocznej krawędzi telefon może uznać dotknięcie za początek gestu Wstecz. */
+const EDGE = 40;
 /** Przygaszone pole: ciemniejsze, ale tło karty zostaje. */
 const DIM = DARKER.map((to, from) => (from === C.n1 ? from : to));
 
@@ -89,9 +91,14 @@ export class Sheet {
     return row < 0 ? null : { row, column: Math.floor((x - rows[row].x - label) / cw) };
   }
 
+  /**
+   * Stuknięcie obok karty ją chowa, ale nie przy krawędzi telefonu. Gest Wstecz zaczyna się od dotknięcia, które przeglądarka
+   * najpierw oddaje stronie, więc ściąga zamknęłaby się sama, a Wstecz cofnęłoby od razu jeszcze jeden krok.
+   */
   press(px, py) {
-    const [x, y, w, h] = this.at.card;
-    if (px < x || py < y || px > x + w || py > y + h) this.close(); else this.point(px, py);
+    const [x, y, w, h] = this.at.card, { game, screen } = this.table, edge = game.hover ? 0 : EDGE / screen.unit;
+    if (px >= x && py >= y && px <= x + w && py <= y + h) this.point(px, py);
+    else if (px >= edge && px <= screen.w - edge) this.close();
   }
 
   point(px, py) {
