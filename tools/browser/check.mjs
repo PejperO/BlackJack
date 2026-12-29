@@ -48,8 +48,6 @@ async function visit({ page, url, ok, shot }) {
     await page.press(icon);
     ok(`dźwięk: ${mode}`, await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.mode)") === mode);
   }
-  const frames = await page.eval('new Promise((done) => { let n = 0; const start = performance.now(); (function next() { n++; if (performance.now() - start > 1000) done(n); else requestAnimationFrame(next); })(); })');
-  ok(`płynność, ${frames} klatek na sekundę`, frames > 45);
 }
 
 async function thumbs({ page, url, ok }) {
@@ -160,8 +158,7 @@ async function summary({ page, url, ok, shot }) {
   await page.press('tile-wild');
   await page.press('deal');
   await page.until("dev.ui.spots.get('hit')?.off === false");
-  await page.reload();
-  await page.ready();
+  await page.again();
   ok('po przeładowaniu wita kurtyna, a ręka czeka', await page.eval('dev.now()') === 'splash' && await page.eval('dev.game.seat.playing'));
 }
 
@@ -181,8 +178,7 @@ async function shop({ page, url, ok, shot }) {
   ok('sklepik: łapki kupione, a burgund tylko przymierzony', await worn() === 'paws emerald', await worn());
   await page.back();
   await page.scene('menu');
-  await page.reload();
-  await page.ready();
+  await page.again();
   ok('kupiony rewers zostaje po otwarciu gry od nowa', await worn() === 'paws emerald', await worn());
 }
 
@@ -366,6 +362,15 @@ async function update({ page, ok, port }) {
   }
 }
 
+/** Osobno i na końcu, bo przy kilku przeglądarkach naraz mierzyłoby się zajęty procesor, a nie grę. */
+async function smooth({ page, url, ok }) {
+  await page.open(`${url}?go=menu`);
+  await page.scene('menu');
+  await sleep(700);
+  const frames = await page.eval('new Promise((done) => { let n = 0; const start = performance.now(); (function next() { n++; if (performance.now() - start > 1000) done(n); else requestAnimationFrame(next); })(); })');
+  ok(`płynność, ${frames} klatek na sekundę`, frames > 45);
+}
+
 /* ---------- przebieg ---------- */
 
 // najdłuższe, czyli stół i Wstecz, idą osobno, a reszta zestawów trwa mniej więcej tyle co one
@@ -382,7 +387,7 @@ const PORT = 8031, SETS = [
   ['safari', Safari, {}, [retreat]],
   ['safari', Safari, {}, [visit, cheat]],
   ['safari', Safari, {}, [summary, shop]],
-];
+], LAST = [['chrome', Chrome, {}, [smooth]], ['safari', Safari, {}, [smooth]]];
 const names = SETS.map(([name]) => name), only = args.filter((arg) => !names.includes(arg));
 const wanted = args.length > only.length ? args : process.platform === 'darwin' ? ['chrome', 'safari'] : ['chrome'];
 let failed = 0;
@@ -406,11 +411,13 @@ async function run([name, Browser, options, checks, port = PORT], index) {
 }
 
 const picked = ({ name }) => !only.length || only.includes(name);
-const sets = SETS.filter(([name]) => wanted.includes(name)).map((set) => set.with(3, set[3].filter(picked))).filter((set) => set[3].length);
-if (!sets.length) { console.error(`Nie ma takiego sprawdzenia: ${only.join(', ')}`); process.exit(1); }
+const choose = (all) => all.filter(([name]) => wanted.includes(name)).map((set) => set.with(3, set[3].filter(picked))).filter((set) => set[3].length);
+const sets = choose(SETS), last = choose(LAST);
+if (!sets.length && !last.length) { console.error(`Nie ma takiego sprawdzenia: ${only.join(', ')}`); process.exit(1); }
 
 const main = await serve(PORT);
 await Promise.all(sets.map(run));
+await Promise.all(last.map(run));
 main.kill();
 console.log(failed ? `Do poprawy: ${failed}` : 'Wszystko działa.');
 process.exit(failed ? 1 : 0);

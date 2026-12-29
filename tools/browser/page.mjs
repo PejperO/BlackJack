@@ -6,12 +6,15 @@ export class Page {
   async open(url) {
     // sprzątanie na stronie bez gry, bo gra zapisuje się w każdej chwili
     await this.load(new URL('style.css', url).href);
-    await this.eval("localStorage.removeItem('blackjack-save')");
+    await this.eval("['blackjack-save', 'blackjack-said'].forEach((key) => localStorage.removeItem(key))");
     await this.load(url);
     await this.ready();
   }
 
-  ready() { return this.until('typeof dev === "object" && dev.ui.spots.size > 0'); }
+  ready() { return this.until('!window.old && typeof dev === "object" && dev.ui.spots.size > 0'); }
+
+  /** Wczytuje grę jeszcze raz, z tym samym zapisem. Stara strona przez chwilę dalej odpowiada, stąd znacznik. */
+  async again() { await this.eval('window.old = true'); await this.reload(); await this.ready(); }
 
   async until(js, ms = 12000) {
     for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (await this.eval(js)) return;
