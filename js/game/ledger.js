@@ -7,9 +7,9 @@ import { rate } from './session.js';
 import { DISGRACE } from './strategy.js';
 
 /** Odznaki w kolejności z teczki. */
-export const BADGES = ['course', 'natural', 'cat', 'finger', 'streak', 'book', 'miracle', 'pair', 'regular', 'comeback', 'rich'];
-/** Progi odznak. */
-export const GOALS = { cat: 21, streak: 5, book: 21, miracle: 0.2, regular: 100, comeback: 2000, rich: 10000 };
+export const BADGES = ['course', 'natural', 'cat', 'finger', 'streak', 'book', 'miracle', 'pair', 'regular', 'guest', 'comeback', 'rich'];
+/** Progi odznak. guest to zarazem liczba pól na karcie stałego gościa. */
+export const GOALS = { cat: 21, streak: 5, book: 21, miracle: 0.2, regular: 100, guest: 7, comeback: 2000, rich: 10000 };
 /** Blackjack z dwóch pierwszych kart: 2 · (4/52) · (16/51). */
 const NATURAL = 128 / 2652;
 /** Od tylu rozdań porównanie z teorią ma sens. */
@@ -23,7 +23,7 @@ const POINTS = 120;
 
 const COUNTS = [
   'hands', 'wins', 'pushes', 'losses', 'naturals', 'houses', 'decisions', 'right', 'blunders', 'best', 'run', 'streak', 'clean', 'pets',
-  'broken', 'brokenDue', 'brokenVar', 'landed', 'landedDue', 'landedVar',
+  'broken', 'brokenDue', 'brokenVar', 'landed', 'landedDue', 'landedVar', 'visits', 'falls',
 ];
 
 /** Dzień z zegara gracza, np. '2026-12-29'. */
@@ -39,7 +39,8 @@ export class Ledger {
   load() {
     const saved = this.store.get('ledger') || {};
     for (const name of COUNTS) this[name] = Number.isFinite(saved[name]) && saved[name] > 0 ? saved[name] : 0;
-    this.since = isDay(saved.since) ? saved.since : null;
+    // since: pierwsza ręka, visit: ostatnia pieczątka stałego gościa, fallAt: ostatnie bankructwo
+    for (const name of ['since', 'visit', 'fallAt']) this[name] = isDay(saved[name]) ? saved[name] : null;
     this.fell = Boolean(saved.fell);
     this.net = Number.isFinite(saved.net) ? saved.net : 0;
     // wykres zysku: punkt co tyle rozdań, ile mówi every
@@ -124,15 +125,31 @@ export class Ledger {
   /** Kotka pogłaskana. */
   pet() { this.pets++; this.save(); if (this.pets >= GOALS.cat) this.earn('cat'); }
 
+  /** Ile razy dziś Bolec ratował już portfel. */
+  get fallen() { return this.fallAt === today() ? this.falls : 0; }
+
   /** Bolec dał zdrapkę ratunkową. Od tej chwili można się odbić od dna. */
-  fall() { this.fell = true; this.save(); }
+  fall() {
+    Object.assign(this, { falls: this.fallen + 1, fallAt: today(), fell: true });
+    this.save();
+  }
+
+  /** Dzisiejsza wizyta: zwraca numer pola na karcie, od zera. Przerwa niczego nie kasuje, a po pełnej karcie zaczyna się nowa. */
+  sign() {
+    const field = this.visits % GOALS.guest;
+    this.visits++;
+    this.visit = today();
+    this.save();
+    if (field === GOALS.guest - 1) this.earn('guest');
+    return field;
+  }
 
   /** Teczka przejrzana, żadna odznaka nie jest już nowa. */
   see() { if (this.unseen.length) { this.unseen = []; this.save(); } }
 
   /** Jak daleko do odznaki: [ile jest, ile trzeba], a gdy nie ma czego liczyć, null. wealth: ile monet jest w portfelu. */
   progress(id, wealth = 0) {
-    const have = { cat: this.pets, streak: this.run, book: this.clean, regular: this.hands, rich: wealth, comeback: this.fell ? wealth : undefined }[id];
+    const have = { cat: this.pets, streak: this.run, book: this.clean, regular: this.hands, guest: this.visits, rich: wealth, comeback: this.fell ? wealth : undefined }[id];
     return have === undefined ? null : [Math.min(have, GOALS[id]), GOALS[id]];
   }
 

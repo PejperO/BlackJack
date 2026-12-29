@@ -132,6 +132,18 @@ kkkkkk.kLLLLk
     small7.draw(s, '100', 1, 1, 'g5');
     return s;
   })()],
+  // karta stałego gościa z pieczątkami
+  guest: ['b', icon(`
+.kkkkkkkkkkk.
+kLLLLLLLLLLLk
+kLRRLEELYYLLk
+kLRRLEELYYLLk
+kLLLLLLLLLLLk
+kLBBLRRLEELLk
+kLBBLRRLEELLk
+kLLLLLLLLLLLk
+kIIIIIIIIIIIk
+.kkkkkkkkkkk.`)],
   // w dół, a potem do góry
   comeback: ['n', icon(`
 ........FFFFF

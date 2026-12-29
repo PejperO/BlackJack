@@ -21,10 +21,11 @@ testy, potem push.
 - [x] styl v2: świece, mrok, krupier bez twarzy, znak PejperO na rewersach, kurtynie i w stopce
 - [x] stół dopasowany do telefonu: split do czterech rąk, double, ubezpieczenie, wznawianie przerwanej ręki
 - [x] Bolec z 424 kwestiami w każdym języku, przełącznik PL/EN w menu
-- [x] zdrapki: ratunkowa i za 21 rozdań
+- [x] zdrapki: za 21 rozdań, odkładane w stos, i ratunkowe, każda następna tego samego dnia mniejsza
+- [x] karta stałego gościa: bonus przy pierwszym siadaniu każdego dnia, bez kary za przerwę
 - [x] ściąga ze strategią podstawową w Szkółce, otwierana w każdej chwili
 - [x] podsumowanie z oceną, wykresem i przeglądem rąk
-- [x] teczka gracza: bilans od pierwszej ręki, jedenaście odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
+- [x] teczka gracza: bilans od pierwszej ręki, dwanaście odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
 - [x] samouczek w siedmiu scenach
 - [x] dźwięki, muzyka zależna od miejsca i passy, poziomy zmierzone
 - [x] praca bez sieci, ikony, obrazek do udostępniania, README po angielsku, licencja

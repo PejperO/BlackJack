@@ -5,7 +5,7 @@ import { small7 } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
 import { BADGES, GOALS, Ledger, today } from '../js/game/ledger.js';
-import { Seat } from '../js/game/seat.js';
+import { PRIZES, Seat } from '../js/game/seat.js';
 import { BOOKS, find } from '../js/i18n/index.js';
 import { Folder } from '../js/scenes/folder.js';
 import { Menu } from '../js/scenes/menu.js';
@@ -48,6 +48,8 @@ test('passa: remis jej nie przerywa, a przegrana tak', () => {
   assert.deepEqual([at.ledger.run, at.ledger.streak], [1, 3]);
   assert.deepEqual([at.ledger.hands, at.ledger.wins, at.ledger.pushes, at.ledger.losses], [6, 4, 1, 1]);
 });
+
+test('karta stałego gościa ma tyle pól, ile nagród', () => assert.equal(PRIZES.length, GOALS.guest));
 
 test('bilans liczy tylko grę, bez prezentów, a wykres nie rośnie w nieskończoność', () => {
   const at = seat();

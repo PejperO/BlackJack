@@ -3,35 +3,34 @@
  * prawie czyste, odsłania się samo. Zawsze wygrywa, bo to prezent od Bolca, a nie zakład.
  */
 import { royal10, small7 } from '../art/font.js';
-import { Particles } from '../art/fx.js';
 import { gilded } from '../art/logo.js';
 import { foil, paper } from '../art/ticket.js';
-import { button } from '../art/ui.js';
 import { audio } from '../core/audio.js';
-import { Spring } from '../core/anim.js';
 import { TICKET_EVERY } from '../game/seat.js';
 import { t } from '../i18n/index.js';
-import { DARKER } from '../gfx/palette.js';
+import { Slip } from './slip.js';
 
 const DONE = 0.52; // tyle zdrapanej folii odsłania resztę
 const BRUSH = 6;
 
-export class Scratch {
+export class Scratch extends Slip {
+  /** finish(suma, czy od razu drapać następną) */
   constructor(table, kind, finish) {
-    Object.assign(this, { table, kind, finish, age: 0, last: null, auto: 0, busy: true });
+    super(table);
+    Object.assign(this, { kind, finish, last: null, auto: 0 });
     this.ticket = table.seat.scratch(kind);
     this.masks = [null, null, null];
     this.clean = [0, 0, 0];
     this.open = [false, false, false];
     this.flash = [0, 0, 0];
-    this.drop = new Spring(1, { stiffness: 120, damping: 14 });
-    this.drop.target = 0;
-    this.fx = new Particles();
     this.result = 0;
     audio.play('ticket');
   }
 
   get complete() { return this.open.every(Boolean); }
+
+  /** Ile zdrapek czeka w zapasie poza tą. */
+  get left() { return this.kind === 'bonus' ? Math.max(0, this.table.seat.tickets - 1) : 0; }
 
   resize({ w, h, portrait }) {
     const { at } = this.table;
@@ -101,9 +100,7 @@ export class Scratch {
   hurry() { this.auto ||= 0.01; }
 
   update(dt) {
-    this.age += dt;
-    this.drop.update(dt);
-    this.fx.update(dt);
+    super.update(dt);
     this.flash = this.flash.map((v) => Math.max(0, v - dt));
     if (this.result) this.result += dt;
     if (this.auto) {
@@ -112,15 +109,17 @@ export class Scratch {
       if (i >= 0 && i < 3) this.uncover(i);
     }
     // wynik widać co najmniej chwilę, ale szybkie stuknięcie nie przepada
-    if (this.taken && this.result > 0.45) this.finish(this.ticket.total);
+    if (this.taken && this.result > 0.45) this.finish(this.ticket.total, this.taken === 'next');
   }
 
-  draw(s, ui) {
-    const { table, ticket: { fields, total } } = this, { at } = table;
-    s.tint(0, 0, s.w, s.h, DARKER).tint(0, 0, s.w, s.h, DARKER, 0.5);
-    table.drawJoker(s);
-    table.drawSpeech(s);
-    const x = this.x, y = this.y - Math.round(this.drop.value * (this.h + 40)), sub = t(`ticket.${this.kind}`, { n: TICKET_EVERY });
+  get buttons() {
+    if (!this.complete) return [{ id: 'auto', ramp: 'n', label: t('ticket.auto'), act: () => this.hurry() }];
+    const take = { id: 'take', ramp: 'g', label: t('ticket.take', { total: this.ticket.total }), act: () => { this.taken = 'take'; } };
+    return this.left ? [take, { id: 'next', ramp: 'r', label: t('ticket.next'), act: () => { this.taken = 'next'; }, keys: ['z'] }] : [take];
+  }
+
+  paint(s, x, y) {
+    const { table, left, ticket: { fields, total } } = this, sub = left ? t('ticket.left', { n: left }) : t(`ticket.${this.kind}`, { n: TICKET_EVERY });
     const base = paper(this.w, this.h, t('ticket.title'), sub, this.fields);
     s.shadow(base, x + 3, y + 5).blit(base, x, y);
     this.fields.forEach(([fx, fy, w, h], i) => {
@@ -139,16 +138,6 @@ export class Scratch {
       const [a, b] = this.fields;
       royal10.center(s, '+', x + (a[0] + a[2] + b[0]) / 2, y + a[1] + a[3] / 2 - 5, 'g5');
       if (this.age % 1.6 < 1.1) smallHint(s, t(table.game.hover ? 'ticket.mouse' : 'ticket.hint'), mid, y + this.sumY);
-    }
-    this.fx.draw(s);
-    const bw = Math.min(at.content - 12, 168), box = [Math.round(at.cx - bw / 2), at.panelY + 12 + Math.round((at.rows[0] + at.rows[1] - 31) / 2), bw, 31];
-    s.blit(table.rooms.glow[1].crop(0, at.panelY, s.w, s.h - at.panelY), 0, at.panelY);
-    if (this.complete) {
-      const state = ui.button('take', box, t('ticket.take', { total }), () => { this.taken = true; }, { keys: [' ', 'enter'] });
-      s.blit(button({ w: bw, h: 31, ramp: 'g', label: t('ticket.take', { total }), ...state }), box[0], box[1]);
-    } else {
-      const state = ui.button('auto', box, t('ticket.auto'), () => this.hurry(), { keys: [' ', 'enter'] });
-      s.blit(button({ w: bw, h: 31, ramp: 'n', label: t('ticket.auto'), ...state }), box[0], box[1]);
     }
   }
 }

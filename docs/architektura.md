@@ -8,7 +8,7 @@
 | `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis |
 | `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
-| `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie i teczka, a nad stołem zdrapka i ściąga |
+| `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie i teczka, a nad stołem zdrapka, karta gościa i ściąga |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
 | `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
 | `sw.js` | praca bez internetu |
@@ -27,8 +27,11 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   (chowa to). Gdy `busy` jest fałszem, pętla zwalnia do 20 klatek.
 - Stół to `Felt` (sala, karty, efekty) i na nim `Table` (przebieg gry). `Lesson` dziedziczy po `Table` i podmienia tylko talię,
   portfel oraz to, co mówi Bolec.
-- Zdrapka (`scratch.js`) i ściąga (`sheet.js`) to nakładki należące do stołu. Dopóki leżą, stół rysuje się bez przycisków, a pod
-  otwartą ściągą nie płynie nawet jego zegar.
+- Zdrapka (`scratch.js`), karta stałego gościa (`visit.js`) i ściąga (`sheet.js`) to nakładki należące do stołu. Dopóki leżą, stół
+  rysuje się bez przycisków, a pod otwartą ściągą nie płynie nawet jego zegar. Dwie pierwsze dziedziczą po `Slip` (`slip.js`) i leżą
+  w polu `paper` stołu.
+- Monety spoza kart daje zawsze `Seat`: `scratch` i `claim` (zdrapki), `sign` (karta gościa), `gift` (cokolwiek). Portfel zapisuje się
+  od razu, a stół dogania go w `earned()`: lecą monety i rośnie licznik.
 - Podsumowanie i teczka dziedziczą po `Papers` (`papers.js`): papier, przewijanie, Bolec w rogu i przyciski na dole. Papier maluje
   się raz w `write()`, a to, co da się na nim nacisnąć, teczka trzyma w `spots`.
 - `Ledger` (teczka) ma własny wpis w zapisie i dostaje każde skończone rozdanie od `Seat`. Odznakę daje `earn(id)`: trafia do

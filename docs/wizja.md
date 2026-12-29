@@ -79,7 +79,12 @@ Można obstawiać w limitach stołu. Limity są stałe, bo przy nauce zmienianie
 się podwajać i śledzić zyski i straty.
 
 Gdy się skończą, Bolec daje **zdrapkę** na nowy start, a co 21 rozdań drugą za wytrwałość. Zdrapki mają zostać, tylko gracz musi
-rozumieć, kiedy się pojawiają i po co.
+rozumieć, kiedy się pojawiają i po co. Nieużyte odkładają się w stos.
+
+Ma być powód, żeby wracać (bonus za każdy dzień, ogólny bilans, coś do kupienia za monety), i cena za walenie maksa bez
+opamiętania. Ale **nikt nigdy nie dostaje blokady**: kto gra w kolejce, już na coś czeka i ma móc grać dalej.
+
+Całość zostaje statyczna, na darmowym GitHub Pages: bez serwera, bazy danych i kont. Postęp leży w przeglądarce gracza.
 
 ## Licencja
 

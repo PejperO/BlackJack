@@ -269,12 +269,24 @@ export const pl = {
     },
     ticket: {
       rescue: ['Pusto w kieszeni? *Bolec ma zdrapkę.*', 'Kasyno wygrało bitwę. *Drap, gramy dalej.*', 'Nie płacz. *Zdrap.*'],
+      again: ['Drugi raz dziś? *Dostajesz mniej.*', 'Znowu pusto? Ta jest *mniejsza*. Jutro wraca duża.', 'Bolec też ma budżet. *Tniemy koszty.*'],
+      scraps: ['Zostały *drobne*. Graj po 10, jutro dam więcej.', 'Kasa na dziś *wydana*. Na małe stawki starczy.', 'Skarbonka pusta. *Ostatnie grosze* i gramy.'],
+      reserve: ['Pusto? *To teraz zapasy.* Drap.', 'Portfel pusty, ale *masz zdrapki*.', 'Po to się je zbiera. *Drap!*'],
+      stack: ['Kolejna zdrapka. *Masz już {n}.*', 'Zapas rośnie: *{n}*. Na czarną godzinę?', '*{n}* w kieszeni. Drap, kiedy chcesz.'],
       wait: [
         'Co *{n} rozdań* daję zdrapkę. Do tej *jeszcze {left}*.', 'Zdrapka zawsze wygrywa. *Jeszcze {left}* i drapiesz.', 'Dostaniesz ją też, *gdy zbankrutujesz*. Nie polecam.',
         'Za wytrwałość, nie za wygrane. *Jeszcze {left}.*',
       ],
       bonus: ['*{n} rozdań!* Masz zdrapkę. *Stuknij w bilet.*', 'Za wytrwałość. *Stuknij w bilet i drap!*', 'Bilet od Bolca. Nie pytaj skąd, *drap*.'],
       done: ['*+{total}!* Tylko nie na ubezpieczenia.', '*+{total}!* Bierz, zanim się rozmyślę.', '*+{total}!* Wracamy do stołu.'],
+    },
+    visit: {
+      first: ['To twoja *karta gościa*. Pieczątka za każdy dzień u nas.'],
+      next: ['Nowy dzień, *nowa pieczątka*.', 'Miło, że wpadasz. *Podbijamy kartę.*', 'Obecność *odnotowana*. Należy się.', 'Krupier wyciągnął pieczątkę. *Poważna sprawa.*'],
+      back: ['Dawno cię nie było. *Pieczątki nie przepadły.*', 'O, kto wrócił! *Karta czekała.*'],
+      last: ['Ostatnie pole. *Kasyno stawia.*', 'Siódma pieczątka! *Teraz będzie grubo.*'],
+      done: ['*+{total}.* Jutro czeka *{next}*.', '*+{total}* na dobry start. Następnym razem *{next}*.', 'Proszę, *+{total}*. Kolejny dzień to *{next}*.'],
+      full: ['*+{total}* i zdrapka! Karta pełna, *zaczynamy nową*.'],
     },
     menu: {
       first: ['Siema! Jestem *Bolec*. Na co masz *ochotę?*'],
@@ -354,6 +366,7 @@ export const pl = {
     miracle: ['CUD', 'Wygrana, na którą było mniej niż {n}% szans.'],
     pair: ['DWIE PIECZENIE', 'SPLIT, po którym wygrały wszystkie ręce.'],
     regular: ['SETKA', '{n} rozdań. Krzesło zna już twój kształt.'],
+    guest: ['STAŁY GOŚĆ', 'Pełna karta: {n} dni z nami, nie muszą być z rzędu.'],
     comeback: ['FENIKS', 'Od pustej kieszeni do {n} monet.'],
     rich: ['GRUBA RYBA', '{n} monet w portfelu. Krupier się kłania.'],
   },
@@ -364,5 +377,6 @@ export const pl = {
     how: 'Wiersz to ty, kolumna to krupier.', strip: 'Nie da się podwoić? Graj kolor paska.',
     insurance: 'Ubezpieczenie? Nigdy.', never: 'Na dłuższą metę zawsze się traci.',
   },
-  ticket: { title: 'ZDRAPKA', rescue: 'na nowy start', bonus: 'za {n} rozdań', hint: 'drap palcem', mouse: 'drap kursorem', auto: 'ZDRAP ZA MNIE', take: 'BIORĘ {total}', in: 'za {left}', wait: 'Rozdań do następnej zdrapki: {left}' },
+  visit: { title: 'KARTA GOŚCIA', sub: 'jedno pole za każdy dzień' },
+  ticket: { title: 'ZDRAPKA', rescue: 'na nowy start', bonus: 'za {n} rozdań', hint: 'drap palcem', mouse: 'drap kursorem', auto: 'ZDRAP ZA MNIE', take: 'BIORĘ {total}', next: 'DRAP DALEJ', left: 'w zapasie jeszcze {n}', in: 'za {left}', wait: 'Rozdań do następnej zdrapki: {left}' },
 };

@@ -3,7 +3,7 @@
  * grają całe rozdania bez przeglądarki. Każda zmiana od razu trafia do zapisu, także ręka przerwana w połowie.
  */
 import { freshDeck, spell } from './deck.js';
-import { Ledger } from './ledger.js';
+import { Ledger, today } from './ledger.js';
 import { insuranceOdds } from './odds.js';
 import { RULES, Round } from './round.js';
 import { Session } from './session.js';
@@ -12,6 +12,8 @@ import { ticket } from './ticket.js';
 
 /** Co tyle rozdań dostaje się zdrapkę. */
 export const TICKET_EVERY = 21;
+/** Karta stałego gościa: ile monet jest wart każdy kolejny dzień. Z ostatnim polem przychodzi też zdrapka. */
+export const PRIZES = [100, 150, 200, 250, 300, 400, 777];
 /** Po takiej przerwie (w ms) siada się do stołu na nowo, więc podsumowanie dotyczy jednego posiedzenia, a nie całego tygodnia. */
 export const BREAK = 6 * 3600e3;
 
@@ -139,6 +141,17 @@ export class Seat {
   /** Najgorszy ruch zakończonego rozdania: good, slip albo blunder. */
   get worst() { return ['blunder', 'slip'].find((grade) => this.notes.some((note) => note.grade === grade)) || 'good'; }
 
+  /** Czy należy się dzisiejsza pieczątka. Ktoś, kto siada tu pierwszy raz w życiu, najpierw niech zagra. */
+  get due() { return this.played > 0 && !this.playing && this.ledger.visit !== today(); }
+
+  /** Podbija kartę stałego gościa i daje monety. Zwraca numer pola, od zera. */
+  sign() {
+    const field = this.ledger.sign();
+    if (field === PRIZES.length - 1) this.tickets++;
+    this.gift(PRIZES[field]);
+    return field;
+  }
+
   /** Monety spoza gry, np. ze zdrapki. Nie liczą się do wyniku sesji. */
   gift(amount) { this.balance += amount; this.bet = Math.max(RULES.min, Math.min(this.bet, this.limit)); this.save(); }
 
@@ -146,7 +159,7 @@ export class Seat {
   scratch(kind) {
     const saved = this.store.get('scratch');
     if (saved?.kind === kind && saved.fields?.length === 3 && saved.total > 0) return saved;
-    const fresh = ticket(kind);
+    const fresh = ticket(kind, this.ledger.fallen);
     this.store.set({ scratch: fresh });
     return fresh;
   }

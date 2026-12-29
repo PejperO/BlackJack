@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { STEPS } from '../js/core/trail.js';
 import { cards, stackedDeck, total } from '../js/game/deck.js';
+import { today } from '../js/game/ledger.js';
 import { BOOKS, find, language, t } from '../js/i18n/index.js';
 import { Folder } from '../js/scenes/folder.js';
 import { Lesson } from '../js/scenes/lesson.js';
@@ -11,7 +12,7 @@ import { Splash } from '../js/scenes/splash.js';
 import { Summary } from '../js/scenes/summary.js';
 import { Table } from '../js/scenes/table.js';
 import { DEVICES, WIDE } from './devices.js';
-import { Stage, play } from './stage.js';
+import { Stage, calm, play } from './stage.js';
 
 const SCENES = { splash: Splash, menu: Menu, table: Table, lesson: Lesson, summary: Summary, folder: Folder };
 
@@ -59,6 +60,9 @@ test('droga przez całą grę: kurtyna, menu, samouczek, Szkółka, podsumowanie
   assert.equal(stage.name, 'table');
   assert.ok(stage.scene.school, 'wraca do tego samego trybu');
   await stage.run(1);
+  stage.press('visit'); // przy drugim siadaniu gracz poznaje kartę stałego gościa
+  await stage.until((scene) => !scene.paper && calm(scene));
+  assert.equal(seat.ledger.visits, 1);
   stage.press('exit');
   assert.equal(stage.name, 'summary', 'wyjście po zagranych rękach prowadzi przez podsumowanie');
   await stage.run(1);
@@ -73,7 +77,7 @@ test('droga przez całą grę: kurtyna, menu, samouczek, Szkółka, podsumowanie
 });
 
 test('Wstecz: w historii leży tyle wpisów, ile kroków naprawdę dzieli scenę od menu', async () => {
-  const stage = new Stage();
+  const stage = new Stage(undefined, { ledger: { visit: today() } });
   stage.start(SCENES, 'menu');
   for (const [name, Scene] of Object.entries(SCENES)) {
     assert.equal(name in STEPS, 'exit' in Scene.prototype, `${name}: każda scena z wyjściem musi być w STEPS`);

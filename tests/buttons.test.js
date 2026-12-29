@@ -18,6 +18,8 @@ function check(stage, note) {
     assert.ok(x >= safe.left && y >= safe.top && x + bw <= w - safe.right && y + bh <= h - Math.round(safe.bottom * 0.45), `${note}: ${id} [${[x, y, bw, bh]}] poza ekranem ${w}x${h}`);
     assert.ok(Math.min(bw, bh) * unit >= FINGER, `${note}: ${id} ma ${Math.round(Math.min(bw, bh) * unit)} px`);
   }
+  const keys = list.flatMap((spot) => spot.keys);
+  assert.equal(new Set(keys).size, keys.length, `${note}: jeden klawisz robi dwie rzeczy: ${keys.sort().join(' ')}`);
   for (const [i, { id, box: a }] of list.entries()) {
     for (const { id: other, box: b } of list.slice(i + 1)) {
       assert.ok(a[0] >= b[0] + b[2] || b[0] >= a[0] + a[2] || a[1] >= b[1] + b[3] || b[1] >= a[1] + a[3], `${note}: ${id} [${a}] nachodzi na ${other} [${b}]`);
@@ -28,7 +30,7 @@ function check(stage, note) {
 for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
   test(`przyciski, ${kind}`, async () => {
     for (const device of devices) {
-      const [name] = device, save = { device, balance: 123450, tickets: 2 };
+      const [name] = device, save = { device, balance: 123450, tickets: 120 };
       const table = await sit(['10♠ A♥ 9♦ 7♣', '8♠ 6♥ 8♦ 10♦'], { ...save, school: true });
       check(table, `${name}, stawka`);
       await play(table, 'deal');
@@ -48,6 +50,14 @@ for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
       table.press('ticket');
       await table.run(1);
       check(table, `${name}, zdrapka`);
+      table.press('auto');
+      await table.until(({ paper }) => paper.complete);
+      assert.ok(table.can('next'));
+      check(table, `${name}, zdrapka i zapas`);
+
+      const visit = await sit([], { device, played: 5, ledger: {} });
+      check(visit, `${name}, karta gościa`);
+      assert.ok(visit.can('visit'));
 
       const menu = new Stage(device);
       menu.open(Menu);

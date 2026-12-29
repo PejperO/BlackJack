@@ -303,15 +303,21 @@ export class Felt {
     this.cat.draw(s, ...at.shuffler);
   }
 
+  /** Ręce od spodu: ta, którą się teraz gra, leży na wierzchu. */
+  get order() { return [this.dealer, ...this.hands.filter((_, i) => i !== this.active), this.hands[this.active]]; }
+
   drawCards(s) {
-    const { at } = this, time = this.game.time, many = this.hands.length > 1;
+    const { at } = this, time = this.game.time;
     if (this.shine > 0) rays(s, at.cx, (this.exhibit ? this.middle : at.playerY) + CARD_H / 2, time * 0.9, Math.min(1, this.shine * 2) * (at.portrait ? 105 : 125), { bottom: at.panelY });
     this.drawPot(s);
     for (const card of this.gone) card.draw(s, time);
-    const order = [this.dealer, ...this.hands.filter((_, i) => i !== this.active), this.hands[this.active]];
-    for (const hand of order) for (const card of hand.cards) card.draw(s, time);
-    // sumy na wierzchu wszystkich kart
-    for (const hand of order) {
+    for (const hand of this.order) for (const card of hand.cards) card.draw(s, time);
+  }
+
+  /** Sumy i wyniki, na wierzchu wszystkich kart. */
+  drawSums(s) {
+    const { at } = this, many = this.hands.length > 1;
+    for (const hand of this.order) {
       if (!hand.shown) continue;
       const house = hand === this.dealer, side = house ? at.badges === 'side' : at.side && !many;
       // przy kilku rękach suma leży na środku kart, bo niżej stoi Bolec, a po rozliczeniu zamienia się w wynik

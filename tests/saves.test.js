@@ -35,13 +35,14 @@ test('z każdym uszkodzonym zapisem da się przejść menu, stół i podsumowani
     await stage.run(0.6, { draw: 6 });
     stage.game.go('table', { school: true });
     await stage.run(0.5, { draw: 6 });
-    if (stage.scene.paper) {
+    if (stage.can('visit')) stage.press('visit');
+    else if (stage.scene.paper) {
       stage.press('auto');
       await stage.until(({ paper }) => paper.complete);
       stage.press('take');
-      await stage.until(({ paper }) => !paper);
-      await stage.run(2);
     }
+    await stage.until(({ paper }) => !paper);
+    await stage.run(2);
     stage.decks.push('10♠ 9♥ 9♦ 8♦');
     await play(stage, 'deal', 'stand');
     const { balance, bet, played, tickets, session } = stage.game.seat;

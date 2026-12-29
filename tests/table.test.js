@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { restack, worth } from '../js/art/chips.js';
+import { TICKET_ICON, ticketStack } from '../js/art/ticket.js';
 import { Store } from '../js/core/store.js';
-import { Seat } from '../js/game/seat.js';
-import { find } from '../js/i18n/index.js';
+import { PRIZES, Seat } from '../js/game/seat.js';
+import { HELP } from '../js/game/ticket.js';
+import { fill, find } from '../js/i18n/index.js';
 import { Table } from '../js/scenes/table.js';
 import { DEVICES, WIDE } from './devices.js';
 import { calm, play, sit, tidy } from './stage.js';
@@ -283,7 +285,7 @@ test('na co nie stać, tego nie da się kliknąć', async () => {
   assert.deepEqual(['hit', 'stand', 'double', 'split'].map((id) => stage.can(id)), [true, true, false, false]);
 });
 
-test('bankructwo: ratunkowa zdrapka oddaje 1000 monet', async () => {
+test('bankructwo: ratunkowa zdrapka daje nowy start', async () => {
   for (const device of [DEVICES[0], WIDE[1]]) {
     const stage = await sit('10♠ 9♥ 6♦ 8♦', { balance: 50, bet: 50, device });
     await play(stage, 'deal', 'stand');
@@ -296,11 +298,121 @@ test('bankructwo: ratunkowa zdrapka oddaje 1000 monet', async () => {
     await stage.run(0.1);
     assert.ok(stage.scene.paper, 'wynik widać choć przez chwilę');
     await stage.until((scene) => !scene.paper && calm(scene));
-    assert.equal(stage.game.seat.balance, 1000);
+    assert.equal(stage.game.seat.balance, HELP[0]);
     assert.equal(stage.game.seat.session.net, -50);
     tidy(stage);
     await play(stage, 'deal');
   }
+});
+
+test('kolejne bankructwa jednego dnia bolą coraz bardziej, ale grać można zawsze', async () => {
+  const stage = await sit([], { balance: 0 }), { seat } = stage.game, said = [];
+  for (const sum of [...HELP, HELP[2], HELP[2]]) {
+    said.push(['rescue', 'again', 'scraps'].find((topic) => find(`say.ticket.${topic}`).includes(stage.scene.joker.text)));
+    stage.press('auto');
+    await stage.until(({ paper }) => paper.complete);
+    stage.press('take');
+    await stage.until((scene) => !scene.paper && calm(scene));
+    assert.equal(seat.balance, sum);
+    assert.ok(stage.can('deal'), 'od razu można grać dalej');
+    seat.balance = 0;
+    stage.open(Table, {});
+    await stage.run(0.6);
+  }
+  assert.deepEqual(said, ['rescue', 'again', 'scraps', 'scraps', 'scraps']);
+  seat.ledger.fallAt = '2020-01-01';
+  assert.equal(seat.ledger.fallen, 0, 'następnego dnia pomoc jest znowu cała');
+});
+
+test('pusty portfel, ale zapas zdrapek: najpierw idzie zapas', async () => {
+  const stage = await sit([], { balance: 0, tickets: 2 }), { seat } = stage.game;
+  assert.equal(stage.scene.paper.kind, 'bonus');
+  assert.ok(find('say.ticket.reserve').includes(stage.scene.joker.text));
+  stage.press('auto');
+  await stage.until(({ paper }) => paper.complete);
+  stage.press('take');
+  await stage.until((scene) => !scene.paper && calm(scene));
+  assert.deepEqual([seat.tickets, seat.ledger.fallen], [1, 0]);
+  assert.ok(seat.balance >= 40);
+  tidy(stage);
+});
+
+test('zdrapki się odkładają, a zapas drapie się jedną po drugiej', async () => {
+  for (const device of [DEVICES[0], WIDE[0]]) {
+    const stage = await sit('10♠ 9♥ 10♦ 8♦', { played: 20, tickets: 2, device }), { seat } = stage.game;
+    await play(stage, 'deal', 'stand');
+    assert.equal(seat.tickets, 3);
+    assert.ok(find('say.ticket.stack').some((line) => fill(line, { n: 3 }) === stage.scene.joker.text), 'Bolec liczy zapas');
+    let sum = seat.balance;
+    stage.press('ticket');
+    for (let left = 2; left >= 0; left--) {
+      await stage.until(({ paper }) => paper?.age > 0.3);
+      const { paper } = stage.scene;
+      assert.equal(paper.left, left);
+      stage.press('auto');
+      await stage.until(() => paper.complete);
+      sum += paper.ticket.total;
+      assert.equal(stage.can('next'), left > 0, 'następna jest tylko wtedy, gdy coś zostało');
+      stage.press(left ? 'next' : 'take');
+      await stage.until(({ paper: now }) => now !== paper);
+      assert.deepEqual([seat.tickets, seat.balance], [left, sum]);
+    }
+    await stage.until(calm);
+    tidy(stage);
+  }
+});
+
+test('na stosie zdrapek widać ich liczbę, najwyżej 99+', async () => {
+  for (const [tickets, alone] of [[1, true], [2], [99], [100], [5000]]) {
+    const stage = await sit([], { tickets });
+    stage.draw();
+    assert.ok(stage.spots.get('ticket').label.endsWith(`: ${tickets}`));
+    assert.equal(ticketStack(tickets) === TICKET_ICON, Boolean(alone));
+  }
+  assert.equal(ticketStack(100), ticketStack(5000));
+  const { h } = ticketStack(100);
+  for (const device of [...DEVICES, ...WIDE]) {
+    const { at } = (await sit([], { device })).scene;
+    assert.ok(at.ticket[1] + TICKET_ICON.h - h >= at.hud[1] + 21, `${device[0]}: stos nie chowa się pod licznikiem`);
+  }
+});
+
+test('karta stałego gościa: raz dziennie, bez kary za przerwę, a po siedmiu dniach zdrapka', async () => {
+  for (const device of [DEVICES[0], DEVICES[6], WIDE[0]]) {
+    const stage = await sit([], { device, ledger: {}, played: 5, balance: 100 }), { seat } = stage.game;
+    let sum = 100;
+    for (const [i, prize] of [...PRIZES, PRIZES[0]].entries()) {
+      assert.ok(stage.scene.paper, `dzień ${i + 1}`);
+      const topic = ['first', 'back', 'back', 'back', 'back', 'back', 'last', 'back'][i];
+      assert.ok(find(`say.visit.${topic}`).includes(stage.scene.joker.text), `dzień ${i + 1}: ${stage.scene.joker.text}`);
+      if (i % 2) stage.press('visit'); else stage.scene.tap(stage.scene.paper.x + 20, stage.scene.paper.y + 20);
+      sum += prize;
+      assert.equal(seat.balance, sum, 'monety są od razu w portfelu');
+      stage.scene.tap(stage.scene.paper.x + 20, stage.scene.paper.y + 20); // drugie stuknięcie niczego nie dokłada
+      await stage.until((scene) => !scene.paper && calm(scene));
+      tidy(stage, `dzień ${i + 1}`);
+      assert.equal(seat.balance, sum);
+      stage.open(Table, { school: i % 2 === 0 });
+      await stage.run(0.6);
+      assert.ok(!stage.scene.paper, 'tego samego dnia już nie wraca');
+      seat.ledger.visit = '2026-01-01'; // minęło sporo czasu
+      stage.open(Table, {});
+      await stage.run(0.6);
+    }
+    assert.equal(seat.tickets, 1);
+    assert.ok(seat.ledger.badges.guest);
+  }
+});
+
+test('karta gościa nie wchodzi w drogę: ani na pierwszej wizycie, ani w środku ręki', async () => {
+  const fresh = await sit([], { ledger: {}, played: 0 });
+  assert.ok(!fresh.scene.paper, 'kto siada pierwszy raz, od razu gra');
+  const stage = await sit('10♠ 9♥ 6♦ 8♦ 2♣', { played: 3 });
+  await play(stage, 'deal');
+  stage.game.seat.ledger.visit = '2026-01-01';
+  stage.open(Table, {});
+  await stage.run(0.6);
+  assert.ok(!stage.scene.paper && stage.can('hit'), 'przerwana ręka ma pierwszeństwo');
 });
 
 test('bankrut, który wróci do stołu, od razu dostaje zdrapkę', async () => {

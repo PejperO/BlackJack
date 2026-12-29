@@ -6,6 +6,7 @@ import { worth } from '../js/art/chips.js';
 import { Font } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
+import { today } from '../js/game/ledger.js';
 import { Seat } from '../js/game/seat.js';
 import { Surface } from '../js/gfx/surface.js';
 import { setLanguage } from '../js/i18n/index.js';
@@ -130,9 +131,9 @@ export function print({ scene, game: { seat: { store, view, ...seat } } }) {
   return JSON.stringify([seat, scene.phase, scene.shown, scene.pot, scene.clock.time, scene.clock.jobs.size, cards]);
 }
 
-/** Siada do stołu z ułożonymi rozdaniami. */
+/** Siada do stołu z ułożonymi rozdaniami. Karta stałego gościa jest już na dziś podbita, chyba że w zapisie jest inaczej. */
 export async function sit(decks = [], { school = false, device, ...save } = {}) {
-  const stage = new Stage(device, { met: true, asked: true, ...save });
+  const stage = new Stage(device, { met: true, asked: true, ledger: { visit: today() }, ...save });
   stage.decks.push(...[decks].flat());
   stage.open(Table, { school });
   await stage.run(0.6);

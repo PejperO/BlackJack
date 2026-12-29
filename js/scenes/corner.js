@@ -13,7 +13,7 @@ export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('
   let x = right - 19;
   s.blit(iconButton(on ? 'sound' : 'mute', ui.button('sound', reach(x, top, 19, true), t(on ? 'ui.soundOn' : 'ui.soundOff'), () => audio.toggle(), { keys: ['m'] })), x, top);
   x -= 21;
-  s.blit(iconButton(tuned ? 'music' : 'hush', ui.button('music', reach(x, top, 19), t(tuned ? 'ui.musicOn' : 'ui.musicOff'), () => audio.toggleMusic(), { keys: ['n'] })), x, top);
+  s.blit(iconButton(tuned ? 'music' : 'hush', ui.button('music', reach(x, top, 19), t(tuned ? 'ui.musicOn' : 'ui.musicOff'), () => audio.toggleMusic(), { keys: ['g'] })), x, top);
   if (exit) {
     x -= 21;
     s.blit(iconButton('exit', ui.button('exit', reach(x, top, 19), exitLabel, exit, { keys: ['escape'] })), x, top);

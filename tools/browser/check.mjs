@@ -14,6 +14,8 @@ import { sleep } from './page.mjs';
 import { Safari } from './safari.mjs';
 
 const TABLE = 'dev.scenes.table';
+/** Karta stałego gościa na dziś podbita, więc nie kładzie się na stole w środku sprawdzania. */
+const STAMPED = 'dev.game.seat.ledger.sign()';
 const args = process.argv.slice(2), at = args.indexOf('--shots'), shots = at < 0 ? null : resolve(args.splice(at, 2)[1]);
 if (shots) mkdirSync(shots, { recursive: true });
 
@@ -73,23 +75,28 @@ async function table({ page, url, ok, shot }) {
   await page.open(`${url}?go=school&lang=pl&balance=1000&bet=50&played=18`);
   await page.eval("dev.next('8♠ 6♥ 8♦ 10♦ 3♥ K♣ 10♥ 9♠ 5♣', '10♠ A♥ 9♦ 7♣', 'A♠ 9♥ K♦ 7♣')");
   const balance = () => page.eval('dev.game.seat.balance');
+  await sleep(700);
+  await shot('karta gościa');
+  await page.press('visit');
+  await page.settled();
+  ok('karta gościa: pieczątka i 100 monet', await balance() === 1100);
   await page.press('deal');
   await page.press('split');
   await page.press('double');
   await page.press('hit');
   await page.settled();
-  ok('split, double i hit', await balance() === 950);
+  ok('split, double i hit', await balance() === 1050);
   await page.press('deal');
   await page.press('decline');
   await page.press('stand');
   await page.settled();
-  ok('bez ubezpieczenia, wygrana', await balance() === 1000);
+  ok('bez ubezpieczenia, wygrana', await balance() === 1100);
   await page.press('deal');
   await page.until(`${TABLE}.banner?.name === 'natural' || ${TABLE}.phase === 'bet'`);
   await sleep(900);
   await shot('blackjack');
   await page.settled();
-  ok('blackjack płaci 3 do 2', await balance() === 1075);
+  ok('blackjack płaci 3 do 2', await balance() === 1175);
   await page.press('ticket');
   await sleep(700);
   const fields = await page.eval(`(() => { const { x, y, fields } = ${TABLE}.paper, u = dev.screen.unit, box = dev.screen.canvas.getBoundingClientRect(); return fields.map(([fx, fy, w, h]) => [box.x + (x + fx) * u, box.y + (y + fy) * u, w * u, h * u]); })()`);
@@ -99,7 +106,7 @@ async function table({ page, url, ok, shot }) {
   const prize = await page.eval(`${TABLE}.paper.ticket.total`);
   await page.press('take');
   await page.until(`!${TABLE}.paper`);
-  ok('zdrapka zdrapana i wypłacona', await balance() === 1075 + prize);
+  ok('zdrapka zdrapana i wypłacona', await balance() === 1175 + prize);
 }
 
 /** Środek pola ściągi na ekranie. */
@@ -133,6 +140,7 @@ async function cheat({ page, url, ok, shot }) {
 
 async function summary({ page, url, ok, shot }) {
   await page.open(`${url}?go=wild&lang=pl&balance=5000&bet=100`);
+  await page.eval(STAMPED);
   // piętnaście szybkich rąk, żeby było co przewijać
   await page.eval(`(() => { const { seat } = dev.game; for (let i = 0; i < 15; i++) { seat.deal(); if (seat.round.phase === 'insurance') seat.insure(false); while (seat.playing) seat.act(i % 4 ? seat.advice.best : 'hit'); } dev.go('table'); })()`);
   await page.press('sum');
@@ -280,6 +288,7 @@ async function offline({ page, url, ok, port }) {
 async function rescue({ page, url, ok, shot }) {
   const helped = () => page.eval("!document.getElementById('help').hidden");
   await page.open(`${url}?go=wild&lang=pl&balance=1000&bet=50`);
+  await page.eval(STAMPED);
   await page.eval(`(() => { dev.next('10♠ 9♥ 10♦ 8♦'); const { table } = dev.scenes; table.settle = () => { delete table.settle; throw new Error('celowy błąd w rozdaniu'); }; return 1; })()`);
   await page.press('deal');
   await page.press('stand');

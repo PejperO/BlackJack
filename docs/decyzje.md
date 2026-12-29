@@ -15,8 +15,17 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   i kilka zdań o prywatności. Leży w rogu menu i nikomu nie wchodzi w drogę: nową odznakę ogłasza tylko mała plakietka między
   rozdaniami.
 - **Bilans liczy samą grę, bez zdrapek i prezentów.** Portfel mówi, ile można wydać, a bilans, jak naprawdę idzie z kasynem.
-- **Odznak jest jedenaście i żadna nie wymaga codziennego grania.** Za cierpliwość, dobre ruchy i rzadkie układy, a jedna za ruch
+- **Odznak jest dwanaście i żadna nie wymaga grania dzień po dniu.** Za cierpliwość, dobre ruchy i rzadkie układy, a jedna za ruch
   tak zły, że Bolcowi zabrakło słów. Seria dni z karą za przerwę zamieniłaby zabijacz czasu w obowiązek.
+- **Nic nigdy nie blokuje grania.** Tester chciał kary za przegranie wszystkiego, nawet monet dopiero następnego dnia, ale sam
+  zauważył, że ktoś, kto gra w kolejce, już na coś czeka. Karą jest więc coraz mniejsza zdrapka ratunkowa: 500, 300, a potem
+  100 monet, następnego dnia znowu 500. Przy stawce 10 ostatnia starcza na dziesięć rozdań, a kto wali po 500, ma ją na chwilę.
+- **Zdrapki odkładają się w stos.** Co 21 rozdań dochodzi jedna, na ikonie widać liczbę, najwyżej 99+. Po zdrapaniu można od razu
+  wziąć następną. Przy pustym portfelu najpierw idzie zapas, a ratunkowa dopiero wtedy, gdy nic nie zostało.
+- **Karta stałego gościa zamiast serii dni.** Pieczątka i monety przy pierwszym siadaniu każdego dnia, od 100 do 777, a z siódmą
+  także zdrapka. Dni nie muszą być z rzędu, więc przerwa niczego nie zabiera. Kto siada pierwszy raz w życiu, najpierw gra, a kartę
+  poznaje dopiero przy następnym siadaniu. Datę bierzemy z telefonu gracza i nie pilnujemy, czy ktoś jej nie przestawia: gra jest
+  dla niego, nie przeciw niemu.
 - **„Czy kasyno oszukuje?"** Najczęstsza skarga pod grami w blackjacka to ustawione karty. Teczka zestawia, ile czego było, z tym,
   ile powinno być przy uczciwej talii, więc każdy może to sprawdzić na własnych rękach.
 - **Wykres ma najwyżej 120 punktów.** Gdy się zapełni, zostaje co drugi, więc zapis nie rośnie z liczbą rozegranych rąk.

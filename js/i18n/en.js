@@ -225,12 +225,24 @@ export const en = {
     },
     ticket: {
       rescue: ['Empty pockets? *Bolec has a scratch card.*', 'The house won a battle. *Scratch, we play on.*', 'Don\'t cry. *Scratch.*'],
+      again: ['Twice in one day? *You get less.*', 'Empty again? This one is *smaller*. Full size tomorrow.', 'Bolec has a budget too. *Cutting costs.*'],
+      scraps: ['Only *small change* left. Bet 10s, more tomorrow.', 'Today\'s money is *gone*. Enough for small bets.', 'Piggy bank is empty. *Last pennies*, we play on.'],
+      reserve: ['Empty? *Time for your stash.* Scratch.', 'Empty wallet, but *you have scratch cards*.', 'That\'s what they\'re for. *Scratch!*'],
+      stack: ['Another scratch card. *That makes {n}.*', 'The stash grows: *{n}*. For a rainy day?', '*{n}* in your pocket. Scratch whenever.'],
       wait: [
         'A scratch card every *{n} hands*. *{left} to go.*', 'A scratch card always wins. *{left} more* and it\'s yours.', 'You also get one *when you go broke*. Not my advice.',
         'It\'s for playing, not for winning. *{left} to go.*',
       ],
       bonus: ['*{n} hands!* A scratch card for you. *Tap it.*', 'For persistence. *Tap the card and scratch!*', 'A card from Bolec. Don\'t ask, *scratch*.'],
       done: ['*+{total}!* Just not on insurance.', '*+{total}!* Take it before I change my mind.', '*+{total}!* Back to the table.'],
+    },
+    visit: {
+      first: ['Your *guest card*. One stamp for each day you drop by.'],
+      next: ['New day, *new stamp*.', 'Good to see you. *Let\'s stamp that card.*', 'Attendance *noted*. Here\'s your share.', 'The dealer got the stamp out. *Serious business.*'],
+      back: ['Long time no see. *Your stamps are still here.*', 'Look who\'s back! *Your card was waiting.*'],
+      last: ['The last box. *This one\'s on the house.*', 'Stamp number seven! *This will be big.*'],
+      done: ['*+{total}.* Next time it\'s *{next}*.', '*+{total}* to get you going. Another day, *{next}*.', 'There you go, *+{total}*. Next day it\'s *{next}*.'],
+      full: ['*+{total}* and a scratch card! *New card next time.*'],
     },
     menu: {
       first: ['Hey! I\'m *Bolec*. What are you *up for?*'],
@@ -307,6 +319,7 @@ export const en = {
     miracle: ['MIRACLE', 'A win with less than a {n}% chance.'],
     pair: ['TWO BIRDS', 'A SPLIT where every hand won.'],
     regular: ['THE HUNDRED', '{n} hands. The chair knows your shape.'],
+    guest: ['HOUSE GUEST', 'A full card: {n} days with us, not necessarily in a row.'],
     comeback: ['PHOENIX', 'From empty pockets to {n} coins.'],
     rich: ['BIG FISH', '{n} coins in the wallet. The dealer bows.'],
   },
@@ -317,5 +330,6 @@ export const en = {
     how: 'Rows are you, columns the dealer.', strip: 'Can\'t double? Play the strip colour.',
     insurance: 'Insurance? Never.', never: 'It loses money in the long run.',
   },
-  ticket: { title: 'SCRATCH CARD', rescue: 'for a fresh start', bonus: 'for {n} hands', hint: 'scratch with your finger', mouse: 'scratch with the cursor', auto: 'SCRATCH FOR ME', take: 'TAKE {total}', in: 'in {left}', wait: 'Hands until the next scratch card: {left}' },
+  visit: { title: 'GUEST CARD', sub: 'one box for every day here' },
+  ticket: { title: 'SCRATCH CARD', rescue: 'for a fresh start', bonus: 'for {n} hands', hint: 'scratch with your finger', mouse: 'scratch with the cursor', auto: 'SCRATCH FOR ME', take: 'TAKE {total}', next: 'NEXT ONE', left: '{n} more in your stash', in: 'in {left}', wait: 'Hands until the next scratch card: {left}' },
 };

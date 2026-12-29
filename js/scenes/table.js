@@ -6,14 +6,14 @@ import { CARD_H } from '../art/cards.js';
 import { CHIPS, COIN, change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { award } from '../art/badges.js';
-import { TICKET_ICON, ticketSlot } from '../art/ticket.js';
+import { TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
 import { button, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring, ease } from '../core/anim.js';
 import { cameo, hint, insuranceQuip, money, reaction, verdict, welcome } from '../game/coach.js';
 import { spell, total } from '../game/deck.js';
 import { insuranceOdds } from '../game/odds.js';
-import { TICKET_EVERY } from '../game/seat.js';
+import { PRIZES, TICKET_EVERY } from '../game/seat.js';
 import { find, quip, t } from '../i18n/index.js';
 import { DARKER, LIGHTER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
@@ -21,6 +21,7 @@ import { corner } from './corner.js';
 import { Felt, LOOKS, pile, tops } from './felt.js';
 import { Scratch } from './scratch.js';
 import { Sheet } from './sheet.js';
+import { Visit } from './visit.js';
 
 const MOVES = [['hit', 'e', 'h'], ['stand', 'r', 's'], ['double', 'g', 'd'], ['split', 'b', 'p']];
 /** Tyle sekund wisi nad stołem nowa odznaka. */
@@ -56,6 +57,7 @@ export class Table extends Felt {
     this.arrange(true);
     this.stackUp();
     this.jolt = 0; // stosik już leżał, nikt go teraz nie dokłada
+    if (seat.due) { this.visit(); return; }
     if (seat.broke) { this.rescue(); return; }
     if (!school) { if (seat.playing) this.proceed(); return; }
     seat.store.set({ met: true });
@@ -403,26 +405,47 @@ export class Table extends Felt {
     if (seat.broke) { this.clock.wait(500).then(() => this.rescue()); return; }
     if (seat.tickets > 0 && seat.played % TICKET_EVERY === 0) {
       audio.play('ticket');
-      this.speak({ topic: 'ticket.bonus', mood: 'happy', params: { n: TICKET_EVERY } });
+      this.speak(seat.tickets > 1 ? { topic: 'ticket.stack', mood: 'happy', params: { n: seat.tickets } } : { topic: 'ticket.bonus', mood: 'happy', params: { n: TICKET_EVERY } });
     }
   }
 
-  rescue() { this.scratch('rescue'); }
+  /** Pusty portfel: najpierw idą zdrapki z zapasu, a gdy ich nie ma, Bolec daje ratunkową. Każda następna tego samego dnia jest mniejsza. */
+  rescue() {
+    const { tickets, ledger: { fallen } } = this.seat;
+    this.joker.enter();
+    this.joker.quip({ topic: tickets ? 'ticket.reserve' : `ticket.${['rescue', 'again', 'scraps'][Math.min(2, fallen)]}`, mood: tickets || !fallen ? 'wink' : 'sad' });
+    this.scratch(tickets ? 'bonus' : 'rescue');
+  }
 
   scratch(kind) {
     if (this.paper) return;
     this.joker.enter();
-    if (kind === 'rescue') this.joker.quip({ topic: 'ticket.rescue', mood: 'wink' }); else this.joker.hush();
-    this.paper = new Scratch(this, kind, (sum) => {
+    this.lay(new Scratch(this, kind, (sum, next) => {
       this.paper = null;
-      const before = this.shown;
       this.seat.claim(kind, sum);
-      this.shown = before;
-      this.speak({ topic: 'ticket.done', mood: 'happy', params: { total: sum } });
-      this.payout(sum, 12).then(() => this.ante());
-      this.open('bet');
-    });
-    this.paper.resize(this.screen);
+      if (next) { this.settleDown(); this.pop.speed = 90; audio.play('coin', 5); this.scratch(kind); return; }
+      this.earned(sum, { topic: 'ticket.done', mood: 'happy', params: { total: sum } });
+    }));
+  }
+
+  /** Karta stałego gościa, przy pierwszym siadaniu danego dnia. */
+  visit() {
+    const { ledger } = this.seat, { visit, visits } = ledger, away = visit ? (Date.now() - Date.parse(visit)) / 864e5 : 0, last = visits % PRIZES.length === PRIZES.length - 1;
+    this.joker.enter();
+    this.joker.quip({ topic: `visit.${!visits ? 'first' : last ? 'last' : away > 4 ? 'back' : 'next'}`, mood: last ? 'shock' : 'happy' });
+    this.lay(new Visit(this, (field, sum) => {
+      this.paper = null;
+      this.earned(sum, { topic: last ? 'visit.full' : 'visit.done', mood: 'happy', params: { total: sum, next: PRIZES[(field + 1) % PRIZES.length] } });
+    }));
+  }
+
+  lay(paper) { this.paper = paper; paper.resize(this.screen); }
+
+  /** Monety z prezentu są już w portfelu, a teraz lecą do licznika. */
+  earned(sum, line) {
+    this.speak(line);
+    this.payout(sum, 12).then(() => this.ante());
+    this.open('bet');
   }
 
   /* ---------- odznaki ---------- */
@@ -527,6 +550,7 @@ export class Table extends Felt {
     this.drawSlot(s, over);
     this.drawCards(s);
     this.drawTicket(s, over);
+    this.drawSums(s);
     this.drawBeads(s);
     this.drawJoker(s);
     this.drawPanel(s, over);
@@ -577,9 +601,10 @@ export class Table extends Felt {
 
   drawTicket(s, ui) {
     if (!this.seat.tickets || this.phase !== 'bet') return;
-    const [x, y] = this.at.ticket, state = ui.button('ticket', this.ticketBox, `${t('ticket.title')}: ${this.seat.tickets}`, () => { this.settleDown(); this.scratch('bonus'); }, { keys: ['z'] });
-    const time = this.game.time % 2.4, tilt = time < 0.5 ? Math.sin(time * 38) * 6 : 0, art = tilt ? TICKET_ICON.rotated(tilt) : TICKET_ICON;
-    s.shadow(art, x + 1, y + 2).blit(art, x, y - (state.hot ? 2 : 0) + (state.down ? 1 : 0));
+    const { tickets } = this.seat, [x, y] = this.at.ticket, [left, top, w, h] = this.ticketBox, stack = ticketStack(tickets), up = TICKET_ICON.h - stack.h;
+    const state = ui.button('ticket', [left, top, Math.max(w, Math.min(42, stack.w + 3)), h], `${t('ticket.title')}: ${tickets}`, () => { this.settleDown(); this.joker.hush(); this.scratch('bonus'); }, { keys: ['z'] });
+    const time = this.game.time % 2.4, tilt = time < 0.5 ? Math.sin(time * 38) * 6 : 0, art = tilt ? stack.rotated(tilt) : stack;
+    s.shadow(art, x + 1, y + up + 2).blit(art, x, y + up - (state.hot ? 2 : 0) + (state.down ? 1 : 0));
   }
 
   drawHud(s, ui) {

@@ -5,7 +5,7 @@ import { stackedDeck } from '../js/game/deck.js';
 import { RULES } from '../js/game/round.js';
 import { Seat, TICKET_EVERY } from '../js/game/seat.js';
 import { Session } from '../js/game/session.js';
-import { ticket } from '../js/game/ticket.js';
+import { HELP, ticket } from '../js/game/ticket.js';
 
 const sit = (data = {}) => { const store = new Store(memory()); store.set(data); return new Seat(store); };
 const deal = (seat, text) => seat.deal(stackedDeck(text));
@@ -140,9 +140,9 @@ test('zdrapka co 21 rozdań', () => {
   assert.equal(seat.session.count, 42);
 });
 
-test('zdrapki: ratunkowa daje zawsze 1000, zwykła zawsze coś', () => {
+test('zdrapki: ratunkowa jest tego samego dnia coraz mniejsza, a zwykła zawsze coś daje', () => {
   for (let i = 0; i < 500; i++) {
-    assert.equal(ticket('rescue').total, 1000);
+    assert.deepEqual([0, 1, 2, 3, 9].map((fallen) => ticket('rescue', fallen).total), [...HELP, HELP[2], HELP[2]]);
     const { fields: [a, b, times], total } = ticket('bonus');
     assert.equal(total, (a + b) * times);
     assert.ok(total >= 40 && total <= 2000 && total % 10 === 0);

@@ -1,4 +1,5 @@
-/* Zdrapka od Bolca: ikona na stole i duża karta z trzema polami. */
+/* Prezenty od Bolca: zdrapka jako ikona na stole i duża karta z trzema polami, a do tego karta stałego gościa z pieczątkami. */
+import { DARKER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { royal10, small7 } from './font.js';
 import { pip } from './suits.js';
@@ -24,6 +25,33 @@ export const TICKET_ICON = (() => {
   return s;
 })();
 
+/** Zapas zdrapek: jedna na drugiej i liczba w rogu, najwyżej 99+. Pierwsza leży w lewym dolnym rogu rysunku. */
+export function ticketStack(n) {
+  if (n < 2) return TICKET_ICON;
+  const text = n > 99 ? '99+' : String(n), deep = Math.min(3, n) - 1, { w, h } = TICKET_ICON, plate = small7.measure(text) + 7;
+  return cached(`stack|${deep}|${text}`, () => {
+    const s = new Surface(w + deep * 2 + plate - 8, h + deep * 2);
+    for (let i = deep; i >= 0; i--) s.blit(TICKET_ICON, i * 2, s.h - h - i * 2, { map: i ? DARKER : null });
+    s.panel(s.w - plate, 0, plate, 12, 'n0', 2).panel(s.w - plate + 1, 1, plate - 2, 10, 'g4', 1).panel(s.w - plate + 2, 2, plate - 4, 8, 'n1', 0);
+    small7.draw(s, text, s.w - plate + 4, 3, 'g5');
+    return s;
+  });
+}
+
+/** Tusz na karcie stałego gościa: każdy znak karciany ma swój. */
+const INKS = [['spade', 'n3'], ['heart', 'r3'], ['club', 'e3'], ['diamond', 'b3']];
+
+/** Pieczątka 21x21 ze znakiem karcianym, przybita trochę krzywo i nie wszędzie dociśnięta. */
+export function seal(i) {
+  return cached(`seal|${i}`, () => {
+    const s = new Surface(21, 21), [suit, ink] = INKS[i % 4];
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { const r = Math.hypot(x - 10, y - 10); if ((r <= 10.2 && r > 8.5) || (r <= 7.4 && r > 6.6 && (x + y) % 2)) s.set(x, y, ink); }
+    s.blit(pip(suit, ink), 7, 7);
+    for (let n = 0; n < 9; n++) s.set((n * 7 + i * 5) % 21, (n * 11 + i * 3) % 21, 0);
+    return s.rotated([-12, 9, -6, 14, -9, 7, -4][i % 7]);
+  });
+}
+
 /** Miejsce na następną zdrapkę: ile rozdań zostało, a pod spodem pasek. felt: nadruk na suknie, inaczej tabliczka na ścianie. */
 export function ticketSlot(text, part, felt) {
   const w = TICKET_ICON.w + 2, { h } = TICKET_ICON, full = Math.round((w - 6) * part), [edge, back, rail, ink] = felt ? ['e4', 'e0', 'e2', 'e5'] : ['n4', 'n0', 'n2', 'i1'];
@@ -48,21 +76,21 @@ export function foil(w, h, seed = 0) {
   });
 }
 
-/** Karta zdrapki z pustymi polami; fields: [x, y, w, h] względem karty. */
-export function paper(w, h, title, sub, fields) {
-  return cached(`ticket|${w}|${h}|${title}|${sub}`, () => {
+/** Karta z pustymi polami; fields: [x, y, w, h] względem karty, ramp: kolor tła. */
+export function paper(w, h, title, sub, fields, ramp = 'r') {
+  return cached(`ticket|${w}|${h}|${title}|${sub}|${ramp}`, () => {
     const s = new Surface(w, h);
     s.panel(0, 0, w, h, 'n0', 4).panel(1, 1, w - 2, h - 2, 'g2', 3).panel(1, 1, w - 3, h - 3, 'g4', 3).panel(3, 3, w - 6, h - 6, 'n0', 2);
     for (let y = 4; y < h - 4; y++) {
       for (let x = 4; x < w - 4; x++) {
         const u = (x + y) % 10, v = (((x - y) % 10) + 10) % 10;
-        s.set(x, y, u === 0 && v === 0 ? 'g1' : u === 0 || v === 0 ? 'r1' : 'r2');
+        s.set(x, y, u === 0 && v === 0 ? 'g1' : ramp + (u === 0 || v === 0 ? 1 : 2));
       }
     }
     // perforacja na bokach
     for (let y = 9; y < h - 8; y += 7) for (const x of [0, w - 3]) s.rect(x, y, 3, 3, 0);
     for (let y = 8; y < h - 8; y += 7) { s.rect(3, y, 1, 5, 'n0').rect(w - 4, y, 1, 5, 'n0'); }
-    s.panel(12, 7, w - 24, 23, 'n0', 2).panel(13, 8, w - 26, 21, 'r0', 1);
+    s.panel(12, 7, w - 24, 23, 'n0', 2).panel(13, 8, w - 26, 21, ramp + 0, 1);
     s.blit(STAR, 18, 12).blit(STAR, w - 25, 12);
     royal10.center(s, title, w / 2, 11, 'n0');
     royal10.center(s, title, w / 2, 10, 'g4');
