@@ -11,7 +11,8 @@ English.
 - **Play it wild:** the plain casino game with no hints. Bolec only drops by when you do something outrageous or get
   outrageously lucky.
 - **Training:** every move shows its exact chance of winning, the cards show the risk of going bust, and Bolec says what
-  he would do, and then what he thinks of what you did.
+  he would do, and then what he thinks of what you did. A cheat sheet with the whole strategy is one tap away. It lights
+  up the field for the hand you are holding, and the game waits underneath.
 - **Blackjack 101:** a two-minute course for people who have never played, at the real table with a stacked deck.
 
 After a session you get a casino receipt: a grade, the share of right moves, what the mistakes cost, how much of it was

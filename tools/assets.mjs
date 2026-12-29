@@ -76,7 +76,7 @@ async function natural(options) {
 // obrazek przy linku w komunikatorze: 1200x630, sam stół bez przycisków
 const wide = await natural({ school: true, device: ['og', 1200, 768, 1] });
 wide.scene.joker.hush();
-wide.scene.drawHud = () => {};
+wide.scene.drawHud = wide.scene.drawSlot = () => {};
 const og = wide.draw().crop(0, 0, 400, 210), mark = fullLogo({ frame: 'g3', ink: 'g4', word: 'i3' });
 og.shadow(mark, 400 - mark.w - 7, 210 - mark.h - 5).blit(mark, 400 - mark.w - 8, 210 - mark.h - 6);
 savePNG(file('images/og.png'), og, 3);

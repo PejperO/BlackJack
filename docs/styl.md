@@ -28,7 +28,7 @@ nimi. Karty zawsze na środku ekranu.
 ## Postacie
 
 - **Bolec**: czapka z trzema rogami i dzwonkami, które bujają się na sprężynach, złota grzywka, serduszko na policzku. Miny:
-  idle, smug, happy, wink, shock, angry, sad. W pionie wychyla się z lewej, w menu z prawej.
+  idle, smug, happy, wink, shock, angry, sad, a ze środkowym palcem rude i cheeky. W pionie wychyla się z lewej, w menu z prawej.
 - **Krupier**: cień w cylindrze, widać tylko oczy. Nigdy nie mówi, czasem mruga.
 - **Talia**: ruda kotka na szuflerze. Śpi, tasuje, mruczy po dotknięciu.
 

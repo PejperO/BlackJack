@@ -124,6 +124,12 @@ export class Stage {
 /** Karty leżą, wynik rozliczony, stawka znowu na stole, można rozdawać. */
 export const calm = ({ phase, clock, counted, onTable }) => phase === 'bet' && !clock.busy && counted === onTable;
 
+/** Odcisk gry: portfel, talia, ręka, karty na stole i animacje w pół drogi. Taki sam znaczy, że nic się nie ruszyło. */
+export function print({ scene, game: { seat: { store, view, ...seat } } }) {
+  const cards = scene.piles.map((hand) => [hand.shown, hand.cards.map(({ turn, x, y }) => [turn, x.value, y.value])]);
+  return JSON.stringify([seat, scene.phase, scene.shown, scene.pot, scene.clock.time, scene.clock.jobs.size, cards]);
+}
+
 /** Siada do stołu z ułożonymi rozdaniami. */
 export async function sit(decks = [], { school = false, device, ...save } = {}) {
   const stage = new Stage(device, { met: true, asked: true, ...save });

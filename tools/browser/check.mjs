@@ -99,6 +99,35 @@ async function table({ page, url, ok, shot }) {
   ok('zdrapka zdrapana i wypłacona', await balance() === 1075 + prize);
 }
 
+/** Środek pola ściągi na ekranie. */
+const field = (page, row, column) => page.eval(`(() => {
+  const { card, rows, cw, rh, label } = ${TABLE}.sheet.at, u = dev.screen.unit, box = dev.screen.canvas.getBoundingClientRect();
+  return [box.x + (card[0] + rows[${row}].x + label + cw * ${column + 0.5}) * u, box.y + (card[1] + rows[${row}].y + rh / 2) * u];
+})()`);
+
+async function cheat({ page, url, ok, shot }) {
+  const read = () => page.eval(`${TABLE}.sheet.spoken`);
+  await page.open(`${url}?go=school&lang=pl&balance=1000&bet=50`);
+  await page.eval("dev.next('10♠ 10♥ 6♦ 7♣ 5♣')");
+  await page.press('deal');
+  await page.until(`${TABLE}.phase === 'play'`);
+  await page.press('sheet');
+  await page.until(`${TABLE}.sheet && !${TABLE}.sheet.moving`);
+  await shot('ściąga');
+  ok('ściąga pokazuje rękę ze stołu', /Masz 16, krupier 10: HIT/.test(await read()), await read());
+  await page.swipe(...await field(page, 2, 2), ...await field(page, 16, 5));
+  ok('ściąga czyta pole pod palcem', /Masz 8\+8, krupier 7: SPLIT/.test(await read()), await read());
+  await page.eval('history.back()');
+  await page.until(`!${TABLE}.sheet`);
+  ok('Wstecz chowa ściągę, a nie stół', await page.eval(`dev.now() === 'table' && ${TABLE}.phase === 'play' && history.state?.inside === true`));
+  await page.press('hit');
+  await page.settled();
+  ok('ręka spod ściągi gra dalej', await page.eval('dev.game.seat.balance') === 1050);
+  await page.eval('history.back()');
+  await page.scene('summary');
+  ok('drugie Wstecz odchodzi od stołu', true);
+}
+
 async function summary({ page, url, ok, shot }) {
   await page.open(`${url}?go=wild&lang=pl&balance=5000&bet=100`);
   // piętnaście szybkich rąk, żeby było co przewijać
@@ -171,6 +200,15 @@ async function keyboard({ page, url, ok, shot }) {
   await page.until("dev.ui.spots.get('hit')?.off === false");
   await sleep(400);
   await shot('laptop');
+  await page.key('t');
+  await page.until(`${TABLE}.sheet && !${TABLE}.sheet.moving`);
+  await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: (await field(page, 3, 9))[0], y: (await field(page, 3, 9))[1], button: 'none' });
+  await sleep(150);
+  ok('mysz czyta ściągę bez klikania', /Masz 11, krupier A: DOUBLE/.test(await page.eval(`${TABLE}.sheet.spoken`)));
+  await shot('ściąga na laptopie');
+  await page.key('Escape');
+  await page.until(`!${TABLE}.sheet`);
+  ok('Escape chowa ściągę, a nie stół', await page.eval('dev.now()') === 'table');
   await page.key('h');
   await page.until(`${TABLE}.phase === 'bet' && !${TABLE}.clock.busy`);
   ok('H dobiera na 21', await page.eval('dev.game.seat.balance') === 1080);
@@ -212,10 +250,10 @@ async function offline({ page, url, ok, port }) {
 
 const PORT = 8031, SETS = [
   ['chrome', Chrome, {}, [visit, thumbs, table]],
-  ['chrome', Chrome, {}, [summary, rotation]],
+  ['chrome', Chrome, {}, [cheat, summary, rotation]],
   ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
-  ['safari', Safari, {}, [visit, table, summary]],
+  ['safari', Safari, {}, [visit, table, cheat, summary]],
 ];
 const wanted = args.length ? args : process.platform === 'darwin' ? ['chrome', 'safari'] : ['chrome'];
 let failed = 0;

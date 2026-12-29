@@ -36,7 +36,8 @@ siedmiu talii i liczenia kart.
 ## Bolec
 
 Joker ma na imię **Bolec**. Siedzi z boku, gada w dymkach i ma mieć **bogato** dialogów, żeby się nie powtarzał. Ton: motywuje,
-trochę przeszkadza i trashtalkuje, a przy okazji uczy. Miły dla oka, wychyla się zza krawędzi ekranu.
+trochę przeszkadza i trashtalkuje, a przy okazji uczy. Miły dla oka, wychyla się zza krawędzi ekranu. Na wyjątkowe okazje ma
+środkowy palec.
 
 ## Ekran powitalny
 
@@ -62,6 +63,9 @@ Bolec w dymkach:
 - po dobrym ruchu, który nie wszedł: „uuaa, nie pykło, ale statystyka mówi, że zrobiłeś dobrze",
 - po słabym ruchu, który wszedł: „udało się, ale ruch zły, czyste szczęście, mimo wygranej to nieładnie".
 
+W każdej chwili można otworzyć **ściągę**, czyli tabelę strategii podstawowej „co kiedy". Wysuwa się nad stół, gra pod spodem
+ciemnieje i czeka, a po zamknięciu wraca się do tego samego miejsca.
+
 Uczy procentów na żywioł, w trakcie gry. Wyjście przyciskiem **Podsumuj**: szybka ocena, czy grało się dobrze, czy źle,
 i jak to wyszło matematycznie.
 
@@ -73,6 +77,14 @@ Szybki tutorial dla niewtajemniczonych: o co chodzi w blackjacku. Krótki, efekt
 
 Można obstawiać w limitach stołu. Limity są stałe, bo przy nauce zmienianie ich nie ma sensu. Monety są po to, żeby dało
 się podwajać i śledzić zyski i straty.
+
+Gdy się skończą, Bolec daje **zdrapkę** na nowy start, a co 21 rozdań drugą za wytrwałość. Zdrapki mają zostać, tylko gracz musi
+rozumieć, kiedy się pojawiają i po co.
+
+## Licencja
+
+To ma być zabawa. Wolno popatrzeć, zainspirować się i sklonować grę do siebie, także przy rekrutacji. Nie wolno na niej zarabiać
+ani wrzucać jej gdzie indziej, nawet z podpisem autora.
 
 ## Jak pracujemy
 

@@ -28,6 +28,18 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Zdrapki tłumaczą się same.** Autor nie wiedział, kiedy się pojawiają i po co są. Między rozdaniami w miejscu biletu widać
   teraz, za ile rozdań będzie następny („za 7"), a po stuknięciu Bolec mówi resztę. Sam złoty pasek pod licznikiem monet nikomu
   nic nie mówił. Gdy bilet już leży, Bolec każe w niego stuknąć.
+- **Ściąga w Szkółce mieści się na jednym ekranie**, bez zakładek i przewijania: 23 wiersze, bo sąsiednie sumy grane tak samo są
+  sklejone. Budują ją te same tabele, z których radzi Bolec (`SHEET` w `strategy.js`), więc nie mogą się rozjechać.
+- **Pod ściągą gra stoi w miejscu**, nawet z kartą w powietrzu. Dlatego można ją otworzyć w każdej chwili, a wraca się do dokładnie
+  tego samego ruchu. Wstecz na telefonie najpierw chowa ściągę, dopiero potem odchodzi od stołu.
+- **Ściąga od razu świeci na pole dla ręki na stole**, a palec albo mysz czyta każde inne. Kolory są takie jak na przyciskach,
+  a litery dla tych, którzy ich nie odróżniają. Zamiast kasynowych skrótów Dh i Ds pod D jest pasek w kolorze ruchu zapasowego.
+- **Gdy dokładny rachunek przegłosuje tabelę, ściąga mówi to wprost** („Z tymi kartami lepiej STAND"). Zdarza się to na przykład
+  przy szesnastce z małych kart przeciw dyszce i bez wyjaśnienia wyglądałoby na błąd.
+- **Na żywioł ściągi nie ma**, bo to gra bez podpowiedzi, a w samouczku byłaby za wcześnie. Bolec wspomina o niej raz, po pierwszym
+  błędzie, a jej ikona mruga, dopóki ktoś jej nie otworzy.
+- **Stosik mieści dziewięć żetonów, nie osiem.** Stawka 490 miała wszystkie żetony dopiero w liczbie, a nie w stosiku. Znalazł to
+  losowy gracz z testów.
 - **Licencja: PolyForm Strict i osobna zgoda na ocenę przy rekrutacji.** Autor chce, żeby można było popatrzeć, uczyć się i odpalić
   grę u siebie, ale nie zarabiać na niej ani wrzucać jej gdzie indziej, nawet z podpisem. Licencje z listy GitHuba (MIT, GPL i reszta)
   na to pozwalają, więc odpadły. Sama PolyForm Strict obejmuje tylko cele niekomercyjne, a rekruter działa dla firmy, stąd

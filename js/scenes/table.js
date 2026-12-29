@@ -19,6 +19,7 @@ import { Surface } from '../gfx/surface.js';
 import { corner } from './corner.js';
 import { Felt, LOOKS, pile, tops } from './felt.js';
 import { Scratch } from './scratch.js';
+import { Sheet } from './sheet.js';
 
 const MOVES = [['hit', 'e', 'h'], ['stand', 'r', 's'], ['double', 'g', 'd'], ['split', 'b', 'p']];
 const MUTE = { button: () => ({ hot: false, down: false }), announce() {} };
@@ -36,14 +37,14 @@ export class Table extends Felt {
 
   get seat() { return this.game.seat; }
 
-  get busy() { return super.busy || this.pop.moving || this.flying.size > 0 || Boolean(this.paper?.busy); }
+  get busy() { return super.busy || this.pop.moving || this.flying.size > 0 || Boolean(this.paper?.busy || this.sheet?.moving); }
 
   enter({ school = false, graduate = false } = {}) {
     const { seat } = this, first = !seat.store.get('met');
     this.settleDown();
     this.clean();
     this.candles.light();
-    Object.assign(this, { school, paper: null, tip: null, aside: false, keep: false, asked: 0 });
+    Object.assign(this, { school, paper: null, sheet: null, tip: null, aside: false, keep: false, asked: 0, lost: false, hinted: false, joked: false });
     this.joker.vanish();
     this.open('bet');
     const hello = graduate ? { topic: 'welcome.graduate', mood: 'happy' } : welcome(seat, { first });
@@ -99,7 +100,7 @@ export class Table extends Felt {
   warm() { audio.scene('table', Math.max(0, Math.min(3, this.seat.session.streak - 1))); }
 
   /** Dotknięcie w trakcie rozdawania przyspiesza karty. */
-  rush() { if (this.phase === 'busy') this.hurry = true; }
+  rush() { if (this.phase === 'busy' && !this.sheet?.open) this.hurry = true; }
 
   /* ---------- stawka ---------- */
 
@@ -322,6 +323,8 @@ export class Table extends Felt {
     else this.tie(round);
     const line = this.comment();
     if (line) this.speak(line);
+    // po pierwszym błędzie Bolec raz pokaże, gdzie leży ściąga
+    if (this.school && seat.worst !== 'good' && !this.hinted && !seat.store.get('sheet')) this.lost = this.hinted = true;
     this.warm();
     this.keep = false;
     this.open('bet');
@@ -419,6 +422,29 @@ export class Table extends Felt {
     this.paper.resize(this.screen);
   }
 
+  /* ---------- ściąga ---------- */
+
+  /** Tabela strategii nad stołem, w każdej chwili. Dopóki leży, gra stoi. */
+  study() {
+    this.hurry = false;
+    this.sheet = new Sheet(this);
+    this.seat.store.set({ sheet: true });
+  }
+
+  /** Ściąga wraca pod stół, a palec, który ją zamknął, nie trafia przypadkiem w przycisk pod spodem. */
+  studied() {
+    this.guard = Math.max(this.guard, this.game.time + 0.35);
+    if (['bet', 'play'].includes(this.phase) && (!this.joked || Math.random() < 0.25)) this.remark({ topic: 'sheet.back', mood: 'smug', first: !this.joked });
+    this.joked = true;
+  }
+
+  /** Wstecz na telefonie zamyka najpierw to, co leży na wierzchu. Zwraca, czy coś zamknęło. */
+  fold() {
+    if (!this.sheet?.open) return false;
+    this.sheet.close();
+    return true;
+  }
+
   /* ---------- Bolec ---------- */
 
   speak(line) { this.joker.enter(); this.joker.quip(line); this.aside = false; }
@@ -429,6 +455,11 @@ export class Table extends Felt {
   listen() {
     const { joker, school, phase } = this;
     if (!joker.here || joker.talking || this.paper) return;
+    if (this.lost && phase === 'bet' && joker.quiet > 2.2) {
+      this.lost = false;
+      this.speak({ topic: 'sheet.hint', mood: 'wink' });
+      return;
+    }
     if (this.aside && joker.quiet > 2.4) {
       this.aside = false;
       if (this.tip && phase === 'play') { joker.say(this.tip.text, this.tip.mood); joker.typed = joker.length; }
@@ -443,9 +474,16 @@ export class Table extends Felt {
 
   /* ---------- klatka ---------- */
 
-  resize(screen) { super.resize(screen); this.paper?.resize(screen); }
+  resize(screen) { super.resize(screen); this.paper?.resize(screen); this.sheet?.resize(screen); }
 
   update(dt) {
+    this.sheet?.update(dt);
+    if (this.sheet?.open) {
+      // ręka czeka w pół ruchu, a sala dalej żyje
+      for (const it of [this.cat, this.candles, this.house]) it.update(dt);
+      return;
+    }
+    if (this.sheet && !this.sheet.moving) this.sheet = null;
     super.update(dt);
     this.pop.update(dt);
     this.paper?.update(dt);
@@ -453,8 +491,8 @@ export class Table extends Felt {
   }
 
   draw(s, ui) {
-    const over = this.paper ? MUTE : ui;
-    ui.announce(this.spoken);
+    const over = this.paper || this.sheet?.open ? MUTE : ui;
+    ui.announce(this.sheet?.open ? this.sheet.spoken : this.spoken);
     this.drawRoom(s);
     if (!this.dealer.cards.length && !this.gone.length) this.drawPrint(s);
     this.drawSlot(s, over);
@@ -467,6 +505,7 @@ export class Table extends Felt {
     this.drawAir(s);
     for (const { x, y, t: at } of this.flying) s.blit(COIN[Math.floor(at * 12) % 4], x - 4, y - 4);
     this.paper?.draw(s, ui);
+    this.sheet?.draw(s, ui);
   }
 
   /** Dla czytnika ekranu: co na stole i co mówi Bolec. */
@@ -524,11 +563,14 @@ export class Table extends Felt {
     const full = w - 8, part = Math.round(full * this.progress);
     s.rect(x + 4, y + 17 - up, full, 1, 'n0').rect(x + 4, y + 17 - up, part, 1, 'g3');
     if (part) s.set(x + 3 + part, y + 17 - up, 'g5');
-    corner(s, ui, this.game, at.icons, { exit: () => this.exit(), exitLabel: this.exitLabel });
+    corner(s, ui, this.game, at.icons, { exit: () => this.exit(), exitLabel: this.exitLabel, ...this.help });
   }
 
   /** Jaka część drogi do następnej zdrapki już za nami. */
   get progress() { return (this.seat.played % TICKET_EVERY) / TICKET_EVERY; }
+
+  /** Ściąga jest tylko w Szkółce: na żywioł gra się bez podpowiedzi. */
+  get help() { return this.school ? { sheet: () => this.study(), fresh: !this.seat.store.get('sheet') } : {}; }
 
   get exitLabel() { return t(this.seat.session.count && !this.seat.playing ? 'ui.sumLabel' : 'ui.menuLabel'); }
 
@@ -605,6 +647,7 @@ export class Table extends Felt {
   /* ---------- dotyk ---------- */
 
   tap(x, y) {
+    if (this.sheet?.open) { this.sheet.press(x, y); return; }
     if (this.paper) { this.paper.press(x, y); return; }
     const what = this.touch(x, y), chatty = this.school && this.joker.here && this.phase !== 'busy';
     if (what === 'dealer') {
@@ -616,7 +659,10 @@ export class Table extends Felt {
     else if (chatty && ['cat', 'dealer', 'candle'].includes(what) && Math.random() < 0.6) this.remark({ topic: what, mood: 'wink' });
   }
 
-  drag(x, y) { this.paper?.drag(x, y); }
+  drag(x, y) { if (this.sheet?.open) this.sheet.point(x, y); else this.paper?.drag(x, y); }
+
+  /** Mysz bez wciśniętego przycisku. */
+  hover(x, y) { if (this.sheet?.open) this.sheet.point(x, y); }
 
   drop() { this.paper?.lift(); }
 }

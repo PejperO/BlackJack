@@ -9,14 +9,19 @@ const SOUND = { all: ['sound', 'ui.soundAll'], fx: ['fx', 'ui.soundFx'], off: ['
 /** Pole do trafienia palcem jest większe niż rysunek: sięga krawędzi ekranu. */
 const reach = (x, top, w, last = false) => [x - 1, top - 4, w + (last ? 5 : 2), 25];
 
-/** [right, top]: prawy górny róg na ikony. exit: co zrobić po wyjściu, exitLabel: jego opis, onLanguage: co po zmianie języka. */
-export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('ui.menuLabel'), onLanguage = null } = {}) {
+/** [right, top]: prawy górny róg na ikony. exit: co zrobić po wyjściu, exitLabel: jego opis, sheet: otwiera ściągę, fresh: ściągi nikt jeszcze nie widział, onLanguage: co po zmianie języka. */
+export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('ui.menuLabel'), sheet = null, fresh = false, onLanguage = null } = {}) {
   const [icon, label] = SOUND[audio.mode];
   let x = right - 19;
   s.blit(iconButton(icon, ui.button('sound', reach(x, top, 19, true), t(label), () => audio.cycle(), { keys: ['m'] })), x, top);
   if (exit) {
     x -= 21;
     s.blit(iconButton('exit', ui.button('exit', reach(x, top, 19), exitLabel, exit, { keys: ['escape'] })), x, top);
+  }
+  if (sheet) {
+    x -= 21;
+    const state = ui.button('sheet', reach(x, top, 19), t('sheet.openLabel'), sheet, { keys: ['t'] });
+    s.blit(iconButton('sheet', { ...state, hot: state.hot || (fresh && game.time % 2.2 < 0.22) }), x, top);
   }
   if (onLanguage) {
     x -= 37;

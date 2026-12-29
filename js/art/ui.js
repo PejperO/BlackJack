@@ -83,7 +83,7 @@ export function iconButton(icon, { down = false, hot = false } = {}) {
 
 const L = {
   k: 'n0', K: 'n1', r: 'r1', 2: 'r2', R: 'r3', q: 'r4', p: 'r5', Y: 'g3', W: 'g4', O: 'g5', G: 'g2', g: 'g1',
-  I: 'i3', L: 'i4', i: 'i2', d: 'i1', D: 'i0', b: 'b3', B: 'b2', N: 'n3',
+  I: 'i3', L: 'i4', i: 'i2', d: 'i1', D: 'i0', b: 'b3', B: 'b2', N: 'n3', e: 'e4',
 };
 const icon = (rows) => Surface.from(rows, L);
 const ICONS = {
@@ -127,6 +127,18 @@ W.......WW.
 W....W..W..
 W....W.....
 WWWWWW.....`),
+  sheet: icon(`
+III.III.III
+IiI.IiI.IiI
+...........
+RRR.eee.eee
+RRR.eee.eee
+...........
+YYY.RRR.eee
+YYY.RRR.eee
+...........
+bbb.YYY.RRR
+bbb.YYY.RRR`),
   clear: icon(`
 WW...WW
 WWW.WWW

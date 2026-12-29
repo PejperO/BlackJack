@@ -75,6 +75,9 @@ export class Lesson extends Table {
 
   get exitLabel() { return t('ui.skip'); }
 
+  /** Ściąga przyjdzie później, najpierw podstawy. */
+  get help() { return {}; }
+
   enter() {
     this.sandbox = new Seat(new Store(memory()));
     this.clean();

@@ -40,19 +40,46 @@ const PAIRS = {
   9: 'ppppp-pp--',
 };
 
+/** Kolumny tabeli. */
+export const DEALER = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A'];
+const columnOf = (card) => (worth(card) + 8) % 10;
+
+/** Kod z tabeli. kind: hard to zwykła suma, soft to suma z asem za 11, a pair to para i wtedy value jest wartością jednej karty. */
+function cell(kind, value, column) {
+  if (kind === 'pair') {
+    const code = PAIRS[value]?.[column] ?? '-';
+    return code === '-' ? cell('hard', value * 2, column) : code;
+  }
+  if (kind === 'soft') return value < 13 ? 'h' : SOFT[value]?.[column] || 's';
+  return value < 8 ? 'h' : HARD[value]?.[column] || 's';
+}
+
+const MOVE = { h: 'hit', s: 'stand', d: 'double', D: 'double', p: 'split' };
+/** Co zagrać zamiast double, gdy nie można podwoić. */
+export const FALLBACK = { d: 'hit', D: 'stand' };
+/** Kod z tabeli -> ruch. double: czy można podwoić. */
+export const decode = (code, double = true) => (!double && FALLBACK[code]) || MOVE[code];
+
 /** Ruch z tabeli. can: które ruchy są teraz dozwolone. */
 export function chart(cards, dealer, can) {
-  const column = worth(dealer) === 1 ? 9 : worth(dealer) - 2, { sum, soft } = total(cards);
-  if (can.split) {
-    const code = (PAIRS[worth(cards[0])] || '----------')[column];
-    if (code === 'p') return 'split';
-    if (code === 's') return 'stand';
-    if (code === 'h') return 'hit';
+  const { sum, soft } = total(cards), column = columnOf(dealer);
+  return decode(can.split ? cell('pair', worth(cards[0]), column) : cell(soft ? 'soft' : 'hard', sum, column), can.double);
+}
+
+/** Cała tabela do pokazania graczowi: [{ kind, values, codes }]. Sąsiednie wiersze grane tak samo są sklejone. */
+export const SHEET = [];
+for (const [kind, values] of [['hard', [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5]], ['soft', [20, 19, 18, 17, 16, 15, 14, 13]], ['pair', [1, 10, 9, 8, 7, 6, 5, 4, 3, 2]]]) {
+  for (const value of values) {
+    const codes = DEALER.map((_, column) => cell(kind, value, column)).join(''), last = SHEET.at(-1);
+    if (last?.kind === kind && last.codes === codes) last.values.push(value); else SHEET.push({ kind, values: [value], codes });
   }
-  const code = soft ? (sum < 13 ? 'h' : SOFT[sum]?.[column] || 's') : sum < 8 ? 'h' : HARD[sum]?.[column] || 's';
-  if (code === 'd') return can.double ? 'double' : 'hit';
-  if (code === 'D') return can.double ? 'double' : 'stand';
-  return code === 'h' ? 'hit' : 'stand';
+}
+
+/** Pole tabeli dla tej ręki: { row, column }. Sumy spoza tabeli gra się jak jej skrajne wiersze. */
+export function locate(cards, dealer, can) {
+  const { sum, soft } = total(cards), kind = can.split ? 'pair' : soft ? 'soft' : 'hard';
+  const value = can.split ? worth(cards[0]) : Math.min(20, Math.max(soft ? 13 : 5, sum));
+  return { row: SHEET.findIndex((row) => row.kind === kind && row.values.includes(value)), column: columnOf(dealer) };
 }
 
 /** Poniżej tej różnicy (w stawkach) dwa ruchy są tak samo dobre i liczy się ten z tabeli. */

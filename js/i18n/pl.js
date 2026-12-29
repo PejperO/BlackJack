@@ -207,6 +207,10 @@ export const pl = {
       'Ej, *łapy!*', '*Łaskocze!*', 'Klikaj w przyciski, *nie we mnie*.', 'Za szturchanie *nie płacą*.', 'Mam ci oddać? *No.*', 'Jeszcze raz i *podpowiadam źle*.',
       'Bolec. Nie *guzik*. *Bolec.*', 'Dzwonki są *do ozdoby*.', 'I co, *fajnie ci?*',
     ],
+    sheet: {
+      hint: ['Gubisz się? W rogu masz *ściągę*.', 'Nie zgaduj. *Ściąga* leży w prawym rogu.', 'Podpowiem: *kolorowa ikona* w rogu to ściąga.'],
+      back: ['Większość kasyn pozwala na ściągę. *Serio.*', 'Ściąga? *Nic nie widziałem.*', 'Wkuj to, a *kasyno zapłacze*.', 'I co, *kto miał rację?*', 'Kolorowe, co? *Własna robota.*'],
+    },
     // środkowy palec: po ruchu, na który brak słów, i za ciągłe szturchanie
     finger: {
       move: [
@@ -309,6 +313,13 @@ export const pl = {
     you: 'TY', dealer: 'KRUPIER', all: 'wszystkie', wrong: 'z błędem', none: 'Ani jednego błędu. Szacun!',
     better: '{move} na {sum}, lepiej {best}', insurance: 'Ubezpieczenie się nie opłaca',
     scroll: 'przewiń',
+  },
+  sheet: {
+    title: 'ŚCIĄGA', openLabel: 'Ściąga: co kiedy zagrać', closeLabel: 'Schowaj ściągę i wróć do gry', back: 'WRACAM DO GRY',
+    hard: 'SUMA', soft: 'Z ASEM', pair: 'PARA',
+    cell: 'Masz {you}, krupier {up}: {move}', here: 'To twoja ręka na stole.', or: 'Nie da się podwoić? Wtedy {move}.', exact: 'Z tymi kartami lepiej {move}.',
+    how: 'Wiersz to ty, kolumna to krupier.', strip: 'Nie da się podwoić? Graj kolor paska.',
+    insurance: 'Ubezpieczenie? Nigdy.', never: 'Na dłuższą metę zawsze się traci.',
   },
   ticket: { title: 'ZDRAPKA', rescue: 'na nowy start', bonus: 'za {n} rozdań', hint: 'drap palcem', mouse: 'drap kursorem', auto: 'ZDRAP ZA MNIE', take: 'BIORĘ {total}', in: 'za {left}', wait: 'Rozdań do następnej zdrapki: {left}' },
 };

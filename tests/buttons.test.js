@@ -34,6 +34,11 @@ for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
       check(table, `${name}, ubezpieczenie`);
       await play(table, 'decline');
       check(table, `${name}, ruch`);
+      table.press('sheet');
+      await table.run(1);
+      check(table, `${name}, ściąga`);
+      table.press('sheet-close');
+      await table.run(1);
       await play(table, 'stand');
       check(table, `${name}, po ręce`);
       await play(table, 'deal', 'split');

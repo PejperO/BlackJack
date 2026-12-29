@@ -3,12 +3,12 @@
 | Katalog | Co robi |
 | --- | --- |
 | `js/gfx/` | paleta i `Surface`, czyli obraz z indeksów palety, bez dostępu do strony |
-| `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, paragon, logo |
+| `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, logo |
 | `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece |
 | `js/core/` | ekran i skala, zegar i sprężyny, przyciski, dźwięk i muzyka, zapis |
 | `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
-| `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie |
+| `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie, a nad stołem zdrapka i ściąga |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
 | `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
 | `sw.js` | praca bez internetu |
@@ -23,16 +23,20 @@
 gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki niczego nie psuje.
 
 - Scena ma `enter(options)`, `leave()`, `resize(screen)`, `update(dt)`, `draw(surface, ui)`, `tap(x, y)` i `busy`, a gdy trzeba, też
-  `drag`, `drop`, `wheel` i `rush` (dotknięcie w trakcie animacji). Gdy `busy` jest fałszem, pętla zwalnia do 20 klatek.
+  `drag`, `drop`, `hover`, `wheel`, `rush` (dotknięcie w trakcie animacji) i `fold` (chowa to, co leży na wierzchu). Gdy `busy`
+  jest fałszem, pętla zwalnia do 20 klatek.
 - Stół to `Felt` (sala, karty, efekty) i na nim `Table` (przebieg gry). `Lesson` dziedziczy po `Table` i podmienia tylko talię,
   portfel oraz to, co mówi Bolec.
+- Zdrapka (`scratch.js`) i ściąga (`sheet.js`) to nakładki należące do stołu. Dopóki leżą, stół rysuje się bez przycisków, a pod
+  otwartą ściągą nie płynie nawet jego zegar.
 - Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan
   `{ hot, down }`, a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu.
 - Scenariusze (rozdanie, wypłata, samouczek) to funkcje `async` czekające na `Clock`. `clock.clear()` porzuca je razem ze sceną:
   przerwane obietnice nigdy się nie kończą, więc nic nie dogra się w tle.
 - Rysunki i sceny działają też w Node, więc klatkę gry da się zapisać do PNG bez przeglądarki (`tools/png.mjs`).
 - Pętla rysuje najwyżej co 10 ms, więc ekran 120 Hz dostaje 60 klatek, a bateria starcza na dłużej.
-- Poza menu gra trzyma w historii przeglądarki dodatkowy wpis. Wstecz woła wtedy `exit()` sceny, zamiast zamykać grę.
+- Poza menu gra trzyma w historii przeglądarki dodatkowy wpis. Wstecz woła wtedy `fold()` sceny, a gdy nie było
+  czego schować, `exit()`, zamiast zamykać grę.
 - `sw.js` nie ma własnej listy plików: czyta odnośniki z `index.html`, w tym `modulepreload`. Nowe pliki pobiera w całości
   dopiero kilka sekund po otwarciu gry i podmienia komplet naraz, więc nowa wersja pokazuje się przy następnym wejściu.
 

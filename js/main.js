@@ -94,7 +94,10 @@ function transition(dt) {
 
 function frame(now) {
   requestAnimationFrame(frame);
-  if (back && !game.change) { back = false; current.exit(); }
+  if (back && !game.change) {
+    back = false;
+    if (current.fold?.()) remember(true); else current.exit();
+  }
   // na baterii oszczędza podwójnie: ekran 120 Hz dostaje co drugą klatkę, a gdy nic się nie dzieje,
   // wystarczy 20 na świece i oddech kota
   const rest = now - last, idle = !current.busy && !game.change && !game.quake && now - touched > 900;
@@ -139,6 +142,7 @@ canvas.addEventListener('pointerdown', (event) => {
 addEventListener('pointermove', (event) => {
   touched = performance.now();
   if (pressed && event.isPrimary) for (const step of event.getCoalescedEvents?.() || [event]) current.drag?.(...screen.point(step));
+  else if (event.pointerType === 'mouse') current.hover?.(...screen.point(event));
 });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; current.drop?.(); });
 canvas.addEventListener('wheel', (event) => { touched = performance.now(); current.wheel?.(event.deltaY); }, { passive: true });

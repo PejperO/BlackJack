@@ -170,6 +170,10 @@ export const en = {
     },
     idle: ['Hello? *Cards are getting cold.*', 'Take your time, the dealer has *all eternity*.', 'I can hum if that *helps*.', 'Meeting started, *huh?*', 'The cat\'s asleep. *You don\'t have to be.*', 'Blink twice if you *need help*.', 'The candles are burning down, *you know?*', 'Thinking hurts? *It passes.*'],
     poke: ['Hey, *hands off!*', '*That tickles!*', 'Tap the buttons, *not me*.', 'Poking *doesn\'t pay*.', 'Want one back? *Thought so.*', 'Once more and *I\'ll advise you wrong*.', 'Bolec. Not a *button*. *Bolec.*', 'The bells are *decorative*.', 'Having *fun, are we?*'],
+    sheet: {
+      hint: ['Lost? There\'s a *cheat sheet* in the corner.', 'Don\'t guess. The *cheat sheet* is top right.', 'A tip: the *colourful icon* up there is a cheat sheet.'],
+      back: ['Most casinos let you use one. *Really.*', 'Cheat sheet? *I saw nothing.*', 'Learn it and *the casino cries*.', 'So, *who was right?*', 'Colourful, huh? *Made it myself.*'],
+    },
     finger: {
       move: [
         'No words. *Just a finger.*', 'Strategy at my fingertips. *This one.*', 'That move deserves *exactly this*.', 'Yes, it\'s for you. *You earned it.*',
@@ -262,6 +266,13 @@ export const en = {
     you: 'YOU', dealer: 'DEALER', all: 'all', wrong: 'mistakes', none: 'Not a single mistake. Respect!',
     better: '{move} on {sum}, better {best}', insurance: 'Insurance never pays off',
     scroll: 'scroll',
+  },
+  sheet: {
+    title: 'CHEAT SHEET', openLabel: 'Cheat sheet: what to play when', closeLabel: 'Put the cheat sheet away and play on', back: 'BACK TO THE GAME',
+    hard: 'TOTAL', soft: 'WITH AN ACE', pair: 'PAIR',
+    cell: 'You have {you}, dealer {up}: {move}', here: 'That is your hand on the table.', or: 'Can\'t double? Then {move}.', exact: 'With these cards {move} is better.',
+    how: 'Rows are you, columns the dealer.', strip: 'Can\'t double? Play the strip colour.',
+    insurance: 'Insurance? Never.', never: 'It loses money in the long run.',
   },
   ticket: { title: 'SCRATCH CARD', rescue: 'for a fresh start', bonus: 'for {n} hands', hint: 'scratch with your finger', mouse: 'scratch with the cursor', auto: 'SCRATCH FOR ME', take: 'TAKE {total}', in: 'in {left}', wait: 'Hands until the next scratch card: {left}' },
 };
