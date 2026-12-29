@@ -114,5 +114,11 @@ export class Seat {
   /** Monety spoza gry, np. ze zdrapki. Nie liczą się do wyniku sesji. */
   gift(amount) { this.balance += amount; this.bet = Math.max(RULES.min, Math.min(this.bet, this.limit)); this.save(); }
 
+  /** Odbiera zdrapkę: z zapasu ('bonus') albo ratunkową ('rescue'). */
+  claim(kind, amount) {
+    if (kind === 'bonus') this.tickets = Math.max(0, this.tickets - 1);
+    this.gift(amount);
+  }
+
   newSession() { this.session = new Session(); this.save(); }
 }
