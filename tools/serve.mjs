@@ -1,0 +1,40 @@
+/*
+ * Serwer do pracy nad grą: node tools/serve.mjs [port] [--lan]
+ * Z --lan stronę widać też z telefonu w tej samej sieci.
+ */
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { networkInterfaces } from 'node:os';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = normalize(join(fileURLToPath(import.meta.url), '../..'));
+const args = process.argv.slice(2);
+const lan = args.includes('--lan');
+const port = Number(args.find((a) => /^\d+$/.test(a))) || 8021;
+const types = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json',
+};
+
+createServer(async (request, response) => {
+  const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  const file = normalize(join(root, path.endsWith('/') ? path + 'index.html' : path));
+  const hidden = file.slice(root.length).split(sep).some((part) => part.startsWith('.'));
+  try {
+    if (!file.startsWith(root) || hidden) throw new Error('poza projektem');
+    const body = await readFile(file);
+    response.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    response.end(body);
+  } catch {
+    response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    response.end('Nie ma takiego pliku');
+  }
+}).listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => {
+  console.log(`http://localhost:${port}/`);
+  if (lan) {
+    for (const net of Object.values(networkInterfaces()).flat()) {
+      if (net.family === 'IPv4' && !net.internal) console.log(`http://${net.address}:${port}/`);
+    }
+  }
+});

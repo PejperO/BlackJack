@@ -1,0 +1,12 @@
+{
+  "name": "blackjack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cozy pixel art blackjack that teaches basic strategy",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22.2" }
+}
