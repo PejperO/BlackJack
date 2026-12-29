@@ -4,6 +4,7 @@ import { Surface } from '../gfx/surface.js';
 import { brandMark } from './brand.js';
 import { court } from './courts.js';
 import { royal10 } from './font.js';
+import { BACKS } from './styles.js';
 import { INK, emblem, pip } from './suits.js';
 
 export const CARD_W = 44;
@@ -50,22 +51,18 @@ export function drawFace(rank, suit, { blink = false } = {}) {
   return s;
 }
 
-/** Rewers: aksamitna krata i znak PejperO, jak logo domu na kartach w prawdziwym kasynie. cursor: mruganie "_". */
-export function drawBack(cursor = true) {
-  const s = blank('i3');
-  s.panel(3, 3, CARD_W - 6, CARD_H - 6, 'r0', 1).panel(4, 4, CARD_W - 8, CARD_H - 8, 'g2', 1);
-  s.rect(5, 5, CARD_W - 10, CARD_H - 10, 'r2');
-  for (let y = 5; y < CARD_H - 5; y++) {
-    for (let x = 5; x < CARD_W - 5; x++) {
-      const u = (x + y + 1) % 8, v = (x - y + 80) % 8;
-      if (u === 0 || v === 0) s.set(x, y, 'r1');
-      if (u === 0 && v === 0) s.set(x, y, 'g2');
-      if (u === 4 && v === 4) s.set(x, y, 'r3');
-    }
-  }
-  const mark = brandMark({ fill: 'r0', cursor });
-  s.panel(10, 19, 24, 24, 'r1', 5);
-  return s.blit(mark, 11, 20);
+/** Sam wzór rewersu, bez znaku domu. */
+export function patternOf({ fill, plate: [, deep], extra }) {
+  const s = blank('i3').panel(3, 3, CARD_W - 6, CARD_H - 6, deep, 1).panel(4, 4, CARD_W - 8, CARD_H - 8, 'g2', 1);
+  for (let y = 5; y < CARD_H - 5; y++) for (let x = 5; x < CARD_W - 5; x++) s.set(x, y, fill(x, y));
+  extra?.(s);
+  return s;
+}
+
+/** Rewers: wzór ze sklepiku i znak PejperO, jak logo domu na kartach w prawdziwym kasynie. cursor: mruganie "_". */
+export function drawBack(cursor = true, style = 'velvet') {
+  const { plate: [plate, deep] } = BACKS[style];
+  return patternOf(BACKS[style]).panel(10, 19, 24, 24, plate, 5).blit(brandMark({ fill: deep, cursor }), 11, 20);
 }
 
 /** Klatka obrotu: karta ściśnięta w poziomie do szerokości w. */

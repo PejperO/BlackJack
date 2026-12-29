@@ -9,6 +9,7 @@ import { RULES, Round } from './round.js';
 import { Session } from './session.js';
 import { BLUNDER, CLOSE, advise, judge, locate } from './strategy.js';
 import { ticket } from './ticket.js';
+import { RESERVE, Wardrobe } from './wardrobe.js';
 
 /** Co tyle rozdań dostaje się zdrapkę. */
 export const TICKET_EVERY = 21;
@@ -21,6 +22,7 @@ export class Seat {
   constructor(store, { now, ledger = new Ledger(store) } = {}) {
     this.store = store;
     this.ledger = ledger;
+    this.wardrobe = new Wardrobe(store);
     this.load(now);
   }
 
@@ -37,6 +39,7 @@ export class Seat {
     this.session = new Session(!this.round && now - whole('last', now) > BREAK ? null : store.get('session'));
     this.view = null;
     ledger.load();
+    this.wardrobe.load();
     // kto grał, zanim pojawiły się teczki, nie zaczyna od pustej
     if (ledger.blank) for (const record of this.session.hands) ledger.add(record);
   }
@@ -154,6 +157,21 @@ export class Seat {
 
   /** Monety spoza gry, np. ze zdrapki. Nie liczą się do wyniku sesji. */
   gift(amount) { this.balance += amount; this.bet = Math.max(RULES.min, Math.min(this.bet, this.limit)); this.save(); }
+
+  /** Czy stać gracza na rzecz za tyle i zostanie jeszcze na grę. */
+  affords(price) { return this.balance - price >= RESERVE; }
+
+  /** Czy w sklepiku jest coś na kieszeń gracza, czego jeszcze nie ma. */
+  get tempted() { return this.played > 0 && this.wardrobe.wanted.some((price) => this.affords(price)); }
+
+  /** Kupuje i od razu zakłada rzecz ze sklepiku. To nie przegrana, więc nie liczy się do wyniku. */
+  buy(slot, id) {
+    const { wardrobe } = this, price = wardrobe.price(slot, id);
+    if (wardrobe.has(slot, id) || !this.affords(price)) return false;
+    wardrobe.add(slot, id);
+    this.gift(-price);
+    return true;
+  }
 
   /** Zdrapka z zapasu ('bonus') albo ratunkowa ('rescue'). Zapisana od razu, więc po wyjściu i powrocie to dalej ta sama. */
   scratch(kind) {

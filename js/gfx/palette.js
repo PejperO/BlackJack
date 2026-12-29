@@ -36,15 +36,15 @@ for (const [ramp, colors] of Object.entries(RAMPS)) {
   });
 }
 
-/** Tabela przejść: domyślnie każdy kolor zostaje sobą. */
-function lut(change = {}) {
+/** Tabela przejść, np. remap({ e3: 'r3' }). Domyślnie każdy kolor zostaje sobą. */
+export function remap(change = {}) {
   const table = new Uint8Array(256).map((_, i) => i);
   for (const [from, to] of Object.entries(change)) table[C[from]] = C[to];
   return table;
 }
 
 function step(by, ends) {
-  const table = lut();
+  const table = remap();
   for (const [ramp, colors] of Object.entries(RAMPS)) {
     colors.forEach((_, i) => {
       const to = i + by;
@@ -61,13 +61,13 @@ const DARKEST = DARKER.map((c) => DARKER[c]);
 /** Stopień jaśniej; najjaśniejsze zostają. */
 export const LIGHTER = step(1, (ramp, i) => C[ramp + i]);
 /** Tabele o n stopni w dół albo w górę: SHIFT[-2] to dwa stopnie ciemniej. */
-export const SHIFT = { 0: lut(), 1: LIGHTER, [-1]: DARKER, [-2]: DARKEST, [-3]: DARKEST.map((c) => DARKER[c]) };
+export const SHIFT = { 0: remap(), 1: LIGHTER, [-1]: DARKER, [-2]: DARKEST, [-3]: DARKEST.map((c) => DARKER[c]) };
 /** Wszystko na biało: błysk trafienia. */
-export const FLASH = lut().map((c) => (c ? C.i4 : 0));
+export const FLASH = remap().map((c) => (c ? C.i4 : 0));
 
 /** Podmiana całej rampy, np. koloru sukna albo stroju: swap({ e: 'r' }). */
 export function swap(pairs) {
-  const table = lut();
+  const table = remap();
   for (const [from, to] of Object.entries(pairs)) {
     const last = RAMPS[to].length - 1;
     RAMPS[from].forEach((_, i) => { table[C[from + i]] = C[to + Math.min(i, last)]; });

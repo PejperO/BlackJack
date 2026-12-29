@@ -6,9 +6,9 @@
 | `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, odznaki, logo |
 | `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece |
 | `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis |
-| `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), zdrapki i głowa Bolca (`coach.js`) |
+| `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), szafa z ozdobami (`wardrobe.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
-| `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie i teczka, a nad stołem zdrapka, karta gościa i ściąga |
+| `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie, teczka i sklepik, a nad stołem zdrapka, karta gościa i ściąga |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
 | `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
 | `sw.js` | praca bez internetu |
@@ -36,6 +36,11 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   się raz w `write()`, a to, co da się na nim nacisnąć, teczka trzyma w `spots`.
 - `Ledger` (teczka) ma własny wpis w zapisie i dostaje każde skończone rozdanie od `Seat`. Odznakę daje `earn(id)`: trafia do
   `news`, skąd ogłasza ją stół, i do `unseen`, od którego świeci kropka w menu.
+- Ozdoby ze sklepiku: `Wardrobe` pamięta, co kupione i założone, `art/styles.js` ma wzory, a `art/look.js` mówi, co widać teraz.
+  Rysunki pytają o `look` w chwili malowania, więc wszystko, co trzymają na później, musi mieć wystrój w kluczu. `show()` w `main.js`
+  zakłada wystrój z zapisu przed każdą sceną, dlatego przymiarka bez zakupu znika sama. Sala maluje się raz, a inne sukno to
+  podmiana kolorów na gotowym obrazie (`roomsWith` w `felt.js`).
+- `Shop` dziedziczy po `Felt`, czyli stoi na prawdziwym stole. Wybraną rzecz trzyma w `tried`, a wygląd dogania ją w animacji.
 - Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan
   `{ hot, down }`, a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu.
 - Scenariusze (rozdanie, wypłata, samouczek) to funkcje `async` czekające na `Clock`. `clock.clear()` porzuca je razem ze sceną:
@@ -63,6 +68,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - **Plik w `js/`**: po dodaniu albo usunięciu `node tools/modules.mjs`, bo z listy w `index.html` korzysta też praca bez sieci.
   Zapomnianą listę złapie `tests/files.test.js`.
 - **Odznaka**: nazwa w `BADGES` i warunek w `ledger.js`, rysunek w `art/badges.js`, nazwa z opisem w `badges` w obu językach.
+- **Rzecz do sklepiku**: wzór w `art/styles.js`, cena w `SHELVES` (`game/wardrobe.js`), a nazwa w `shop.items` i kwestia Bolca
+  w `say.shop` w obu językach, wszędzie pod tym samym kluczem i w kolejności od najtańszej. Braki złapie `tests/shop.test.js`.
 - **Przycisk**: pole dotyku ma mieć co najmniej 26 CSS px i nie zachodzić na sąsiadów, także gdy rysunek jest mniejszy.
   Na papierze, który da się przesuwać, dostaje `slide: true`. Pilnuje tego `tests/buttons.test.js` na 28 ekranach. Znak, którego czcionka nie ma, wywraca testy scen.
 
@@ -71,7 +78,7 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 Na localhoście w konsoli jest `dev`, a to samo działa z adresu:
 
 - `dev.next('A♠ 10♥ K♦ 7♣')`: następne rozdanie z tych kart w kolejności gracz, krupier, gracz, krupier zakryta, a dalej dobierane.
-- `?go=school&deck=8♠,6♥,8♦,10♣&balance=1000&bet=50&lang=en`, a `go` to `wild`, `school`, `lesson`, `summary` albo `menu`.
+- `?go=school&deck=8♠,6♥,8♦,10♣&balance=1000&bet=50&lang=en`, a `go` to `wild`, `school`, `lesson`, `summary`, `folder`, `shop` albo `menu`.
 - `dev.set({ balance: 5 })`, `dev.set({ tickets: 1 })`, `dev.reset()`.
 - `dev.offline(true)` włącza na localhoście pracę bez sieci, a `dev.offline(false)` ją sprząta. Normalnie jest tu wyłączona,
   żeby przy zmianach nie wracały stare pliki.

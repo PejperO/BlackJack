@@ -40,6 +40,13 @@ export class Surface {
     return s;
   }
 
+  /** Ten sam rysunek po podmianie kolorów. */
+  recolored(table) {
+    const s = new Surface(this.w, this.h);
+    for (let i = 0; i < s.px.length; i++) s.px[i] = table[this.px[i]];
+    return s;
+  }
+
   clear(c = 0) { this.px.fill(color(c)); return this; }
 
   get(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.px[y * this.w + x]; }

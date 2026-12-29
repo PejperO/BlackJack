@@ -22,6 +22,16 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   100 monet, następnego dnia znowu 500. Przy stawce 10 ostatnia starcza na dziesięć rozdań, a kto wali po 500, ma ją na chwilę.
 - **Zdrapki odkładają się w stos.** Co 21 rozdań dochodzi jedna, na ikonie widać liczbę, najwyżej 99+. Po zdrapaniu można od razu
   wziąć następną. Przy pustym portfelu najpierw idzie zapas, a ratunkowa dopiero wtedy, gdy nic nie zostało.
+- **Sklepik Bolca sprzedaje tylko wygląd.** Monety miały do czegoś służyć, ale cokolwiek, co zmienia karty albo szanse, zepsułoby
+  uczciwość i naukę. Są więc cztery półki: sukno, rewers kart, futro kotki i strój Bolca, na każdej jedna rzecz za darmo i cztery
+  do kupienia, razem za około 27 tysięcy monet. Najtańsza kosztuje 300, więc pierwszy zakup zdarza się szybko, a na królową
+  zbiera się długo.
+- **W sklepiku nie ma katalogu, jest prawdziwy stół.** Każdą rzecz przymierza się od razu na swoim miejscu i za darmo, a bez zakupu
+  wszystko wraca. Dzięki temu nikt nie kupuje w ciemno, a sklepik nie potrzebuje osobnych obrazków.
+- **Bolec nie bierze ostatnich stu monet.** Inaczej dałoby się wydać wszystko, a potem brać zdrapkę ratunkową, która jest dla tych,
+  co przegrali. No i po zakupach zawsze jest za co zagrać.
+- **Sklepik jest w menu, a nie przy stole.** W trakcie gry nic do niego nie namawia. Czerwona kropka świeci tylko do pierwszej
+  wizyty i dopiero wtedy, gdy ktoś już zagrał i ma za co kupić.
 - **Karta stałego gościa zamiast serii dni.** Pieczątka i monety przy pierwszym siadaniu każdego dnia, od 100 do 777, a z siódmą
   także zdrapka. Dni nie muszą być z rzędu, więc przerwa niczego nie zabiera. Kto siada pierwszy raz w życiu, najpierw gra, a kartę
   poznaje dopiero przy następnym siadaniu. Datę bierzemy z telefonu gracza i nie pilnujemy, czy ktoś jej nie przestawia: gra jest

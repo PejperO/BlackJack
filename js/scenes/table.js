@@ -15,10 +15,10 @@ import { spell, total } from '../game/deck.js';
 import { insuranceOdds } from '../game/odds.js';
 import { PRIZES, TICKET_EVERY } from '../game/seat.js';
 import { find, quip, t } from '../i18n/index.js';
-import { DARKER, LIGHTER } from '../gfx/palette.js';
+import { C, DARKER, LIGHTER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 import { corner } from './corner.js';
-import { Felt, LOOKS, pile, tops } from './felt.js';
+import { Felt, LOOKS, dye, pile, tops } from './felt.js';
 import { Scratch } from './scratch.js';
 import { Sheet } from './sheet.js';
 import { Visit } from './visit.js';
@@ -32,7 +32,6 @@ const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `-${-n}` : '0');
 export class Table extends Felt {
   constructor(game) {
     super(game);
-    this.pop = new Spring(0, { stiffness: 300, damping: 11 }); // podskok licznika monet
     this.flying = new Set();
     this.phase = 'bet';
     this.shown = this.staked = 0;
@@ -568,9 +567,10 @@ export class Table extends Felt {
   /** Zasady nadrukowane na suknie, jak na prawdziwym stole. */
   drawPrint(s) {
     const { at } = this, y = Math.round((at.dealerY + at.playerY + CARD_H) / 2) - 12;
-    royal10.center(s, t('felt.title'), at.cx, y - 6, 'e4');
-    small7.center(s, t('felt.pays'), at.cx, y + 10, 'e4');
-    small7.center(s, t('felt.stands'), at.cx, y + 21, 'e4');
+    const ink = dye()?.[C.e4] ?? 'e4';
+    royal10.center(s, t('felt.title'), at.cx, y - 6, ink);
+    small7.center(s, t('felt.pays'), at.cx, y + 10, ink);
+    small7.center(s, t('felt.stands'), at.cx, y + 21, ink);
   }
 
   /** Ostatnie wyniki jako paciorki: widać passę, a nie trzeba nic czytać. */
@@ -589,7 +589,7 @@ export class Table extends Felt {
     if (this.seat.tickets || this.phase !== 'bet') return;
     const [x, y] = this.at.ticket, left = TICKET_EVERY - (this.seat.played % TICKET_EVERY);
     const state = ui.button('ticket-wait', this.ticketBox, t('ticket.wait', { left }), () => this.explain(left), { keys: ['z'] });
-    s.blit(ticketSlot(t('ticket.in', { left }), this.progress, this.at.portrait), x - 1, y - (state.hot ? 1 : 0) + (state.down ? 1 : 0));
+    s.blit(ticketSlot(t('ticket.in', { left }), this.progress, this.at.portrait), x - 1, y - (state.hot ? 1 : 0) + (state.down ? 1 : 0), { map: dye() });
   }
 
   explain(left) {
@@ -608,17 +608,8 @@ export class Table extends Felt {
   }
 
   drawHud(s, ui) {
-    const { game: { time }, at, pop } = this, [x, y] = at.hud, text = money(this.shown);
-    const w = royal10.measure(text) + 24, up = Math.round(Math.max(-1, Math.min(3, pop.value)));
-    s.blit(plaque(w, 21), x, y - up);
-    s.blit(COIN[pop.moving ? Math.floor(time * 14) % 4 : 0], x + 5, y + 5 - up);
-    royal10.draw(s, text, x + 17, y + 5 - up, 'n0');
-    royal10.draw(s, text, x + 17, y + 4 - up, pop.moving ? 'g5' : 'g4');
-    // pasek do następnej zdrapki
-    const full = w - 8, part = Math.round(full * this.progress);
-    s.rect(x + 4, y + 17 - up, full, 1, 'n0').rect(x + 4, y + 17 - up, part, 1, 'g3');
-    if (part) s.set(x + 3 + part, y + 17 - up, 'g5');
-    corner(s, ui, this.game, at.icons, { exit: () => this.exit(), exitLabel: this.exitLabel, ...this.help });
+    this.drawWallet(s, this.shown, this.progress);
+    corner(s, ui, this.game, this.at.icons, { exit: () => this.exit(), exitLabel: this.exitLabel, ...this.help });
   }
 
   /** Jaka część drogi do następnej zdrapki już za nami. */

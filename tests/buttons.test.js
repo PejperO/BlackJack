@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { Folder } from '../js/scenes/folder.js';
 import { Lesson } from '../js/scenes/lesson.js';
 import { Menu } from '../js/scenes/menu.js';
+import { Shop } from '../js/scenes/shop.js';
 import { Summary } from '../js/scenes/summary.js';
 import { DEVICES, WIDE } from './devices.js';
 import { Stage, play, sit } from './stage.js';
@@ -63,6 +64,10 @@ for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
       menu.open(Menu);
       await menu.run(1);
       check(menu, `${name}, menu`);
+
+      menu.open(Shop);
+      await menu.run(1);
+      for (const slot of ['back', 'coat', 'suit', 'cloth']) { menu.press(`tab-${slot}`); await menu.run(0.3); check(menu, `${name}, sklepik, ${slot}`); }
 
       const lesson = new Stage(device);
       lesson.open(Lesson);

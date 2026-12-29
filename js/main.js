@@ -1,4 +1,5 @@
 /* Start gry: pętla, przejścia za kurtyną i wejście. */
+import { dress } from './art/look.js';
 import { curtain, illuminate } from './art/room.js';
 import { audio } from './core/audio.js';
 import { ease } from './core/anim.js';
@@ -11,6 +12,7 @@ import { language, setLanguage } from './i18n/index.js';
 import { Folder } from './scenes/folder.js';
 import { Lesson } from './scenes/lesson.js';
 import { Menu } from './scenes/menu.js';
+import { Shop } from './scenes/shop.js';
 import { Splash } from './scenes/splash.js';
 import { Summary } from './scenes/summary.js';
 import { Table } from './scenes/table.js';
@@ -53,7 +55,7 @@ const game = {
   },
 };
 const SHUT = 0.36;
-const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game), folder: new Folder(game) };
+const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game), folder: new Folder(game), shop: new Shop(game) };
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
 function prepare(scene) {
@@ -66,6 +68,7 @@ function show(next, options) {
   current?.leave();
   name = next;
   current = scenes[next];
+  dress(game.seat.wardrobe.worn);
   prepare(current);
   current.enter(options);
 }
@@ -82,7 +85,7 @@ function restage(next = name) {
 function comeBack() {
   if (document.hidden || stopped) return;
   const { stale } = store();
-  if (stale ? ['table', 'summary', 'folder'].includes(name) : name === 'table' && game.seat.rested) restage();
+  if (stale ? ['table', 'summary', 'folder', 'shop'].includes(name) : name === 'table' && game.seat.rested) restage();
   else if (stale) { store().read(); game.seat = new Seat(store()); }
 }
 

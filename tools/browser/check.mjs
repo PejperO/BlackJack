@@ -165,6 +165,27 @@ async function summary({ page, url, ok, shot }) {
   ok('po przeładowaniu wita kurtyna, a ręka czeka', await page.eval('dev.now()') === 'splash' && await page.eval('dev.game.seat.playing'));
 }
 
+async function shop({ page, url, ok, shot }) {
+  const worn = () => page.eval("import('/js/art/look.js').then(({ look }) => `${look.back} ${look.cloth}`)");
+  await page.open(`${url}?go=menu&lang=pl&balance=1500&played=30`);
+  await page.press('shop');
+  await page.scene('shop');
+  await sleep(900);
+  await page.press('item-burgundy');
+  await sleep(600);
+  await shot('sklepik');
+  await page.press('tab-back');
+  await page.press('item-paws');
+  await page.press('buy');
+  await page.until('dev.scenes.shop.shown === 700 && !dev.scenes.shop.chips.size');
+  ok('sklepik: łapki kupione, a burgund tylko przymierzony', await worn() === 'paws emerald', await worn());
+  await page.back();
+  await page.scene('menu');
+  await page.reload();
+  await page.ready();
+  ok('kupiony rewers zostaje po otwarciu gry od nowa', await worn() === 'paws emerald', await worn());
+}
+
 /**
  * Telefon poleżał chwilę, a potem samo Wstecz, krok po kroku. Safari pomija wpisy w historii dodane bez udziału gracza,
  * a każde nasze zajrzenie na stronę zaciera ślad dotknięcia, więc strona zapisuje drogę sama i czytamy ją dopiero na końcu.
@@ -353,17 +374,19 @@ const PORT = 8031, SETS = [
   ['chrome', Chrome, {}, [retreat]],
   ['chrome', Chrome, {}, [visit, thumbs, rotation]],
   ['chrome', Chrome, {}, [cheat, summary]],
-  ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard]],
+  ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard, shop]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
   ['chrome', Chrome, {}, [rescue]],
   ['chrome', Chrome, {}, [update], PORT + 2],
   ['safari', Safari, {}, [table]],
   ['safari', Safari, {}, [retreat]],
-  ['safari', Safari, {}, [visit, cheat, summary]],
+  ['safari', Safari, {}, [visit, cheat]],
+  ['safari', Safari, {}, [summary, shop]],
 ];
 const names = SETS.map(([name]) => name), only = args.filter((arg) => !names.includes(arg));
 const wanted = args.length > only.length ? args : process.platform === 'darwin' ? ['chrome', 'safari'] : ['chrome'];
 let failed = 0;
+process.setMaxListeners(0); // każda przeglądarka i serwer sprzątają po sobie przy wyjściu
 
 async function run([name, Browser, options, checks, port = PORT], index) {
   const page = await Browser.launch(options);

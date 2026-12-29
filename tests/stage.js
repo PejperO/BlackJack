@@ -3,6 +3,7 @@
  */
 import assert from 'node:assert/strict';
 import { worth } from '../js/art/chips.js';
+import { dress } from '../js/art/look.js';
 import { Font } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
@@ -53,6 +54,7 @@ export class Stage {
 
   /** Stawia scenę na ekranie. */
   open(Scene, options) {
+    dress(this.game.seat.wardrobe.worn);
     this.scene = new Scene(this.game);
     this.scene.resize(this.screen);
     this.scene.enter(options);
@@ -67,6 +69,7 @@ export class Stage {
       this.scene?.leave();
       this.name = next;
       this.scene = made[next];
+      dress(this.game.seat.wardrobe.worn);
       this.scene.resize(this.screen);
       this.scene.enter(more);
     };
@@ -126,7 +129,7 @@ export class Stage {
 export const calm = ({ phase, clock, counted, onTable }) => phase === 'bet' && !clock.busy && counted === onTable;
 
 /** Odcisk gry: portfel, talia, ręka, karty na stole i animacje w pół drogi. Taki sam znaczy, że nic się nie ruszyło. */
-export function print({ scene, game: { seat: { store, view, ...seat } } }) {
+export function print({ scene, game: { seat: { store, view, wardrobe, ...seat } } }) {
   const cards = scene.piles.map((hand) => [hand.shown, hand.cards.map(({ turn, x, y }) => [turn, x.value, y.value])]);
   return JSON.stringify([seat, scene.phase, scene.shown, scene.pot, scene.clock.time, scene.clock.jobs.size, cards]);
 }

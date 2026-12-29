@@ -1,5 +1,6 @@
 /* Karta na stole: leci na sprężynach, przechyla się w locie i obraca. */
 import { CARD_H, CARD_W, drawBack, drawFace, squeeze } from '../art/cards.js';
+import { look } from '../art/look.js';
 import { Spring } from '../core/anim.js';
 import { DARKER, FLASH } from '../gfx/palette.js';
 
@@ -9,9 +10,9 @@ function faceOf({ rank, suit }, blink = false) {
   if (!faces.has(key)) faces.set(key, drawFace(rank, suit, { blink }));
   return faces.get(key);
 }
-const backs = [];
+const backs = {};
 /** Rewers; na znaku domu mruga kursor. */
-const backOf = (cursor = true) => (backs[Number(cursor)] ||= drawBack(cursor));
+const backOf = (cursor = true) => (backs[look.back + cursor] ||= drawBack(cursor, look.back));
 
 export class CardActor {
   constructor(card, x, y) {

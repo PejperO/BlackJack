@@ -126,14 +126,14 @@ export class Menu {
     corner(s, ui, this.game, at.icons, { onLanguage: () => { this.candles.blaze(0.5); this.joker.quip({ topic: 'menu.english', mood: 'wink' }); } });
   }
 
-  /** Lewy górny róg: teczka gracza. Czerwona pieczęć mruga, gdy jest w niej coś nowego. */
+  /** Lewy górny róg: teczka gracza i sklepik. Czerwona kropka podskakuje przy nowej odznace, a przy sklepiku, dopóki gracz tam nie zajrzy, a ma już za co. */
   shelf(s, ui) {
-    const [x, y] = this.at.shelf, fresh = this.game.seat.ledger.unseen.length > 0;
-    const state = ui.button('folder', [x - 4, y - 4, 25, 25], t('folder.openLabel'), () => this.game.go('folder'), { keys: ['t'] });
-    s.blit(iconButton('folder', state), x, y);
-    if (!fresh) return;
-    const up = Math.round(Math.abs(Math.sin(this.game.time * 3)) * 1.4);
-    s.panel(x + 13, y - 2 - up, 7, 7, 'n0', 2).panel(x + 14, y - 1 - up, 5, 5, 'r4', 1).set(x + 15, y - up, 'r5');
+    const [x0, y] = this.at.shelf, { seat } = this.game, up = Math.round(Math.abs(Math.sin(this.game.time * 3)) * 1.4);
+    [['folder', 't', seat.ledger.unseen.length > 0], ['shop', 'b', seat.tempted && !seat.wardrobe.seen]].forEach(([id, key, news], i) => {
+      const x = x0 + i * 21, state = ui.button(id, [i ? x - 1 : x - 4, y - 4, i ? 22 : 24, 25], t(`${id}.openLabel`), () => this.game.go(id), { keys: [key] });
+      s.blit(iconButton(id, state), x, y);
+      if (news) s.panel(x + 13, y - 2 - up, 7, 7, 'n0', 2).panel(x + 14, y - 1 - up, 5, 5, 'r4', 1).set(x + 15, y - up, 'r5');
+    });
   }
 
   sky(s, time) {

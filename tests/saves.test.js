@@ -22,7 +22,7 @@ const DAMAGED = [
   { session: 'x' }, { session: [1, 2] }, { session: { hands: null } }, { session: { count: 1, hands: [{}] } }, { session: { count: 2, curve: null } }, { session: { count: 'x', net: 'y' } }, { session: { count: 3, curve: [0, null, 5] } },
   { session: { count: 1, hands: [{ hands: [hand], dealer: '9♥ 8♦', notes: [], net: 50, bet: 50 }, { hands: [], dealer: '', notes: [] }] } },
   { round: {} }, { round: { ...round, phase: 'xx' } }, { round: { ...round, dealer: [1, 2] } }, { round: { ...round, deck: [1] } }, { round: { ...round, hands: [{ cards: [1, 2], bet: 50 }] } }, { round: { ...round, bet: 'x' } }, { round: { ...round, hands: [{ cards: round.hands[0].cards }] } },
-  { round: { ...round, hands: [...round.hands, null] } }, { lang: 'xx' }, { scratch: 5 }, { scratch: { kind: 'bonus', fields: [1], total: 5 }, tickets: 1 },
+  { round: { ...round, hands: [...round.hands, null] } }, { lang: 'xx' }, { wardrobe: 5 }, { wardrobe: { owned: 'cloth.plum', worn: { cloth: 'xx', coat: 'queen' } } }, { scratch: 5 }, { scratch: { kind: 'bonus', fields: [1], total: 5 }, tickets: 1 },
 ];
 
 test('z każdym uszkodzonym zapisem da się przejść menu, stół i podsumowanie', async () => {

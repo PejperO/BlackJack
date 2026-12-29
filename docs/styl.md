@@ -30,7 +30,15 @@ nimi. Karty zawsze na środku ekranu.
 - **Bolec**: czapka z trzema rogami i dzwonkami, które bujają się na sprężynach, złota grzywka, serduszko na policzku. Miny:
   idle, smug, happy, wink, shock, angry, sad, a ze środkowym palcem rude i cheeky. W pionie wychyla się z lewej, w menu z prawej.
 - **Krupier**: cień w cylindrze, widać tylko oczy. Nigdy nie mówi, czasem mruga.
-- **Talia**: ruda kotka na szuflerze. Śpi, tasuje, mruczy po dotknięciu.
+- **Talia**: kotka na szuflerze, z natury ruda. Śpi, tasuje, mruczy po dotknięciu.
+
+## Ozdoby ze sklepiku
+
+- Sukno i stroje to ta sama ilustracja z podmienioną rampą, więc światło i ditering zostają. Rampa `e` w sali to wyłącznie sukno,
+  a `r` i `b` na Bolcu wyłącznie ubranie: czegokolwiek innego nie wolno nimi tam malować.
+- Napisy na suknie bierze się przez `dye()`, żeby pasowały do każdego koloru.
+- Na każdym rewersie zostaje znak PejperO. Zmienia się tylko wzór wokół niego.
+- Futro kotki maluje się według części ciała (pręga, futro, ucho, brzuszek), więc nowe umaszczenie to kilka kolorów, a nie nowy rysunek.
 
 ## Wzory: czucie tak, wygląd nie
 

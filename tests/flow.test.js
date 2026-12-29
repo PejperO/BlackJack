@@ -8,13 +8,14 @@ import { BOOKS, find, language, t } from '../js/i18n/index.js';
 import { Folder } from '../js/scenes/folder.js';
 import { Lesson } from '../js/scenes/lesson.js';
 import { Menu } from '../js/scenes/menu.js';
+import { Shop } from '../js/scenes/shop.js';
 import { Splash } from '../js/scenes/splash.js';
 import { Summary } from '../js/scenes/summary.js';
 import { Table } from '../js/scenes/table.js';
 import { DEVICES, WIDE } from './devices.js';
 import { Stage, calm, play } from './stage.js';
 
-const SCENES = { splash: Splash, menu: Menu, table: Table, lesson: Lesson, summary: Summary, folder: Folder };
+const SCENES = { splash: Splash, menu: Menu, table: Table, lesson: Lesson, summary: Summary, folder: Folder, shop: Shop };
 
 /** Przechodzi samouczek: DALEJ, karty z wystawy i ruch pod koroną, co akurat jest. */
 async function study(stage) {

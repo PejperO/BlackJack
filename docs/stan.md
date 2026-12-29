@@ -25,6 +25,7 @@ testy, potem push.
 - [x] karta stałego gościa: bonus przy pierwszym siadaniu każdego dnia, bez kary za przerwę
 - [x] ściąga ze strategią podstawową w Szkółce, otwierana w każdej chwili
 - [x] podsumowanie z oceną, wykresem i przeglądem rąk
+- [x] sklepik Bolca: sukna, rewersy, futra kotki i stroje za monety, przymierzane na prawdziwym stole
 - [x] teczka gracza: bilans od pierwszej ręki, dwanaście odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
 - [x] samouczek w siedmiu scenach
 - [x] dźwięki, muzyka zależna od miejsca i passy, poziomy zmierzone

@@ -4,6 +4,8 @@
  */
 import { C, swap } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
+import { look } from './look.js';
+import { SUITS } from './styles.js';
 
 const JOKER_W = 104;
 const JOKER_H = 110;
@@ -395,15 +397,15 @@ export const HORNS = [
 /**
  * Rysuje Jokera.
  * sway: wychylenie dzwonków [[dx, dy], ...] w kolejności HORNS; blink: zamknięte oczy;
- * mouth: usta inne niż w nastroju (mówienie); look: przesunięcie oczu;
+ * mouth: usta inne niż w nastroju (mówienie); glance: przesunięcie oczu;
  * left, right: rękawiczka [nazwa, x, y] po danej stronie. x: odstęp od środka twarzy, y: w dół. Rękaw sam do niej sięga.
  */
-export function drawJoker({ mood = 'idle', blink = false, mouth = null, sway = null, look = 0, left = null, right = null } = {}) {
-  const s = new Surface(JOKER_W, JOKER_H), { eyes: eyeSet, brows: browSet, lift, mouth: rest } = MOODS[mood];
+export function drawJoker({ mood = 'idle', blink = false, mouth = null, sway = null, glance = 0, left = null, right = null } = {}) {
+  const s = new Surface(JOKER_W, JOKER_H), { eyes: eyeSet, brows: browSet, lift, mouth: rest } = MOODS[mood], map = SUITS[look.suit];
   const limb = (...shape) => {
     const p = new Surface(JOKER_W, JOKER_H);
     tube(p, ...shape);
-    s.blit(p.outlined('n0'), -1, -1);
+    s.blit(p.outlined('n0'), -1, -1, { map });
   };
   const horn = (i) => {
     const { base, bend, tip, r, ramp } = HORNS[i], [dx, dy] = sway ? sway[i] : [0, 0];
@@ -421,19 +423,19 @@ export function drawJoker({ mood = 'idle', blink = false, mouth = null, sway = n
 
   horn(0);
   horn(1);
-  s.blit(body, CX - body.w / 2, CY + 27);
+  s.blit(body, CX - body.w / 2, CY + 27, { map });
   if (left) arm(left, -1);
   if (right) arm(right, 1);
-  s.blit(collar, CX - collar.w / 2, CY + 8);
-  s.blit(hood, CX - hood.w / 2, CY - 20);
+  s.blit(collar, CX - collar.w / 2, CY + 8, { map });
+  s.blit(hood, CX - hood.w / 2, CY - 20, { map });
   horn(2);
-  s.blit(face, CX - hood.w / 2, CY - 20 + BAND);
+  s.blit(face, CX - hood.w / 2, CY - 20 + BAND, { map });
 
   s.blit(blush, CX - 12, CY + 6).blit(blush, CX + 8, CY + 6);
   s.blit(mark, CX - 9, CY + 6);
   const eye = (i) => eyes[blink && eyeSet[i] !== 'happy' ? 'closed' : eyeSet[i]];
-  s.blit(eye(0), CX - 11 + look, CY - 3);
-  s.blit(eye(1), CX + 4 + look, CY - 3);
+  s.blit(eye(0), CX - 11 + glance, CY - 3);
+  s.blit(eye(1), CX + 4 + glance, CY - 3);
   s.blit(brows[browSet[0]], CX - 11, CY - 7 + lift[0]);
   s.blit(brows[browSet[1]], CX + 4, CY - 7 + lift[1], { flipX: true });
   s.blit(nose, CX - 2, CY + 4);

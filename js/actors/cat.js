@@ -1,8 +1,14 @@
 /* Talia, kotka na szuflerze: śpi, zastrzyże uchem, podskoczy przy tasowaniu, a pogłaskana mruczy. */
 import { small7 } from '../art/font.js';
+import { look } from '../art/look.js';
 import { CAT, SHUFFLER } from '../art/props.js';
+import { COATS, HATS } from '../art/styles.js';
 import { audio } from '../core/audio.js';
 import { Spring } from '../core/anim.js';
+
+const cats = {};
+/** Kotka w futrze, które teraz nosi. */
+export const catOf = (frame, coat = look.coat) => (cats[coat + frame] ||= COATS[coat](CAT[frame]));
 
 export class Shuffler {
   constructor() {
@@ -45,7 +51,9 @@ export class Shuffler {
     // w trakcie tasowania miga zielona lampka
     if (this.rattle > 0 && Math.floor(this.time * 20) % 2) s.rect(x + shake + 30, y + 18, 2, 2, 'g5');
     const cat = this.awake > 0 ? 3 : this.ear < 0 ? 2 : Math.sin(this.time * 1.9) > 0.1 ? 1 : 0;
-    s.blit(CAT[cat], x + 4, y - 13 - Math.max(0, this.hop.value));
+    const top = y - 13 - Math.max(0, this.hop.value), [hat, hx, hy] = HATS[look.coat] || [];
+    s.blit(catOf(cat), x + 4, top);
+    if (hat) s.blit(hat, x + 4 + hx, top + hy);
     if (this.awake <= 0) {
       const t = (this.time * 0.45) % 1.6;
       if (t < 1) small7.draw(s, 'z', x + 1 - Math.round(t * 5), y - 14 - Math.round(t * 10), t < 0.7 ? 'i2' : 'n5');

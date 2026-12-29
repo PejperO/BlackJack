@@ -159,6 +159,16 @@ WYYYqRRYYYG
 WYYYRRRYYYG
 WYYYYrYYYYG
 .GGGGGGGGG.`),
+  shop: icon(`
+.WWWWWWWWW.
+RRIIRRRIIRR
+RRIIRRRIIRR
+RRIIRRRIIRR
+.r.i.r.i.r.
+.W.......W.
+.W.WWWWW.W.
+.W.W...W.W.
+WWWW...WWWW`),
   clear: icon(`
 WW...WW
 WWW.WWW

@@ -302,6 +302,50 @@ export const pl = {
       poke: ['Nie ja, *kafelki!*', '*Łaskocze!*', 'Wybierz coś, *zanim zasnę*.', 'Trzy kafelki. *Dasz radę.*'],
       english: ['Hej, wracamy do *polskiego*. Uff.'],
       badge: ['W teczce masz *nową odznakę*. Zajrzyj do rogu.', 'Coś ci wpadło *do teczki*. Lewy górny róg.'],
+      shop: ['Mam *sklepik*. Wejście w rogu, nic nie wciskam.', 'Monety palą w kieszeń? *Sklepik otwarty.*', 'Kotka chce *nowe futro*. Ja tylko przekazuję.', 'W sklepiku jest coś *na twoją kieszeń*.'],
+    },
+    /** Sklepik. Kwestie o rzeczach mają te same klucze co półki w game/wardrobe.js. */
+    shop: {
+      first: ['Mój *sklepik!* Same ozdoby. Szans nie sprzedaję.'],
+      hello: ['Przymierzanie *nic nie kosztuje*. Klikaj śmiało.', 'Co dziś zmieniamy? *Stół, karty, kotkę czy mnie?*', 'Nic tu nie pomaga wygrywać. *Za to jak wygląda!*', 'Zapraszam! *Dotykać można, lizać nie.*'],
+      shelf: {
+        cloth: ['Sukno to *połowa klimatu*. Druga połowa to ja.', 'Tu się zmienia *obrus*. Znaczy, sukno.'],
+        back: ['Rewersy. *Pod spodem ta sama uczciwa talia.*', 'Tył karty. Przodu *nie poprawiam*, nie wolno.'],
+        coat: ['Talia pozwala się przebrać. *Za drapanie.*', 'Garderoba kotki. *Tylko bez kąpieli.*'],
+        suit: ['O, *wreszcie coś o mnie!*', 'Moja szafa. *Proszę nie wąchać.*'],
+      },
+      cloth: {
+        emerald: ['Szmaragd. *Klasyka, na tym się zaczynało.*'],
+        burgundy: ['Burgund. *Nie widać na nim wina.*'],
+        leather: ['Siodło. *Western, tylko bez koni.*'],
+        navy: ['Granat. *Poważny jak krawat na meetingu.*'],
+        plum: ['Śliwka. *Kolor pieniędzy po zmroku.*'],
+      },
+      back: {
+        velvet: ['Aksamit. *Miękki jak moje żarty.*'],
+        navy: ['Atrament. *Podpisane i zatwierdzone.*'],
+        paws: ['Łapki. *Kotka odcisnęła każdą osobiście.*'],
+        harlequin: ['Arlekin. *Mój krój, moja krew.*'],
+        stars: ['Niebo. *W gwiazdach stoi: dobierać do 17.*'],
+      },
+      coat: {
+        ginger: ['Ruda. *Oryginał, nie do podrobienia.*'],
+        black: ['Czarna. *Pecha przynosi tylko krupierowi.*'],
+        patches: ['Łaciata. *Trzy kolory, zero litości.*'],
+        siamese: ['Syjamka. *Patrzy, jakby znała twoje karty.*'],
+        queen: ['Królowa. *Od dziś ona tu rządzi. Jak zawsze.*'],
+      },
+      suit: {
+        classic: ['Ja, *wersja oryginalna*. Bestseller.'],
+        forest: ['Leśnik. *Pasuje mi do sukna.*'],
+        ember: ['Płomień. *Gorąco tu, czy to ja?*'],
+        royal: ['Magnat. *Proszę mówić: panie prezesie.*'],
+        domino: ['Domino. *Elegancja, której nie rozumiem.*'],
+      },
+      nudge: ['Pasuje. *To jak, pakować?*', 'Leży idealnie. *Złoty guzik na dole.*', 'Patrzeć można długo. *Kupić szybko.*'],
+      short: ['Trochę brakuje. *Stół czeka.*', 'Na to trzeba jeszcze *pograć*.', 'Na kredyt nie daję. *Nawet sobie.*'],
+      bought: ['Zapakowane! *Znaczy, już założone.*', 'Dobry gust. *Drogi, ale dobry.*', 'Interes życia. *Mojego.*', 'Sprzedane! *Reklamacji nie przyjmuję.*', 'Monety poszły, *styl został*.', 'Czysty zysk. *Dla mnie i dla oczu.*'],
+      all: ['Cały sklepik *wykupiony!* Idę na urlop.'],
     },
     folder: {
       hello: ['Kasyno prowadzi teczkę na każdego. *Ta jest twoja.*', 'Wszystko zapisane. *Nawet to, co wolisz zapomnieć.*', 'Stuknij w odznakę, *to powiem, za co jest*.'],
@@ -334,6 +378,19 @@ export const pl = {
     better: '{move} na {sum}, lepiej {best}', insurance: 'Ubezpieczenie się nie opłaca',
     scroll: 'przewiń',
   },
+  /** Sklepik Bolca. Nazwy rzeczy mają te same klucze co półki w game/wardrobe.js. */
+  shop: {
+    title: 'Sklepik Bolca', openLabel: 'Sklepik Bolca: ozdoby za monety z gry', priceLabel: '{name}, {price} monet',
+    kinds: { cloth: 'sukno', back: 'rewers kart', coat: 'futro kotki', suit: 'strój Bolca' },
+    used: 'w użyciu', tried: 'na próbę', owned: 'kupione',
+    buy: 'KUP ZA {price}', short: 'BRAKUJE {left}', keep: 'ZOSTAW {n} NA GRĘ',
+    items: {
+      cloth: { emerald: 'SZMARAGD', burgundy: 'BURGUND', leather: 'SIODŁO', navy: 'GRANAT', plum: 'ŚLIWKA' },
+      back: { velvet: 'AKSAMIT', navy: 'ATRAMENT', paws: 'ŁAPKI', harlequin: 'ARLEKIN', stars: 'NIEBO' },
+      coat: { ginger: 'RUDA', black: 'CZARNA', patches: 'ŁACIATA', siamese: 'SYJAMKA', queen: 'KRÓLOWA' },
+      suit: { classic: 'KLASYK', forest: 'LEŚNIK', ember: 'PŁOMIEŃ', royal: 'MAGNAT', domino: 'DOMINO' },
+    },
+  },
   folder: {
     title: 'TWOJA TECZKA', openLabel: 'Twoja teczka: odznaki, liczby i zasady', lockedLabel: 'Jeszcze nie zdobyta',
     naturals: 'blackjacki', best: 'największy zysk', streak: 'najdłuższa passa', net: 'BILANS', since: 'gość od {day}',
@@ -350,7 +407,7 @@ export const pl = {
     ],
     about: 'O GRZE',
     facts: [
-      'Monety są na niby. Nie da się ich kupić ani wypłacić.', 'Bez reklam, kont i ciasteczek. Gra niczego nie wysyła, a zapis leży tylko w tej przeglądarce.',
+      'Monety są na niby. Nie da się ich kupić ani wypłacić, a u Bolca wydaje się je tylko na ozdoby. Szans nie zmieniają.', 'Bez reklam, kont i ciasteczek. Gra niczego nie wysyła, a zapis leży tylko w tej przeglądarce.',
       'W prawdziwym kasynie zasady są gorsze i na dłuższą metę zarabia ono. Tu gramy dla zabawy.',
     ],
     contact: 'NAPISZ DO AUTORA', reset: 'ZACZNIJ OD ZERA', sure: 'SKASOWAĆ WSZYSTKO?', version: 'wersja {version}',

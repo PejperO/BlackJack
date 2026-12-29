@@ -8,13 +8,16 @@ import { Shuffler } from '../actors/cat.js';
 import { DealerActor } from '../actors/dealer.js';
 import { JokerActor } from '../actors/joker.js';
 import { CARD_H, CARD_W } from '../art/cards.js';
-import { CHIPS, chipSide, chipTop, restack } from '../art/chips.js';
+import { CHIPS, COIN, chipSide, chipTop, restack } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { Particles, drawBanner, rays } from '../art/fx.js';
+import { look } from '../art/look.js';
 import { illuminate, panel, table, wallpaper } from '../art/room.js';
+import { CLOTHS } from '../art/styles.js';
 import { drawWhisper, plaque, tag } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock, Spring, ease } from '../core/anim.js';
+import { money } from '../game/coach.js';
 import { total } from '../game/deck.js';
 import { find } from '../i18n/index.js';
 import { swap } from '../gfx/palette.js';
@@ -26,8 +29,10 @@ const sides = CHIPS.map((chip) => [0, 3, 5].map((turn) => chipSide(chip, turn)))
 /** Kolory napisu na środku. */
 export const LOOKS = { lose: swap({ g: 'n' }), bust: swap({ g: 'r', r: 'n' }), push: swap({ g: 'b', r: 'b' }) };
 
-/** Sala namalowana dla bieżącego rozmiaru ekranu. Stół i samouczek mają tę samą. */
-const hall = { key: null, rooms: null };
+/** Sala namalowana dla bieżącego rozmiaru ekranu, z każdym suknem, które leżało na stole. Wszystkie sceny przy stole mają tę samą. */
+const hall = { key: null, rooms: {} };
+/** Podmiana kolorów sukna, które teraz leży na stole, albo null. */
+export const dye = () => CLOTHS[look.cloth];
 
 export const pile = () => ({ cards: [], closed: false, shown: '', result: '', tone: 'neutral', note: '', ink: 'i2', pop: 0, x: 0, y: 0, width: CARD_W, shownWidth: CARD_W });
 
@@ -47,6 +52,7 @@ export class Felt {
     this.candles = new Candles(2);
     this.joker = new JokerActor();
     this.duck = new Spring(0, { stiffness: 90, damping: 14 });
+    this.pop = new Spring(0, { stiffness: 300, damping: 11 }); // podskok licznika monet
     this.clean();
   }
 
@@ -84,10 +90,18 @@ export class Felt {
     this.screen = screen;
     const at = this.at = tableLayout(screen);
     at.spawn = [at.shuffler[0] - 4, at.shuffler[1] + 2];
-    if (hall.key !== screen.key) Object.assign(hall, { key: screen.key, rooms: this.paint(screen, at) });
-    this.rooms = hall.rooms;
+    if (hall.key !== screen.key) Object.assign(hall, { key: screen.key, rooms: { emerald: this.paint(screen, at) } });
+    this.hall = hall.rooms;
     this.joker.setWidth(at.bubble.width);
     this.arrange(true);
+  }
+
+  get rooms() { return this.roomsWith(look.cloth); }
+
+  /** Sala z suknem ze sklepiku. Światło jest już namalowane, więc wystarczy podmienić kolory. */
+  roomsWith(cloth) {
+    const turn = (it) => (Array.isArray(it) ? it.map(turn) : it.recolored(CLOTHS[cloth]));
+    return this.hall[cloth] ||= Object.fromEntries(Object.entries(this.hall.emerald).map(([name, room]) => [name, turn(room)]));
   }
 
   paint({ w, h, portrait }, at) {
@@ -294,10 +308,15 @@ export class Felt {
     if (this.banner) this.banner.age += step;
   }
 
-  drawRoom(s) {
-    const { at } = this, { glow, gloom, bright } = this.rooms, time = this.game.time;
-    const flicker = [1, 0, 1, 2, 1, 1, 2, 0][Math.floor(time * 7) % 8];
+  /** Ściany, stół i panel. flicker: jak mocno świecą teraz świece. */
+  drawFloor(s, flicker) {
+    const { glow, gloom, bright } = this.rooms;
     s.px.set((this.gloom > 0 ? gloom : this.bright > 0 ? bright : glow[flicker]).px);
+  }
+
+  drawRoom(s) {
+    const { at } = this;
+    this.drawFloor(s, [1, 0, 1, 2, 1, 1, 2, 0][Math.floor(this.game.time * 7) % 8]);
     this.house.draw(s, at.cx, at.dealerTop, at.arcY - 1);
     this.candles.draw(s, at.candles);
     this.cat.draw(s, ...at.shuffler);
@@ -331,6 +350,20 @@ export class Felt {
       hand.badge = [left, top, art.w, art.h];
     }
     this.fx.draw(s);
+  }
+
+  /** Portfel w lewym górnym rogu. part: jaka część drogi do następnej zdrapki już za nami. */
+  drawWallet(s, amount, part = null) {
+    const { game: { time }, at: { hud: [x, y] }, pop } = this, text = money(amount);
+    const w = royal10.measure(text) + 24, up = Math.round(Math.max(-1, Math.min(3, pop.value)));
+    s.blit(plaque(w, 21), x, y - up);
+    s.blit(COIN[pop.moving ? Math.floor(time * 14) % 4 : 0], x + 5, y + 5 - up);
+    royal10.draw(s, text, x + 17, y + 5 - up, 'n0');
+    royal10.draw(s, text, x + 17, y + 4 - up, pop.moving ? 'g5' : 'g4');
+    if (part === null) return;
+    const full = w - 8, done = Math.round(full * part);
+    s.rect(x + 4, y + 17 - up, full, 1, 'n0').rect(x + 4, y + 17 - up, done, 1, 'g3');
+    if (done) s.set(x + 3 + done, y + 17 - up, 'g5');
   }
 
   /** Stosik żetonów z kwotą. Gdy coś dojdzie, górny żeton przysiada, a tabliczka podskakuje. */

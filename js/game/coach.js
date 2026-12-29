@@ -111,6 +111,7 @@ export function menuQuip(seat, { first = false, date, random = Math.random } = {
   if (first) return { topic: 'menu.first', mood: 'wink' };
   if (seat.playing) return { topic: 'menu.resume', mood: 'smug' };
   if (seat.ledger.unseen.length && random() < 0.7) return { topic: 'menu.badge', mood: 'happy' };
+  if (seat.tempted && random() < (seat.wardrobe.seen ? 0.12 : 0.6)) return { topic: 'menu.shop', mood: 'wink' };
   if (balance >= 3000 && random() < 0.35) return { topic: 'menu.rich', mood: 'shock', params: { balance: money(balance) } };
   if (balance <= 200 && random() < 0.5) return { topic: 'menu.poor', mood: 'sad' };
   return { topic: time !== 'any' && random() < 0.6 ? `menu.${time}` : 'menu.any', mood: oneOf(['wink', 'happy', 'smug'], random) };

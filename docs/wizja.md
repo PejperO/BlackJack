@@ -84,6 +84,9 @@ rozumieć, kiedy się pojawiają i po co. Nieużyte odkładają się w stos.
 Ma być powód, żeby wracać (bonus za każdy dzień, ogólny bilans, coś do kupienia za monety), i cena za walenie maksa bez
 opamiętania. Ale **nikt nigdy nie dostaje blokady**: kto gra w kolejce, już na coś czeka i ma móc grać dalej.
 
+Monety wydaje się w **sklepiku Bolca**, i to wyłącznie na wygląd: sukno, rewers kart, futro kotki, strój Bolca. Szans i kart nie
+da się kupić.
+
 Całość zostaje statyczna, na darmowym GitHub Pages: bez serwera, bazy danych i kont. Postęp leży w przeglądarce gracza.
 
 ## Licencja
