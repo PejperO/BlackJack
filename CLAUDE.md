@@ -39,4 +39,7 @@ Szybki zabijacz czasu, przede wszystkim na telefon, docelowo pod `pejpero.com/Bl
 ```bash
 node tools/serve.mjs         # http://localhost:8021, z --lan widać też z telefonu
 node --test                  # testy
+node tools/browser/check.mjs # gra w prawdziwym Chrome i silniku Safari, bez otwierania okien
+node tools/modules.mjs       # po dodaniu albo usunięciu pliku w js/
+node tools/assets.mjs        # ikony i obrazki od nowa, po zmianie rysunków
 ```

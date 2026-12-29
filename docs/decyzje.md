@@ -2,6 +2,26 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-29, od działającej gry do gotowej
+
+- **Stuknięcie, które popędza karty, nie może zagrać następnego ruchu.** Palec stukający w ekran trafiał w przycisk, który
+  właśnie się pojawił. Po popędzaniu przyciski czekają 0,35 s; kto nie popędza, nie czeka wcale.
+- **Wstecz cofa do menu, a nie wyrzuca z gry.** Na telefonie to odruch, a zamknięta karta to stracony gracz.
+- **Dwa kciuki naraz to nie powiększanie.** Przyciski mają `touch-action: none`, bo przy szybkiej grze strona sama by się
+  przybliżała.
+- **Przełącznik wyciszenia w iPhonie wycisza też grę**, a muzyka z innej aplikacji gra dalej (`audioSession: ambient`). Gra ma
+  pasować do czekania na spotkanie.
+- **Ogranicznik zamiast zwykłej kompresji dźwięku.** Domyślny kompresor przeglądarki spłaszczał ciche efekty, a najgłośniejszych
+  i tak nie pilnował. Zmierzone w LUFS: blackjack -18, wygrana -22, przegrana -26, żetony -27, muzyka średnio -28,
+  kliknięcie -33, najechanie -35.
+- **Praca bez sieci bez drugiej listy plików.** `sw.js` czyta odnośniki z `index.html`, więc nie da się zapomnieć o pliku.
+  Pułapka: odpowiedzi trzeba w workerze przeczytać do końca, bo inaczej przy tylu plikach naraz Chrome staje w miejscu.
+- **Na localhoście praca bez sieci jest wyłączona**, żeby przy zmianach nie wracały stare pliki.
+- **Ikony i obrazek do udostępniania rysuje gra** (`node tools/assets.mjs`). Zmiana Bolca zmienia też ikonę.
+- **Sprawdzanie w przeglądarkach bez Playwrighta.** Chrome steruje się przez DevTools, a silnikiem Safari przez kilkadziesiąt
+  linii Swifta. Dzięki temu projekt nadal nie ma ani jednej zależności.
+- **Uszkodzony albo stary zapis przerwanej ręki jest pomijany.** Wcześniej taki zapis blokował stół na dobre.
+
 ## 2026-12-29, po uwagach do testu stylu
 
 - **Ciemniej i tajemniczo: zgoda z autorem.** Na dopaminę działa kontrast i nagła nagroda, a nie stała jaskrawość. Gdy sala

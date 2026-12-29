@@ -11,8 +11,10 @@
 | `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
 | `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
+| `sw.js` | praca bez internetu |
+| `icons/`, `images/` | ikony, obrazek do udostępniania i zrzuty do README, wszystko narysowane przez grę |
 | `tests/` | testy w Node; `stage.js` to scena bez przeglądarki, w której test klika przyciski jak gracz |
-| `tools/` | serwer na localhost i zapis rysunków do PNG |
+| `tools/` | serwer, zapis do PNG, obrazki, lista modułów, pomiar głośności i `browser/`, czyli gra w prawdziwych przeglądarkach |
 
 ## Jak to płynie
 
@@ -29,13 +31,22 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - Scenariusze (rozdanie, wypłata, samouczek) to funkcje `async` czekające na `Clock`. `clock.clear()` porzuca je razem ze sceną:
   przerwane obietnice nigdy się nie kończą, więc nic nie dogra się w tle.
 - Rysunki i sceny działają też w Node, więc klatkę gry da się zapisać do PNG bez przeglądarki (`tools/png.mjs`).
+- Pętla rysuje najwyżej co 10 ms, więc ekran 120 Hz dostaje 60 klatek, a bateria starcza na dłużej.
+- Poza menu gra trzyma w historii przeglądarki dodatkowy wpis. Wstecz woła wtedy `exit()` sceny, zamiast zamykać grę.
+- `sw.js` nie ma własnej listy plików: czyta odnośniki z `index.html`, w tym `modulepreload`. Nowe pliki pobiera w całości
+  dopiero kilka sekund po otwarciu gry i podmienia komplet naraz, więc nowa wersja pokazuje się przy następnym wejściu.
 
 ## Dodawanie rzeczy
 
 - **Kwestia Bolca**: dopisz ją do tematu w `i18n/pl.js` i odpowiednik w `en.js`. Testy pilnują kluczy, znaków i długości: na
   najmniejszym telefonie dymek ma 82 px, czyli najlepiej trzy wiersze. Nowy temat wybiera `coach.js`.
 - **Dźwięk**: funkcja w `SOUNDS` (`core/audio.js`), potem `audio.play('nazwa', wartość)`.
-- **Scena**: klasa w `js/scenes/`, wpis w `scenes` w `main.js`, przejście przez `game.go('nazwa', opcje)`.
+- **Scena**: klasa w `js/scenes/`, wpis w `scenes` w `main.js`, przejście przez `game.go('nazwa', opcje)`. Metoda `exit()`, jeśli
+  jest, odpowiada za Escape i Wstecz.
+- **Plik w `js/`**: po dodaniu albo usunięciu `node tools/modules.mjs`, bo z listy w `index.html` korzysta też praca bez sieci.
+  Zapomnianą listę złapie `tests/files.test.js`.
+- **Przycisk**: pole dotyku ma mieć co najmniej 26 CSS px i nie zachodzić na sąsiadów, także gdy rysunek jest mniejszy.
+  Pilnuje tego `tests/buttons.test.js` na 28 ekranach. Znak, którego czcionka nie ma, wywraca testy scen.
 
 ## Wymuszanie sytuacji
 
@@ -44,5 +55,19 @@ Na localhoście w konsoli jest `dev`, a to samo działa z adresu:
 - `dev.next('A♠ 10♥ K♦ 7♣')`: następne rozdanie z tych kart w kolejności gracz, krupier, gracz, krupier zakryta, a dalej dobierane.
 - `?go=school&deck=8♠,6♥,8♦,10♣&balance=1000&bet=50&lang=en`, a `go` to `wild`, `school`, `lesson`, `summary` albo `menu`.
 - `dev.set({ balance: 5 })`, `dev.set({ tickets: 1 })`, `dev.reset()`.
+- `dev.offline(true)` włącza na localhoście pracę bez sieci, a `dev.offline(false)` ją sprząta. Normalnie jest tu wyłączona,
+  żeby przy zmianach nie wracały stare pliki.
 
 W testach to samo robi `stage.decks.push('…')`.
+
+## Sprawdzanie
+
+| Polecenie | Co sprawdza |
+| --- | --- |
+| `node --test` | zasady, szanse, teksty, układ na 28 ekranach, całe rozdania i przejścia między scenami, 240 losowych rąk; kilkanaście sekund |
+| `node tools/browser/check.mjs` | to, czego Node nie zobaczy: dotyk, dźwięk, Wstecz, obrót, klawiaturę i pracę bez sieci w Chrome oraz w silniku Safari; pół minuty |
+| `tools/loudness.js` | głośność każdego dźwięku; instrukcja w pliku |
+
+`check.mjs` niczego nie otwiera na ekranie i nie rusza myszy. Z `--shots folder` zapisuje zrzuty, a przy błędzie także zdjęcie
+chwili, w której się wywrócił. Silnik Safari na Macu to nie to samo co iPhone: wibracji, przełącznika wyciszenia i paska
+adresu nie da się tak sprawdzić.

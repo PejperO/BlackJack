@@ -2,26 +2,33 @@
 
 Ostatnia aktualizacja: 2026-12-29
 
-Styl jest zaakceptowany, autor zostawił listę uwag (spisane w `wizja.md` i `decyzje.md`). Robimy całą grę do końca i dopiero
-wtedy oddajemy do sprawdzenia. Praca na gałęzi `art-style`, nic nie jest wypchnięte.
+**Gra jest skończona i czeka na obejrzenie przez autora.** Wszystko leży na gałęzi `art-style`, nic nie jest wypchnięte.
+
+## Następny krok
+
+1. Uwagi autora po graniu, najlepiej na telefonie: `node tools/serve.mjs --lan` pokaże adres w domowej sieci.
+2. Po jego wyraźnej zgodzie: scalenie do `main`, push, włączenie GitHub Pages w ustawieniach repo (gałąź `main`, katalog główny).
+3. Sprawdzenie pod `pejpero.com/BlackJack/`: dźwięk, praca bez sieci, podgląd linku, ikona na ekranie głównym.
+4. Wpis w portfolio: `public/portfolio.json` w repo PejperO.github.io, w obu językach, w stylu pozostałych wpisów.
+
+## Czeka na decyzję autora
+
+- Licencja. Repo jest publiczne, a pliku LICENSE nie ma. thousand-scorekeeper ma MIT.
 
 ## Zrobione
 
-- [x] zasady, uczciwa talia, dokładne szanse, strategia podstawowa, ocena ruchów, sesja i zapis, z testami
+- [x] zasady, uczciwa talia, dokładne szanse, strategia podstawowa, ocena ruchów, sesja i zapis
 - [x] styl v2: świece, mrok, krupier bez twarzy, znak PejperO na rewersach, kurtynie i w stopce
 - [x] stół dopasowany do telefonu: split do czterech rąk, double, ubezpieczenie, wznawianie przerwanej ręki
 - [x] Bolec z ponad 360 kwestiami w każdym języku, przełącznik PL/EN w menu
-- [x] zdrapki: ratunkowa i za wytrwałość
+- [x] zdrapki: ratunkowa i za 21 rozdań
 - [x] podsumowanie z oceną, wykresem i przeglądem rąk
 - [x] samouczek w siedmiu scenach
+- [x] dźwięki, muzyka zależna od miejsca i passy, poziomy zmierzone
+- [x] praca bez sieci, ikony, obrazek do udostępniania, README po angielsku
+- [x] testy w Node i w prawdziwych przeglądarkach (co i jak: koniec `architektura.md`)
 
-## W toku
+## Czego nie dało się sprawdzić
 
-- [ ] dźwięki i muzyka: kod jest, trzeba sprawdzić poziomy
-- [ ] testy integracyjne na `tests/stage.js`: wszystkie wyniki, split, ubezpieczenie, bankructwo, zdrapki, losowy gracz
-- [ ] QA w przeglądarce: telefon, tablet, desktop, klawiatura, zmiana rozmiaru w trakcie ręki, wydajność
-- [ ] praca offline, ikony, obrazek do udostępniania, README po angielsku
-
-## Na koniec, po zgodzie autora
-
-- push, GitHub Pages w ustawieniach repo, wpis w portfolio (`public/portfolio.json` w repo PejperO.github.io)
+- Prawdziwego iPhone'a i Androida. Jest za to silnik Safari na Macu i Chrome udający telefon, także ze spowolnionym procesorem.
+- Dźwięku na ucho. Głośność jest zmierzona, ale o tym, czy jest przyjemnie, zdecyduje autor.
