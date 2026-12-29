@@ -2,27 +2,26 @@
 
 Ostatnia aktualizacja: 2026-12-29
 
-## Etap: test stylu, czeka na ocenę autora
+Styl jest zaakceptowany, autor zostawił listę uwag (spisane w `wizja.md` i `decyzje.md`). Robimy całą grę do końca i dopiero
+wtedy oddajemy do sprawdzenia. Praca na gałęzi `art-style`, nic nie jest wypchnięte.
 
-Strona testowa: `node tools/serve.mjs`, potem http://localhost:8021. U góry rozwijany panel testu (sceny, efekty, sukno).
+## Zrobione
 
-- [x] projekt, silnik rysowania, serwer, baza wiedzy
-- [x] paleta, czcionki, karty, żetony, Joker, kot na szuflerze, sala, logo, przyciski
-- [x] sceny: menu z trzema kafelkami, stół (grywalna ręka bez rozdzielania par), galeria
-- [x] dźwięki z syntezatora, sprężyny, monety, wstrząs, promienie
-- [ ] dokładne sprawdzenie na telefonie i desktopie (układ dymka, małe ekrany poniżej 320 px gry wysokości)
-- [ ] akceptacja autora
+- [x] zasady, uczciwa talia, dokładne szanse, strategia podstawowa, ocena ruchów, sesja i zapis, z testami
+- [x] styl v2: świece, mrok, krupier bez twarzy, znak PejperO na rewersach, kurtynie i w stopce
+- [x] stół dopasowany do telefonu: split do czterech rąk, double, ubezpieczenie, wznawianie przerwanej ręki
+- [x] Bolec z ponad 360 kwestiami w każdym języku, przełącznik PL/EN w menu
+- [x] zdrapki: ratunkowa i za wytrwałość
+- [x] podsumowanie z oceną, wykresem i przeglądem rąk
+- [x] samouczek w siedmiu scenach
 
-## Następny krok
+## W toku
 
-1. Obejrzeć stronę w pionie (375x812) i w poziomie, poprawić to, co się nakłada albo nie mieści.
-2. Pokazać autorowi i **poczekać na uwagi do stylu**. Pełna gra dopiero po akceptacji.
+- [ ] dźwięki i muzyka: kod jest, trzeba sprawdzić poziomy
+- [ ] testy integracyjne na `tests/stage.js`: wszystkie wyniki, split, ubezpieczenie, bankructwo, zdrapki, losowy gracz
+- [ ] QA w przeglądarce: telefon, tablet, desktop, klawiatura, zmiana rozmiaru w trakcie ręki, wydajność
+- [ ] praca offline, ikony, obrazek do udostępniania, README po angielsku
 
-## Potem
+## Na koniec, po zgodzie autora
 
-1. Zasady gry i talia z testami. `js/game/rough.js` to tymczasowa symulacja szans (błąd 1-2 punkty), do zastąpienia
-   dokładnymi obliczeniami dla jednej talii.
-2. Strategia podstawowa i ocena ruchów, z testami. Rozdzielanie par.
-3. Tryb na żywioł, Szkółka, tutorial „Co to wgl jest BJ", podsumowanie z przeglądem rąk.
-4. Zapis stanu, praca offline (PWA), ikony, README po angielsku.
-5. Usunąć panel testu z `index.html`, `main.js` i `style.css`. Push, GitHub Pages, wpis w portfolio.
+- push, GitHub Pages w ustawieniach repo, wpis w portfolio (`public/portfolio.json` w repo PejperO.github.io)

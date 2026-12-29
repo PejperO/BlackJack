@@ -7,6 +7,7 @@ import { Screen } from './core/screen.js';
 import { store } from './core/store.js';
 import { Seat } from './game/seat.js';
 import { language, setLanguage } from './i18n/index.js';
+import { Lesson } from './scenes/lesson.js';
 import { Menu } from './scenes/menu.js';
 import { Splash } from './scenes/splash.js';
 import { Summary } from './scenes/summary.js';
@@ -33,7 +34,7 @@ const game = {
   buzz(pattern) { if (audio.mode !== 'off' && !calm.matches && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern); },
   /** Przejście za kurtyną: zasłania, podmienia scenę, odsłania. closed: kurtyna już zasłania. */
   go(next, options, { closed = false } = {}) {
-    if (this.change || !scenes[next]) return;
+    if (this.change) return;
     audio.play('curtain');
     this.change = { next, options, closed, age: 0, done: false };
   },
@@ -49,7 +50,7 @@ const game = {
   },
 };
 const SHUT = 0.36;
-const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game), summary: new Summary(game) };
+const scenes = { splash: new Splash(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game) };
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne. */
 function prepare(scene) {
