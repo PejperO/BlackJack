@@ -1,0 +1,37 @@
+# Changelog
+
+The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
+fetches a new version in the background and switches to it on the way back to the menu.
+
+## 1.0.0 (29 December 2026)
+
+The first testers played it and said what was missing. This is the result.
+
+### New
+
+- A file on every player: the lifetime balance with a chart, twelve badges, the cheat sheet fields you keep getting wrong,
+  and a check of whether the casino plays fair.
+- A guest card with a stamp and coins for every day you drop by, in a row or not.
+- Bolec's shop: table cloths, card backs, cat coats and outfits for coins.
+- Scratch cards stack up and wait until you feel like scratching.
+- A switch for the music alone.
+- Over five hundred new lines for Bolec in each language, and a memory for the ones he has already told.
+
+### Changed
+
+- Going broke has a price: the rescue card is worth 500 coins the first time, then 300, then 100, and 500 again tomorrow.
+  It never stops you from playing.
+- Nobody will mistake Bolec's middle finger for another one any more.
+- A new version arrives on the way back to the menu instead of on the next visit.
+
+### Fixed
+
+- Safari kept running the old version in an open tab after an update, no matter how often it was reloaded.
+- A damaged save, a crash in the middle of a hand or a second open tab could cost you coins or freeze the table.
+- The game left a dark strip at the bottom when started from the iPhone home screen.
+- When the game cannot start, the page now says why and offers another try instead of staying dark.
+
+## 0.9.0 (29 December 2026)
+
+The first public version, sent to a handful of testers: the plain game, training with exact odds and a cheat sheet, a
+two-minute course, the receipt with every hand, scratch cards, music, offline play, Polish and English.

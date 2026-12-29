@@ -2,18 +2,15 @@
 
 Ostatnia aktualizacja: 2026-12-29
 
-**Gra jest skończona i działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora po graniu na telefonie są
-wprowadzone, a autor rozsyła link do pierwszych testerów. GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia do grających: najpierw
-testy, potem push.
+**Wersja 1.0.0 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
+GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia do grających: najpierw testy, potem push.
 
 ## Następny krok
 
-1. Uwagi testerów. Przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie.
-2. Dokładniejsze testy, które autor odłożył na później: przede wszystkim gest Wstecz od krawędzi przy otwartej ściądze w Safari na
-   iOS (poprawka ma na razie tylko test w Node) i pełne `node tools/browser/check.mjs` po tej poprawce.
-3. Na żywej stronie sprawdzone w Chrome i silniku Safari: wczytanie, cała ręka i podgląd linku, a w Chrome także praca bez sieci.
-   Zostały dźwięk i ikona na ekranie głównym prawdziwego telefonu.
-4. Wpis w portfolio, gdy autor da znać: `public/portfolio.json` w repo PejperO.github.io, w obu językach, w stylu pozostałych wpisów.
+1. Uwagi testerów. Przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie. Zmiany dopisuj do `CHANGELOG.md`, a numer
+   podnoś w `js/core/version.js`.
+2. Wpis w portfolio, gdy autor da znać: `public/portfolio.json` w repo PejperO.github.io, w obu językach, w stylu pozostałych wpisów.
+3. Następna większa rzecz, jeśli autor zechce: Piątka dnia i wynik do wysłania znajomym. Opis w `rynek.md`.
 
 ## Zrobione
 
@@ -29,7 +26,8 @@ testy, potem push.
 - [x] teczka gracza: bilans od pierwszej ręki, dwanaście odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
 - [x] samouczek w siedmiu scenach
 - [x] dźwięki, muzyka zależna od miejsca i passy, poziomy zmierzone
-- [x] praca bez sieci, ikony, obrazek do udostępniania, README po angielsku, licencja
+- [x] praca bez sieci, aktualizacja przy powrocie do menu, ikony i zrzuty do instalacji, obrazek do udostępniania
+- [x] README po angielsku z animacją, lista zmian, licencja, notatki z rynku
 - [x] testy w Node i w prawdziwych przeglądarkach (co i jak: koniec `architektura.md`)
 
 ## Czego nie dało się sprawdzić
