@@ -1,0 +1,224 @@
+/*
+ * Gra w prawdziwych przeglądarkach, bez okien i bez ruszania myszy: Chrome (dotyk jak na telefonie, klawiatura, obroty,
+ * praca bez sieci) i silnik Safari (Mac).
+ *   node tools/browser/check.mjs [chrome] [safari] [--shots folder]
+ * Bez nazwy przeglądarki sprawdza obie. Zestawy idą równolegle, całość trwa około pół minuty.
+ */
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Chrome } from './chrome.mjs';
+import { sleep } from './page.mjs';
+import { Safari } from './safari.mjs';
+
+const TABLE = 'dev.scenes.table';
+const args = process.argv.slice(2), at = args.indexOf('--shots'), shots = at < 0 ? null : resolve(args.splice(at, 2)[1]);
+if (shots) mkdirSync(shots, { recursive: true });
+
+/** Serwer gry na podanym porcie. */
+async function serve(port) {
+  const server = spawn(process.execPath, [fileURLToPath(new URL('../serve.mjs', import.meta.url)), String(port)], { stdio: 'ignore' });
+  process.once('exit', () => server.kill());
+  for (let i = 0; i < 60; i++) { try { await fetch(`http://localhost:${port}/`); return server; } catch { await sleep(50); } }
+  throw new Error(`serwer na porcie ${port} nie wstał`);
+}
+
+/* ---------- co sprawdzamy ---------- */
+
+async function visit({ page, url, ok, shot }) {
+  await page.open(`${url}?lang=pl`);
+  ok('wita kurtyna', await page.eval('dev.now()') === 'splash');
+  await sleep(1200);
+  await shot('kurtyna');
+  await page.tap(195, 300);
+  await page.scene('menu');
+  await sleep(900);
+  await shot('menu');
+  ok('dźwięk rusza po pierwszym dotknięciu', await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.ctx?.state)") === 'running');
+  await page.press('language');
+  ok('język angielski', await page.eval('document.documentElement.lang') === 'en');
+  await page.press('language');
+  for (const mode of ['fx', 'off', 'all']) {
+    await page.press('sound');
+    ok(`dźwięk: ${mode}`, await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.mode)") === mode);
+  }
+  const frames = await page.eval('new Promise((done) => { let n = 0; const start = performance.now(); (function next() { n++; if (performance.now() - start > 1000) done(n); else requestAnimationFrame(next); })(); })');
+  ok(`płynność, ${frames} klatek na sekundę`, frames > 45);
+}
+
+async function table({ page, url, ok, shot }) {
+  await page.open(`${url}?go=school&lang=pl&balance=1000&bet=50&played=18`);
+  await page.eval("dev.next('8♠ 6♥ 8♦ 10♦ 3♥ K♣ 10♥ 9♠ 5♣', '10♠ A♥ 9♦ 7♣', 'A♠ 9♥ K♦ 7♣')");
+  const balance = () => page.eval('dev.game.seat.balance');
+  await page.press('deal');
+  await page.press('split');
+  await page.press('double');
+  await page.press('hit');
+  await page.settled();
+  ok('split, double i hit', await balance() === 950);
+  await page.press('deal');
+  await page.press('decline');
+  await page.press('stand');
+  await page.settled();
+  ok('bez ubezpieczenia, wygrana', await balance() === 1000);
+  await page.press('deal');
+  await page.until(`${TABLE}.banner?.name === 'natural' || ${TABLE}.phase === 'bet'`);
+  await sleep(900);
+  await shot('blackjack');
+  await page.settled();
+  ok('blackjack płaci 3 do 2', await balance() === 1075);
+  await page.press('ticket');
+  await sleep(700);
+  const fields = await page.eval(`(() => { const { x, y, fields } = ${TABLE}.paper, u = dev.screen.unit, box = dev.screen.canvas.getBoundingClientRect(); return fields.map(([fx, fy, w, h]) => [box.x + (x + fx) * u, box.y + (y + fy) * u, w * u, h * u]); })()`);
+  for (const [x, y, w, h] of fields) for (const row of [0.15, 0.39, 0.63, 0.87]) await page.swipe(x + 2, y + h * row, x + w - 2, y + h * row);
+  await page.until(`${TABLE}.paper.complete`);
+  await shot('zdrapka');
+  const prize = await page.eval(`${TABLE}.paper.ticket.total`);
+  await page.press('take');
+  await page.until(`!${TABLE}.paper`);
+  ok('zdrapka zdrapana i wypłacona', await balance() === 1075 + prize);
+}
+
+async function summary({ page, url, ok, shot }) {
+  await page.open(`${url}?go=wild&lang=pl&balance=5000&bet=100`);
+  // piętnaście szybkich rąk, żeby było co przewijać
+  await page.eval(`(() => { const { seat } = dev.game; for (let i = 0; i < 15; i++) { seat.deal(); if (seat.round.phase === 'insurance') seat.insure(false); while (seat.playing) seat.act(i % 4 ? seat.advice.best : 'hit'); } dev.go('table'); })()`);
+  await page.press('sum');
+  await page.scene('summary');
+  await page.until('dev.scenes.summary.stamped');
+  await sleep(700);
+  await shot('podsumowanie');
+  await page.swipe(180, 330, 180, 130);
+  await sleep(700);
+  ok('paragon jedzie za palcem', await page.eval('dev.scenes.summary.scroll') > 60);
+  await page.eval('history.back()');
+  await page.scene('menu');
+  ok('Wstecz wraca do menu, a nie zamyka grę', !(await page.eval('history.state?.inside')));
+  await page.open(`${url}?lang=pl`);
+  await page.eval("dev.next('10♠ 6♥ 6♦ 10♦ K♣')");
+  await page.tap(195, 300);
+  await page.press('tile-wild');
+  await page.press('deal');
+  await page.until("dev.ui.spots.get('hit')?.off === false");
+  await page.reload();
+  await page.ready();
+  ok('po przeładowaniu wita kurtyna, a ręka czeka', await page.eval('dev.now()') === 'splash' && await page.eval('dev.game.seat.playing'));
+}
+
+async function rotation({ page, url, ok, shot }) {
+  const fits = async (name, safe = {}) => {
+    await sleep(200);
+    const bad = await page.eval(`(() => {
+      const box = document.getElementById('screen').getBoundingClientRect(), list = [];
+      if (box.left > 0 || box.top > 0 || box.right < innerWidth || box.bottom < innerHeight) list.push('płótno nie zakrywa ekranu');
+      for (const el of document.querySelectorAll('#controls > *')) { const b = el.getBoundingClientRect(); if (b.left < -4 || b.top < -4 || b.right > innerWidth + 4 || b.bottom > innerHeight + 4) list.push(el.getAttribute('aria-label')); }
+      for (const [side, size] of Object.entries(${JSON.stringify({ top: 0, right: 0, bottom: 0, left: 0, ...safe })})) if (Math.abs(dev.screen.safe[side] * dev.screen.unit - size) > 3) list.push('wcięcie ' + side);
+      return list; })()`);
+    ok(name, !bad.length, bad.join(', '));
+  };
+  await page.open(`${url}?go=school&lang=pl&balance=2000&bet=100`);
+  await page.eval("dev.next('8♠ 6♥ 8♦ 10♦ 8♥ 8♣ 10♠ 9♣ K♥ Q♣ 5♥')");
+  await page.press('deal');
+  const notch = { left: 47, right: 47 };
+  await page.size(844, 340, { safe: notch });
+  await fits('obrót w trakcie rozdawania', notch);
+  await page.press('split');
+  await page.size(390, 844, { safe: { top: 47, bottom: 34 } });
+  await fits('obrót w trakcie splitu', { top: 47, bottom: 34 });
+  await page.press('split');
+  await page.size(320, 460);
+  await fits('najmniejszy ekran');
+  await shot('najmniejszy');
+  await page.size(690, 829);
+  await fits('rozłożony telefon');
+  for (let i = 0; i < 3; i++) await page.press('stand');
+  await page.settled();
+  ok('licznik zgadza się z portfelem', await page.eval(`${TABLE}.shown === dev.game.seat.balance`));
+}
+
+async function keyboard({ page, url, ok, shot }) {
+  await page.open(`${url}?lang=pl&balance=1000&bet=50`);
+  await page.key('Enter');
+  await page.scene('menu');
+  await page.key('2');
+  await page.scene('table');
+  ok('klawisz 2 to Szkółka', await page.eval(`${TABLE}.school`));
+  await page.eval("dev.next('10♠ 9♥ 7♦ 10♦ 4♣')");
+  await sleep(500);
+  for (const key of ['c', '1', '1', '2']) await page.key(key);
+  ok('stawka z klawiatury', await page.eval('dev.game.seat.bet') === 80);
+  await page.key(' ');
+  await page.until("dev.ui.spots.get('hit')?.off === false");
+  await sleep(400);
+  await shot('laptop');
+  await page.key('h');
+  await page.until(`${TABLE}.phase === 'bet' && !${TABLE}.clock.busy`);
+  ok('H dobiera na 21', await page.eval('dev.game.seat.balance') === 1080);
+  await page.key('q');
+  await page.scene('summary');
+  await page.key('Escape');
+  await page.scene('menu');
+  ok('Q podsumowuje, Escape wychodzi', true);
+}
+
+async function offline({ page, url, ok, port }) {
+  let server = await serve(port);
+  await page.open(`${url}?lang=pl`);
+  ok('gra zapisuje się w przeglądarce', /activ/.test(await page.eval('dev.offline(true)')));
+  await sleep(300);
+  server.kill();
+  await new Promise((done) => { server.once('exit', done); });
+  await page.load(url); // bez sieci nie ma dev.js, więc klikamy po etykietach
+  const label = async (start) => {
+    const js = `(() => { const el = [...document.querySelectorAll('#controls > *')].find((it) => !it.disabled && it.getAttribute('aria-label').startsWith('${start}')), b = el?.getBoundingClientRect(); return b && [b.x + b.width / 2, b.y + b.height / 2]; })()`;
+    await page.until(js);
+    await page.tap(...await page.eval(js));
+  };
+  await sleep(500);
+  await page.tap(195, 300);
+  await sleep(1400);
+  await label('GRAJ NA ŻYWIOŁ');
+  await sleep(1500);
+  await label('Rozdaj');
+  await sleep(300);
+  ok('ręka zagrana bez internetu', JSON.parse(await page.eval("localStorage.getItem('blackjack-save')")).balance !== 1000);
+  server = await serve(port);
+  await page.open(url);
+  ok('sprzątanie', await page.eval('dev.offline(false)'));
+  server.kill();
+}
+
+/* ---------- przebieg ---------- */
+
+const PORT = 8031, SETS = [
+  ['chrome', Chrome, {}, [visit, table]],
+  ['chrome', Chrome, {}, [summary, rotation]],
+  ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard]],
+  ['chrome', Chrome, {}, [offline], PORT + 1],
+  ['safari', Safari, {}, [visit, table, summary]],
+];
+const wanted = args.length ? args : process.platform === 'darwin' ? ['chrome', 'safari'] : ['chrome'];
+let failed = 0;
+
+async function run([name, Browser, options, checks, port = PORT], index) {
+  const page = await Browser.launch(options);
+  for (const check of checks) {
+    const ok = (what, good, more = '') => {
+      if (!good) failed++;
+      console.log(`${good ? 'ok ' : 'ŹLE'} ${name} | ${what}${good || !more ? '' : `: ${more}`}`);
+    };
+    const shot = (title) => shots && page.shot(join(shots, `${name}-${title}.png`));
+    try { await check({ page, ok, shot, port, url: `http://localhost:${port}/` }); } catch (error) { ok(check.name, false, error.message); await shot(`blad-${index}`); }
+  }
+  // to nie błędy gry: ikony szuka strona do sprzątania, a dev.js nie ma prawa wczytać się bez sieci
+  const lines = (await page.logs()).filter((line) => !line.includes('favicon.ico') && !(port !== PORT && line.includes('dev.js')));
+  if (lines.length) { failed++; console.log(`ŹLE ${name} | konsola:\n  ${lines.join('\n  ')}`); }
+  await page.close();
+}
+
+const main = await serve(PORT);
+await Promise.all(SETS.filter(([name]) => wanted.includes(name)).map(run));
+main.kill();
+console.log(failed ? `Do poprawy: ${failed}` : 'Wszystko działa.');
+process.exit(failed ? 1 : 0);
