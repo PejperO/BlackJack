@@ -14,13 +14,13 @@ export const TICKET_EVERY = 21;
 export class Seat {
   constructor(store) {
     this.store = store;
-    this.balance = store.get('balance', RULES.start);
-    this.bet = store.get('bet', 50);
-    this.played = store.get('played', 0);
-    this.tickets = store.get('tickets', 0);
+    const number = (name, fallback) => { const value = store.get(name); return value >= 0 && Number.isFinite(value) ? value : fallback; };
+    this.balance = number('balance', RULES.start);
+    this.bet = number('bet', 50);
+    this.played = number('played', 0);
+    this.tickets = number('tickets', 0);
     this.notes = store.get('notes', []);
-    const round = store.get('round');
-    this.round = round ? Round.from(round) : null;
+    this.round = Round.from(store.get('round'));
     this.session = new Session(store.get('session'));
     this.view = null;
   }

@@ -15,8 +15,11 @@ export class Round {
     Object.assign(this, { bet, deck, hands: [newHand([], bet)], dealer: [], active: 0, phase: 'deal', insurance: 0, open: false });
   }
 
-  /** Runda odczytana z zapisu. */
-  static from(saved) { return Object.assign(Object.create(Round.prototype), structuredClone(saved)); }
+  /** Przerwana runda z zapisu albo null, gdy czegoś w nim brakuje, np. po zmianie formatu. */
+  static from(saved) {
+    const whole = ['insurance', 'play'].includes(saved?.phase) && saved.dealer?.length === 2 && saved.deck?.length > 0 && saved.hands?.[saved.active]?.cards?.length > 1;
+    return whole ? Object.assign(Object.create(Round.prototype), structuredClone(saved)) : null;
+  }
 
   get hand() { return this.hands[this.active]; }
 

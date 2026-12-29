@@ -109,6 +109,20 @@ test('przerwana ręka wraca z zapisu razem z oceną ruchów', () => {
   assert.equal(later.balance, again.balance);
 });
 
+test('niekompletny zapis nie blokuje stołu', () => {
+  const store = new Store(memory()), seat = new Seat(store);
+  seat.deal(stackedDeck('10♠ 9♥ 7♦ 10♦ 2♣'));
+  const { round } = seat.round ? store.data : {};
+  assert.ok(new Seat(new Store(store.storage)).playing, 'cała ręka wraca');
+  for (const broken of [{ phase: 'play' }, { ...round, phase: 'taniec' }, { ...round, hands: [] }, { ...round, active: 3 }, { ...round, dealer: [] }, { ...round, deck: undefined }, 7, 'x', []]) {
+    const again = sit({ balance: 400, round: broken });
+    assert.equal(again.playing, false, JSON.stringify(broken).slice(0, 60));
+    again.deal();
+  }
+  const odd = sit({ balance: 'dużo', bet: -5, played: null, tickets: {} });
+  assert.deepEqual([odd.balance, odd.bet, odd.played, odd.tickets], [RULES.start, 50, 0, 0]);
+});
+
 test('uszkodzony zapis nie wywraca gry', () => {
   const storage = memory();
   storage.setItem('blackjack-save', '{oj');
