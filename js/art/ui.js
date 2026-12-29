@@ -36,7 +36,11 @@ export function button({ w, h, ramp = 'r', label, sub = '', percent = null, best
     const ink = off ? 'n4' : ramp === 'g' ? 'w0' : 'i4', shade = off ? 'n0' : ramp === 'g' ? 'g4' : ramp + 0;
     const soft = off ? 'n4' : ramp === 'g' ? 'w1' : 'g4';
     const mid = top + 1 + Math.floor(face / 2);
-    const write = (font, text, x, y, color) => { font.draw(s, text, x, y + 1, shade); font.draw(s, text, x, y, color); };
+    const write = (font, text, x, y, color) => {
+      // drobne ciemne litery na złocie są czytelniejsze bez jasnej podszewki
+      if (ramp !== 'g' || off || font !== small7) font.draw(s, text, x, y + 1, shade);
+      font.draw(s, text, x, y, color);
+    };
     const box = percent === null ? 0 : 30;
     const font = !small && royal10.measure(label) <= w - (box ? 12 + box : 11) ? royal10 : small7;
     const labelY = sub ? mid - 9 : mid - Math.floor(font.height / 2);
@@ -49,14 +53,20 @@ export function button({ w, h, ramp = 'r', label, sub = '', percent = null, best
       write(font, label, 7, labelY, ink);
       if (sub) write(small7, sub, 7, mid + 2, soft);
       s.panel(px, py, pw, ph, 'n0', 1);
-      const text = `${percent}%`, x = px + Math.round((pw - royal10.measure(text)) / 2);
-      royal10.draw(s, text, x, py + Math.floor((ph - (bar ? 13 : 10)) / 2), best ? 'g4' : 'i2');
+      // równe 100% nie mieści się dużą czcionką
+      const text = `${percent}%`, big = royal10.measure(text) <= pw - 2 ? royal10 : small7, x = px + Math.round((pw - big.measure(text)) / 2);
+      big.draw(s, text, x, py + Math.floor((ph - big.height - (bar ? 3 : 0)) / 2), best ? 'g4' : 'i2');
       if (bar) {
         s.rect(px + 3, py + ph - 4, pw - 6, 2, 'n2');
         s.rect(px + 3, py + ph - 4, Math.max(1, Math.round(((pw - 6) * percent) / 100)), 2, best ? 'g3' : ramp === 'g' ? 'g2' : ramp + 3);
       }
     }
-    if (hint && !off) tiny5.draw(s, hint, 6, top + 5, ramp === 'g' ? 'g1' : ramp + 4);
+    if (hint && !off) {
+      // litera skrótu w lewym rogu, a gdy zajmuje go napis, to przy tabliczce z szansą, w wierszu, w którym jest miejsce
+      const x = percent === null ? 6 : w - box - 3 - tiny5.measure(hint) - 3, free = (used) => percent === null || 7 + used + 2 <= x;
+      const y = free(font.measure(label)) ? top + 5 : sub && free(small7.measure(sub)) ? mid + 3 : -1;
+      if (y >= 0) tiny5.draw(s, hint, x, y, ramp === 'g' ? 'g1' : ramp + 4);
+    }
     return s;
   });
 }

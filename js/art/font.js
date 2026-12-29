@@ -1,7 +1,7 @@
 /*
  * Czcionki narysowane na potrzeby gry, z polskimi znakami.
  * small: teksty i dymki, litery 7 px. royal: tytuły i kwoty, szeryfowa, 10 px, tylko wielkie litery.
- * tiny: same cyfry 3x5 na żetony i metki.
+ * tiny: cyfry 3x5 na żetony i litery skrótów na przyciski.
  */
 import { C } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
@@ -242,4 +242,11 @@ export const tiny5 = new Font(sheet(`
 #.# .#. ### .## ### ### ### ..# ### ### .#. ### ### . .#. .## ##.
 #.# .#. #.. ..# ..# ..# #.# .#. #.# ..# #.. .#. ... . #.# ... ##.
 ### ### ### ### ..# ### ### .#. ### ### #.# ... ... # ... .#. #.#
+
+H   S   D   P   I   N
+#.# .## ##. ##. ### ##.
+#.# #.. #.# #.# .#. #.#
+### .#. #.# ##. .#. #.#
+#.# ..# #.# #.. .#. #.#
+#.# ##. ##. #.. ### #.#
 `), { height: 5, line: 7, space: 2 });

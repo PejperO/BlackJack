@@ -14,6 +14,9 @@ export const WIDE = [
   ['iPhone 14 poziom', 844, 340, 3, { left: 47, right: 47 }], ['iPhone 14 poziom pełny', 844, 390, 3, { left: 47, right: 47, bottom: 21 }], ['Galaxy poziom', 800, 312, 3], ['ultrapanorama', 2560, 1080, 1],
 ];
 
+/** Komputer z myszą: na przyciskach są litery skrótów. */
+export const mouse = ([name]) => /laptop|HD|okno|ultra/.test(name);
+
 /** Ekran na niby, taki sam jak w js/core/screen.js. */
 export function screenOf([, cw, ch, dpr, inset = {}]) {
   const { portrait, pixel, w, h } = grid(Math.round(cw * dpr), Math.round(ch * dpr)), unit = pixel / dpr;

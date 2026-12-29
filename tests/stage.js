@@ -2,13 +2,21 @@
  * Scena bez przeglądarki: udaje ekran, przyciski i grę, żeby testy i podglądy mogły klikać i patrzeć na piksele.
  */
 import assert from 'node:assert/strict';
+import { Font } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
 import { Seat } from '../js/game/seat.js';
 import { Surface } from '../js/gfx/surface.js';
 import { setLanguage } from '../js/i18n/index.js';
 import { Table } from '../js/scenes/table.js';
-import { screenOf } from './devices.js';
+import { mouse, screenOf } from './devices.js';
+
+// w testach brakujący znak to błąd, a nie znak zapytania na ekranie
+const { glyph } = Font.prototype;
+Font.prototype.glyph = function (ch) {
+  assert.ok(this.glyphs.has(ch) || this.glyphs.has(ch.toUpperCase()), `czcionka ${this.height} px nie ma znaku "${ch}"`);
+  return glyph.call(this, ch);
+};
 
 export class Stage {
   constructor(device = ['iPhone 14 Safari', 390, 664, 3], { lang = 'pl', ...save } = {}) {
@@ -21,7 +29,7 @@ export class Stage {
     this.screen = screenOf(device);
     this.surface = new Surface(this.screen.w, this.screen.h);
     this.game = {
-      time: 0, hover: false, seat: new Seat(this.store),
+      time: 0, hover: mouse(device), seat: new Seat(this.store),
       shake() {}, buzz() {}, drape() {},
       go: (name, options) => { this.visited.push([name, options]); },
       rig: () => { const hand = this.decks.shift(); return hand ? stackedDeck(hand) : undefined; },
@@ -59,6 +67,7 @@ export class Stage {
 
   resize(device) {
     this.screen = screenOf(device);
+    this.game.hover = mouse(device);
     this.surface = new Surface(this.screen.w, this.screen.h);
     this.scene.resize(this.screen);
   }
