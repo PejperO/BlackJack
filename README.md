@@ -82,3 +82,10 @@ Plain HTML, CSS and JavaScript modules with no dependencies. The game itself has
 | `docs` | design notes and decisions, in Polish |
 
 Code comments are in Polish.
+
+## License
+
+The source is open to read, but this is not open source. Look around, learn from it, clone it and play it at home.
+Do not sell it, publish it anywhere else or reuse its parts, not even with credit. Companies may clone and run it to
+assess the author's work when hiring. The exact terms are the [PolyForm Strict License with that one extra
+permission](LICENSE).

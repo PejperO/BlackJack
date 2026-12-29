@@ -11,10 +11,6 @@ Ostatnia aktualizacja: 2026-12-29
 3. Sprawdzenie pod `pejpero.com/BlackJack/`: dźwięk, praca bez sieci, podgląd linku, ikona na ekranie głównym.
 4. Wpis w portfolio: `public/portfolio.json` w repo PejperO.github.io, w obu językach, w stylu pozostałych wpisów.
 
-## Czeka na decyzję autora
-
-- Licencja. Repo jest publiczne, a pliku LICENSE nie ma. thousand-scorekeeper ma MIT.
-
 ## Zrobione
 
 - [x] zasady, uczciwa talia, dokładne szanse, strategia podstawowa, ocena ruchów, sesja i zapis
@@ -25,7 +21,7 @@ Ostatnia aktualizacja: 2026-12-29
 - [x] podsumowanie z oceną, wykresem i przeglądem rąk
 - [x] samouczek w siedmiu scenach
 - [x] dźwięki, muzyka zależna od miejsca i passy, poziomy zmierzone
-- [x] praca bez sieci, ikony, obrazek do udostępniania, README po angielsku
+- [x] praca bez sieci, ikony, obrazek do udostępniania, README po angielsku, licencja
 - [x] testy w Node i w prawdziwych przeglądarkach (co i jak: koniec `architektura.md`)
 
 ## Czego nie dało się sprawdzić
