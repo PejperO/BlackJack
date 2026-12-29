@@ -158,6 +158,30 @@ test('podsumowanie: przewijanie, same błędy, powrót i brak wyjścia poza para
   }
 });
 
+test('Bolec w podsumowaniu schodzi z listy, a stuknięta liczba przywołuje go z wyjaśnieniem', async () => {
+  for (const device of [...DEVICES, WIDE[0], WIDE[5]]) for (const hands of [1, 3]) {
+    const stage = new Stage(device), { seat } = stage.game, note = `${device[0]}, rąk: ${hands}`;
+    for (let i = 0; i < hands; i++) { stage.decks.push('10♠ 9♥ 9♦ 8♦'); seat.deal(stage.game.rig()); seat.act('stand'); }
+    stage.start(SCENES, 'summary', {});
+    const { scene } = stage, { joker, sheet } = scene, poke = (row) => { scene.tap(sheet.x + 40, sheet.y + row - (scene.list ? 0 : scene.scroll)); scene.drop(); };
+    await stage.run(2.8);
+    assert.ok(joker.here && joker.text, `${note}: najpierw ocena`);
+    await stage.run(12);
+    assert.ok(!joker.speech, `${note}: przeczytany dymek znika`);
+    assert.ok(!(joker.here && scene.covers), `${note}: Bolec siedzi na liście`);
+    for (const [row, topic] of [[62, 'cost'], [75, 'luck'], [28, 'rest'], [120, 'rest']]) {
+      poke(row);
+      assert.ok(joker.here && find(`say.summary.explain.${topic}`).includes(joker.text), `${note}: ${topic}`);
+    }
+    scene.wheel(500);
+    assert.ok(!joker.here, `${note}: kto przewija, ten chce czytać`);
+    scene.tap(sheet.x + 40, sheet.y + 30);
+    scene.drag(sheet.x + 40, sheet.y + 10);
+    scene.drop();
+    assert.ok(!joker.here, `${note}: przesunięcie to nie stuknięcie`);
+  }
+});
+
 test('podsumowanie po jednej ręce i bez żadnych ruchów też działa', async () => {
   const stage = new Stage(DEVICES[0]);
   stage.decks.push('A♠ 9♥ K♦ 7♣');

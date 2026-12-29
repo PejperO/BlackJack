@@ -21,6 +21,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Sprawdzanie w przeglądarkach bez Playwrighta.** Chrome steruje się przez DevTools, a silnikiem Safari przez kilkadziesiąt
   linii Swifta. Dzięki temu projekt nadal nie ma ani jednej zależności.
 - **Uszkodzony albo stary zapis przerwanej ręki jest pomijany.** Wcześniej taki zapis blokował stół na dobre.
+- **Bolec nie siedzi na liście rąk.** W pionie zasłaniał karty, a przy krótkiej grze nie było czego przewinąć, żeby odszedł.
+  Teraz schodzi po przeczytanym dymku, a stuknięcie w liczbę na paragonie przywołuje go z wyjaśnieniem tej liczby.
 
 ## 2026-12-29, po uwagach do testu stylu
 

@@ -37,7 +37,7 @@ export class Summary {
 
   enter({ school = false } = {}) {
     const { seat } = this.game;
-    Object.assign(this, { school, session: seat.session, age: 0, scroll: 0, speed: 0, held: null, only: false, rows: 0, stamped: 0 });
+    Object.assign(this, { school, session: seat.session, age: 0, scroll: 0, speed: 0, held: null, only: false, rows: 0, stamped: 0, poked: null });
     audio.scene('summary');
     this.clock.clear();
     this.candles.light();
@@ -145,25 +145,43 @@ export class Summary {
     const next = Math.max(0, Math.min(this.limit, to));
     if (Math.floor(next / 19) !== Math.floor(this.scroll / 19)) audio.play('tick');
     this.scroll = next;
-    // Bolec schodzi z drogi, gdy ktoś chce poczytać
-    if (next > 24 && this.joker.here) this.joker.leave();
+    // Bolec schodzi z drogi, gdy ktoś chce poczytać, także wtedy, gdy nie ma już czego przewijać
+    if ((next > 24 || to > next) && this.joker.here) this.joker.leave();
+  }
+
+  /** Czy Bolec siedzi na liście rąk. W poziomie ma swój róg. */
+  get covers() { return this.portrait && this.sheet.y + STATS + this.paper.h - 14 - this.scroll > this.at.joker[1] - 44; }
+
+  explain(topic) { this.joker.enter(); this.joker.quip({ topic: `summary.explain.${topic}`, mood: 'smug' }); }
+
+  /** Co wyjaśnić po stuknięciu w tym miejscu paragonu. */
+  topic(x, y) {
+    const { x: left, y: top, w } = this.sheet, row = y - top + (this.list ? 0 : this.scroll);
+    if (this.clock.busy || x < left || x > left + w || y < top || row > STATS) return null;
+    return ['cost', 'luck'][Math.floor((row - 58) / 12)] || 'rest';
   }
 
   tap(x, y) {
-    if (this.joker.hit(...this.at.joker, x, y)) { this.joker.quip({ topic: 'summary.explain', mood: 'smug' }); return; }
+    if (this.joker.hit(...this.at.joker, x, y)) { this.explain('rest'); return; }
+    // palec na jadącej liście tylko ją zatrzymuje
+    this.poked = Math.abs(this.speed) < 1 ? { y, topic: this.topic(x, y) } : null;
     this.held = y;
     this.speed = 0;
   }
 
   drag(x, y) {
     if (this.held === null) return;
+    if (this.poked && Math.abs(y - this.poked.y) > 3) this.poked = null;
     const by = this.held - y;
     this.speed = this.speed * 0.4 + by * 60 * 0.6;
     this.move(this.scroll + by);
     this.held = y;
   }
 
-  drop() { this.held = null; }
+  drop() {
+    if (this.poked?.topic) this.explain(this.poked.topic);
+    this.held = this.poked = null;
+  }
 
   wheel(by) { this.move(this.scroll + by * 0.4); }
 
@@ -177,8 +195,8 @@ export class Summary {
     this.joker.update(dt);
     this.candles.update(dt);
     this.fx.update(dt);
-    // przeczytany dymek znika, żeby nie zasłaniał listy
-    if (this.joker.speech && !this.joker.talking && this.joker.quiet > 6) this.joker.hush();
+    // przeczytany dymek znika, a Bolec razem z nim, jeśli zasłania listę
+    if (this.joker.here && !this.joker.talking && this.joker.quiet > 6) { if (this.covers) this.joker.leave(); else this.joker.hush(); }
     if (this.held === null && Math.abs(this.speed) > 1) { this.move(this.scroll + this.speed * dt); this.speed *= Math.exp(-dt * 4.2); }
   }
 

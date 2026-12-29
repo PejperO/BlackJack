@@ -106,7 +106,7 @@ export const en = {
     hmm: ['Hmm. *I wouldn\'t do that.*', 'Okay, but *could be better*.', 'Almost. The chart *frowns*.', 'Well... *if you insist*.'],
     good: {
       win: [
-        'And *that\'s how it\'s done*. Textbook.', 'Statistics bows. *Beautiful move.*', 'Played right, *paid right*.', 'Maths 1, *casino 0*.', '*Clean work.* Lovely to watch.', 'Why am I even *here?*',
+        'And *that\'s how it\'s done*. Textbook.', 'The odds salute you. *Beautiful move.*', 'Played right, *paid right*.', 'Maths 1, *casino 0*.', '*Clean work.* Lovely to watch.', 'Why am I even *here?*',
         'Keep it up and the dealer *will cry*.', '*Bravo.* I won\'t tell anyone I helped.', 'Coins love *the smart ones*.', 'Well earned. *Remember this one.*', 'Good move, good result. *Rare luxury.*', 'Classy. *Next!*', '*Ooh!* That went smooth.',
       ],
       houseBust: ['*Dealer busts!* Patience pays.', 'He tripped himself. *That was the plan.*', 'Told you he\'d sweat. *Bust!*', '*Too many!* Not you, him.', 'One card too far. *Thank you!*', 'He overdid it. *We count coins.*'],
@@ -117,13 +117,13 @@ export const en = {
       bust: ['You had to draw. *Bad luck.*', 'Bust, but *the move was right*. Honest.', 'Bad card, *good decision*.', 'Standing would be *even worse*. Trust me.', 'That card. *Right now.* Of course.'],
     },
     slip: {
-      win: ['It worked, though *{best}* was a bit better.', 'A win, *with a tiny sin*.', 'Okay. The chart preferred *{best}*.', 'Luck looked away. *I didn\'t.*'],
+      win: ['It worked, though *{best}* was a bit better.', 'A win, *with a tiny sin*.', 'Okay. The chart preferred *{best}*.', 'Luck turned a blind eye. *I didn\'t.*'],
       lose: ['Small mistake, small lesson: here it\'s *{best}*.', 'Close, but *{best}* was better.', 'A trifle, yet it costs. *{best}* next time.', 'Pennies like that eat wallets. *{best}*.'],
     },
     blunder: {
       win: [
         'You made it, but it\'s *pure luck*. Not pretty.', 'You won, but *the move was bad*. I saw it.', 'Luck. *Naked, shameless luck.*', 'Don\'t learn from this. *Please.*', 'The casino hopes you\'ll do it *again*.',
-        'Wrong, but it worked. *Tell no one.*', 'Fortune favours fools. *No offence.*', 'The coins are yours, *so is the shame*.', 'Works once in a hundred. *That was it.*',
+        'Wrong, but it worked. *Tell no one.*', 'Fortune favours fools. *No offence.*', 'The coins are yours, *so is the shame*.', 'Even that works sometimes. *Sometimes.*',
       ],
       lose: [
         'And *bamboozled*. Should\'ve listened to Bolec.', 'What was that for? *Maths warned you.*', 'Surprised? *I\'m not.*', 'Bolec told you. *Bolec always tells you.*', 'The dealer says thanks *for the tip*.',
@@ -135,12 +135,12 @@ export const en = {
       bad: ['A push after that move? *Take it and run.*', 'You got away with it. *This time.*'],
     },
     natural: {
-      win: ['*BLACKJACK!* You don\'t learn that, you have it.', 'Ace and ten. *Poetry.*', 'Three to two, *ladies and gents!*', '*BLACKJACK!* The cat got up. That\'s big.', 'No work, one and a half profit. *Respect.*', 'Straight from a fairy tale. *Ooh!*'],
+      win: ['*BLACKJACK!* You don\'t learn that, you have it.', 'Ace and ten. *Poetry.*', 'Three to two, *ladies and gents!*', '*BLACKJACK!* The cat got up. That\'s big.', 'Zero work, time and a half. *Respect.*', 'Straight from a fairy tale. *Ooh!*'],
       push: ['Two blackjacks and a push. *Cruel.*', 'He had it too. *The nerve.*'],
       house: ['Dealer blackjack. *Nothing you could do.*', 'He had it under there *all along*.', 'There was no move here. *Breathe.*', 'Blackjack? Him? *Coincidence. Maybe.*'],
     },
     doubled: {
-      win: ['*Doubled!* See what that button is for?', 'DOUBLE went in *like butter*.', '*Twice as much!* The dealer checks the bill.'],
+      win: ['*Doubled!* See what that button is for?', 'That DOUBLE was *smooth as butter*.', '*Twice as much!* The dealer checks the bill.'],
       lose: ['DOUBLE missed, but *it was worth it*.', 'Double pain, *good decision*.', 'It stings once, *earns on average*.'],
     },
     splitted: {
@@ -196,13 +196,13 @@ export const en = {
       finale: ['That\'s it, *you know blackjack!* Where to?'],
     },
     wild: {
-      lose: ['Just popping in to say: *bamboozled*.', 'I couldn\'t watch. Here you *{best}*.', 'Psst. Next time *{best}*.', 'The dealer will build you a statue. *From your coins.*', 'I heard that move *behind the curtain*.', 'Training is *one floor down*.', 'Maths is crying. *I nearly am.*'],
+      lose: ['Just popping in to say: *bamboozled*.', 'I couldn\'t watch. Here you *{best}*.', 'Psst. Next time *{best}*.', 'The dealer will build you a statue. *From your coins.*', 'I heard that move *behind the curtain*.', 'Training is *one floor down*.', 'Maths is crying. *Me too, almost.*'],
       win: ['Bad move, good result. *Don\'t get used to it.*', 'Luck is on duty tonight. *Brains aren\'t.*', 'It won! *My eyes still hurt.*', 'That\'s not how you play. *Congrats.*', 'The casino is in shock. *Me too.*'],
       longshot: ['{win}% chance and *it landed!* Ooh!', 'That had no right to work. *And yet!*', 'The dealer rubbed his eyes. *I think.*', 'From that hand? *Respect.*'],
       natural: ['*BLACKJACK!* Just came to clap.', 'I heard a scream. *It was mine.*'],
       streak: ['{streak} in a row! *Had to see it.*', 'What is *going on here?!* {streak} in a row!'],
       slump: ['{streak} losses in a row. *Hang in there.*', 'The deck bites today. *Smaller bet?*'],
-      big: ['*+{net}?!* I left the curtain for this.', '*+{net}!* Can I borrow some?'],
+      big: ['*+{net}?!* Worth leaving my curtain for.', '*+{net}!* Can I borrow some?'],
       allin: ['Everything on the table? *I need to see this.*', 'All of it? *Respect. And fear.*'],
     },
     ticket: {
@@ -227,14 +227,15 @@ export const en = {
       topLose: ['Perfect play, vile cards. *It\'s luck, not you.*', 'Maths loves you. *Cards not yet.*'],
       goodWin: ['Good work. A few sins, *but the cash adds up*.', 'Solid. *The dealer will remember your face.*'],
       goodLose: ['Played with a brain, *dealt without a heart*.', 'The play was fine, *the cards weren\'t*.'],
-      midWin: ['In profit, though maths *is frowning*.', 'There\'s profit, *partly by the cards\' mercy*.'],
+      midWin: ['In profit, though maths *is frowning*.', 'There\'s profit, *by the grace of the cards*.'],
       midLose: ['Some mistakes, some bad luck. *Training awaits.*', 'It happens. *Check the red hands.*'],
       badWin: ['In profit? Playing like that? *Buy a lottery ticket.*', 'Luck did *all the work*.'],
       badLose: ['The casino will name *a chair* after you. Try training.', 'Bolec saw it. *Bolec will help.* Training!'],
-      explain: [
-        '*Mistakes cost* that much on average.', '*Luck* is the rest. That\'s the cards, not you.', 'Play without mistakes and you *break even* here.',
-        'The move counts, *not the result*. Cards don\'t listen.',
-      ],
+      explain: {
+        cost: ['*Mistakes cost* that much on average.', 'Every bad move has a price. *Here\'s the bill.*'],
+        luck: ['*Luck* is the rest. That\'s the cards, not you.', 'You can\'t *train* this part. It\'s just cards.'],
+        rest: ['Play without mistakes and you *break even* here.', 'The move counts, *not the result*. Cards don\'t listen.', 'Tap a number *and I\'ll explain it*.'],
+      },
     },
   },
   summary: {

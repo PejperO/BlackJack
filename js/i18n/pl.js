@@ -147,7 +147,7 @@ export const pl = {
     blunder: {
       win: [
         'Udało się, ale to *czyste szczęście*. Nieładnie.', 'Wygrana jest, ale *ruch był zły*. Ja to widziałem.', 'Fart. *Goły, bezczelny fart.*', 'Nie ucz się z tego. *Proszę.*',
-        'Kasyno liczy, że zagrasz tak *znowu*.', 'Źle, ale z efektem. *Nie mów nikomu.*', 'Głupi ma szczęście. *Bez urazy.*', 'Monety twoje, *wstyd też*.', 'Raz na sto to wchodzi. *To był ten raz.*',
+        'Kasyno liczy, że zagrasz tak *znowu*.', 'Źle, ale z efektem. *Nie mów nikomu.*', 'Głupi ma szczęście. *Bez urazy.*', 'Monety twoje, *wstyd też*.', 'Czasem nawet to wchodzi. *Czasem.*',
       ],
       lose: [
         'No i *zbambusione*. Było słuchać Bolca.', 'I po co to było? *Matma ostrzegała.*', 'Zdziwienie? *U mnie żadnego.*', 'Bolec mówił. *Bolec zawsze mówi.*',
@@ -272,11 +272,12 @@ export const pl = {
       midWin: ['Na plus, choć matma *kręci nosem*.', 'Zysk jest, *ale trochę z łaski kart*.'],
       midLose: ['Trochę błędów, trochę pecha. *Szkółka zaprasza.*', 'Bywa. *Zerknij na czerwone ręce.*'],
       badWin: ['Na plusie? Przy takiej grze? *Kup los na loterii.*', 'Szczęście odwaliło *całą robotę*.'],
-      badLose: ['Kasyno nazwie po tobie *krzesło*. Szkółka czeka.', 'Bolec to widział. *Bolec pomoże.* Szkółka!'],
-      explain: [
-        '*Cena błędów:* tyle średnio kosztują złe ruchy.', '*Szczęście* i pech to reszta. Karty, nie ty.', 'Przy grze bez błędów wychodzi się tu *na zero*.',
-        'Liczy się ruch, *nie wynik*. Karty nie słuchają.',
-      ],
+      badLose: ['Kasyno nazwie *krzesło* twoim imieniem. Szkółka czeka.', 'Bolec to widział. *Bolec pomoże.* Szkółka!'],
+      explain: {
+        cost: ['*Cena błędów:* tyle średnio kosztują złe ruchy.', 'Każdy zły ruch ma cenę. *Tu jest rachunek.*'],
+        luck: ['*Szczęście* i pech to reszta. Karty, nie ty.', 'Tego się *nie wyćwiczy*. To tylko karty.'],
+        rest: ['Przy grze bez błędów wychodzi się tu *na zero*.', 'Liczy się ruch, *nie wynik*. Karty nie słuchają.', 'Stuknij w liczbę, *to ją wyjaśnię*.'],
+      },
     },
   },
   summary: {
