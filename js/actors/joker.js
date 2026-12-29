@@ -15,8 +15,8 @@ const HANDS = {
   shock: { left: ['open', 24, 8], right: ['open', 24, 8] },
   angry: {},
   sad: { left: ['open', 24, 14], right: ['open', 24, 14] },
-  rude: { right: ['finger', 19, -5] },
-  cheeky: { right: ['finger', 19, -5] },
+  rude: { right: ['finger', 19, -2] },
+  cheeky: { right: ['finger', 19, -2] },
 };
 /** Ruch dłoni w sekundę po odezwaniu się: [rysunek, o ile w dół]. */
 const GESTURES = {

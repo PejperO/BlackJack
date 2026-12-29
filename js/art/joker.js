@@ -330,7 +330,7 @@ const face = hood.crop(0, BAND, hood.w, hood.h - BAND);
 const hands = parts(HANDS);
 
 /** O ile pikseli środkowy palec wystaje z pięści, gdy jest już cały na wierzchu. */
-export const FINGER = 11;
+export const FINGER = 8;
 /**
  * Środkowy palec, na najgorsze ruchy i dla tych, co szturchają: grzbiet dłoni, a po obu stronach zgięte palce.
  * Przy zerze to zwykła pięść, więc palec może wyjechać z niej jak na korbkę. Zapas ponad FINGER jest na rozpęd.
@@ -340,7 +340,7 @@ for (let n = 0; n <= FINGER + 3; n++) {
     '..........kk.........',
     '.........kLLk........',
     // zgięcie w połowie palca
-    ...Array.from({ length: n }, (_, i) => (i === 5 ? '........kLiiIk.......' : '........kLLLIk.......')),
+    ...Array.from({ length: n }, (_, i) => (i === 4 ? '........kLiiIk.......' : '........kLLLIk.......')),
     '....kkkkLLLIkkkk.....',
     '.kkkLLLkLLLIkLLLk....',
     'kLLkLLIkLLLIkLLIk....',
