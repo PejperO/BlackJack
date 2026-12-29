@@ -22,7 +22,10 @@ export class Chrome extends Page {
     page.process = spawn(process.env.CHROME || PATHS[process.platform], [
       '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', 'about:blank',
     ], { stdio: 'ignore' });
-    page.process.once('exit', () => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }));
+    page.process.once('exit', () => {
+      // procesy pomocnicze Chrome potrafią jeszcze chwilę pisać; resztę posprząta wtedy system
+      try { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch { /* katalog tymczasowy */ }
+    });
     process.once('exit', () => page.process.kill());
     let port;
     for (let i = 0; !port; i++) {

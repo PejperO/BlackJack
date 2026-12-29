@@ -11,6 +11,13 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Palec działa przy puszczeniu przycisku, a nie przy kliknięciu.** Gdy dwa kciuki dotykają ekranu naraz, ani Safari, ani Chrome
   nie wysyła kliknięcia za żaden z nich: słychać stuk, a żetonu nie przybywa. Kliknięcie dosłane za palcem jest pomijane, a mysz,
   klawiatura i czytnik ekranu działają po staremu. Nie blokujemy go przez `preventDefault`, bo VoiceOver mógłby przestać działać.
+- **Muzyka gra tam, gdzie telefon ją odda.** Bas i pady leżały poniżej 400 Hz, a tego mały głośnik prawie nie gra, więc samo
+  podkręcenie nic by nie dało. Doszło elektryczne pianino w środku pasma, kontrabas z szarpnięciem struny i wyraźniejsze miotełki.
+  Z telefonu słychać teraz średnio -26 LUFS zamiast -35, czyli dla ucha mniej więcej dwa razy głośniej.
+- **Przy wygranej i w chwilach napięcia muzyka schodzi na drugi plan** (`DUCK` w `audio.js`). Dzięki temu może być głośniejsza
+  na co dzień, a fanfary nie gryzą się z akordem, który akurat gra.
+- **Poziomy w LUFS:** blackjack -14, wygrana -19, przegrana -21, żetony -23, muzyka średnio -24, kliknięcie -30, najechanie -31.
+  Głuche stuki (karta, STAND, pieczątka) mają też składnik powyżej 1 kHz, bo inaczej na telefonie znikały.
 
 ## 2026-12-29, od działającej gry do gotowej
 
@@ -22,8 +29,7 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Przełącznik wyciszenia w iPhonie wycisza też grę**, a muzyka z innej aplikacji gra dalej (`audioSession: ambient`). Gra ma
   pasować do czekania na spotkanie.
 - **Ogranicznik zamiast zwykłej kompresji dźwięku.** Domyślny kompresor przeglądarki spłaszczał ciche efekty, a najgłośniejszych
-  i tak nie pilnował. Zmierzone w LUFS: blackjack -18, wygrana -22, przegrana -26, żetony -27, muzyka średnio -28,
-  kliknięcie -33, najechanie -35.
+  i tak nie pilnował.
 - **Praca bez sieci bez drugiej listy plików.** `sw.js` czyta odnośniki z `index.html`, więc nie da się zapomnieć o pliku.
   Pułapka: odpowiedzi trzeba w workerze przeczytać do końca, bo inaczej przy tylu plikach naraz Chrome staje w miejscu.
 - **Na localhoście praca bez sieci jest wyłączona**, żeby przy zmianach nie wracały stare pliki.

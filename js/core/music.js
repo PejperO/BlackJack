@@ -1,40 +1,48 @@
 /*
  * Muzyka w tle, układana na bieżąco: przydymiony lounge w d-moll i trzask świec. Nic się nie zapętla co do nuty,
  * więc po godzinie nie męczy. Każda warstwa ma swoją głośność, a miejsce w grze decyduje, które słychać.
+ * Głośnik telefonu nie gra basu, dlatego wszystko, co ważne, dzieje się powyżej 400 Hz.
  */
 import { rand } from './synth.js';
 
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const BEAT = 60 / 74, SWING = 0.62; // druga ósemka lekko spóźniona
 
-/** Takt: [bas, akord, dźwięki melodii]. */
+/** Takt: [bas, jego kwinta, akord, dźwięki melodii]. W kolejnych akordach głosy schodzą o ton albo pół, jak pod palcami pianisty. */
 const BARS = {
-  Dm9: [38, [53, 57, 60, 64], [74, 77, 81, 84]],
-  DmC: [36, [53, 57, 60, 64], [76, 77, 81, 86]],
-  Bb: [34, [50, 53, 57, 62], [74, 77, 81, 82]],
-  A7: [33, [49, 55, 58, 64], [73, 76, 79, 82]],
-  Gm9: [31, [53, 57, 58, 62], [74, 77, 79, 81]],
-  C9: [36, [52, 58, 62, 67], [74, 76, 79, 82]],
-  F: [41, [52, 57, 60, 67], [72, 76, 79, 81]],
-  Em: [40, [52, 55, 58, 62], [74, 76, 79, 82]],
+  Dm: [38, 45, [53, 60, 64, 69], [74, 76, 81, 84]],
+  DmC: [36, 43, [53, 60, 64, 69], [76, 79, 81, 86]],
+  Bb: [34, 41, [53, 60, 62, 69], [74, 77, 79, 81]],
+  A7: [33, 40, [55, 61, 64, 70], [73, 76, 79, 82]],
+  Gm: [31, 38, [53, 58, 62, 69], [74, 77, 79, 81]],
+  C: [36, 43, [52, 58, 62, 69], [74, 76, 79, 81]],
+  F: [41, 48, [52, 57, 60, 67], [72, 76, 79, 81]],
+  BbLow: [34, 41, [50, 57, 60, 65], [72, 74, 77, 81]],
+  Em: [40, 46, [50, 55, 58, 64], [74, 76, 79, 82]],
+  A7Low: [33, 40, [49, 55, 58, 64], [73, 76, 79, 82]],
+  DmLow: [38, 45, [48, 53, 57, 64], [74, 76, 79, 81]],
 };
-const FORM = ['Dm9', 'DmC', 'Bb', 'A7', 'Dm9', 'DmC', 'Bb', 'A7', 'Gm9', 'C9', 'F', 'Bb', 'Em', 'A7', 'Dm9', 'A7'];
-/** Rytmy melodii w ósemkach taktu. */
+const FORM = ['Dm', 'DmC', 'Bb', 'A7', 'Dm', 'DmC', 'Bb', 'A7', 'Gm', 'C', 'F', 'BbLow', 'Em', 'A7Low', 'DmLow', 'A7'];
+/** Rytmy w ósemkach taktu: melodii i akordów. Akord na ósmej ósemce to już akord z następnego taktu. */
 const PHRASES = [[0, 3, 6], [1, 2, 5], [0, 5], [3, 4, 7], [2], [0, 2, 3], []];
+const COMPS = [[0, 3], [0, 3], [0, 5], [0, 3, 7], [0, 3, 6], [2, 5]];
+/** Elektryczne pianino: [który alikwot, jak głośno, jak długo]. */
+const TINES = [[1, 1, 1], [2, 0.6, 0.7], [3, 0.26, 0.45], [4, 0.1, 0.25], [14, 0.03, 0.03]];
 
 /** Głośność warstw w różnych miejscach gry. */
 const PLACES = {
-  splash: { pad: 0, bass: 0, bell: 0, brush: 0, fire: 1 },
-  menu: { pad: 1, bass: 0.55, bell: 1, brush: 0, fire: 0.8 },
-  table: { pad: 0.6, bass: 0.8, bell: 0.5, brush: 0.5, fire: 0.45 },
-  lesson: { pad: 0.7, bass: 0.5, bell: 0.8, brush: 0.25, fire: 0.45 },
-  summary: { pad: 0.9, bass: 0.6, bell: 0.7, brush: 0, fire: 0.6 },
+  splash: { keys: 0, pad: 0, bass: 0, bell: 0, brush: 0, fire: 1.6 },
+  menu: { keys: 0.75, pad: 1, bass: 0.6, bell: 1, brush: 0, fire: 1 },
+  table: { keys: 1, pad: 0.6, bass: 0.8, bell: 0.7, brush: 0.6, fire: 0.7 },
+  lesson: { keys: 0.8, pad: 0.7, bass: 0.6, bell: 0.8, brush: 0.4, fire: 0.7 },
+  summary: { keys: 0.8, pad: 0.9, bass: 0.6, bell: 0.8, brush: 0, fire: 0.8 },
 };
 
 export class Music {
   constructor(synth, out) {
     const { ctx } = synth;
-    Object.assign(this, { synth, ctx, out, step: 0, next: 0, crackle: 0, place: 'splash', heat: 0 });
+    Object.assign(this, { synth, ctx, out, step: 0, next: 0, crackle: 0, place: 'splash', heat: 0, early: false });
     // pogłos sali: szum wygasający przez dwie sekundy
     const length = Math.floor(ctx.sampleRate * 2), room = ctx.createBuffer(2, length, ctx.sampleRate);
     for (const channel of [0, 1]) {
@@ -53,6 +61,17 @@ export class Music {
       gain.connect(out);
       if (name !== 'bass' && name !== 'fire') gain.connect(this.hall);
     }
+    // pianino lekko faluje, jak ze starego wzmacniacza, a dół zostawia kontrabasowi
+    const sway = ctx.createOscillator(), depth = ctx.createGain(), thin = ctx.createBiquadFilter();
+    this.tremolo = ctx.createGain();
+    sway.frequency.value = 4.2;
+    depth.gain.value = 0.15;
+    thin.type = 'highpass';
+    thin.frequency.value = 280;
+    thin.Q.value = 0.5;
+    sway.connect(depth).connect(this.tremolo.gain);
+    this.tremolo.connect(thin).connect(this.layers.keys);
+    sway.start();
     // cichy pomruk ognia
     const hum = ctx.createBufferSource(), low = ctx.createBiquadFilter(), soft = ctx.createGain();
     hum.buffer = synth.noise;
@@ -76,7 +95,7 @@ export class Music {
   mix() {
     const levels = PLACES[this.place];
     for (const [name, gain] of Object.entries(this.layers)) {
-      const level = name === 'brush' && this.heat ? levels.brush + this.heat * 0.25 : levels[name];
+      const level = name === 'brush' && this.heat ? levels.brush + this.heat * 0.2 : levels[name];
       gain.gain.setTargetAtTime(level, this.ctx.currentTime, 0.8);
     }
   }
@@ -98,28 +117,53 @@ export class Music {
 
   pop(at) {
     const big = Math.random() < 0.12;
-    this.synth.hiss(rand(1100, 5200), { at, q: 2, attack: 0.001, decay: big ? rand(0.02, 0.05) : rand(0.004, 0.014), gain: big ? 0.09 : rand(0.02, 0.055), out: this.layers.fire });
+    this.synth.hiss(rand(1100, 5200), { at, q: 2, attack: 0.001, decay: big ? rand(0.02, 0.05) : rand(0.004, 0.014), gain: big ? 0.22 : rand(0.05, 0.13), out: this.layers.fire });
   }
 
   /** Jedna ósemka. */
   play(step, at) {
-    const { synth, layers, heat } = this, beat = step % 8, bar = Math.floor(step / 8), [bass, chord, tune] = BARS[FORM[bar % FORM.length]], length = BEAT * 4;
+    const { synth, layers, heat } = this, beat = step % 8, bar = Math.floor(step / 8), length = BEAT * 4;
+    const [root, fifth, chord, tune] = BARS[FORM[bar % FORM.length]], [coming, , ahead] = BARS[FORM[(bar + 1) % FORM.length]];
     if (beat === 0) {
-      for (const note of chord) for (const detune of [-7, 6]) synth.tone(hz(note), { type: 'sawtooth', at, attack: 1.1, decay: length * 0.95, gain: 0.014, cut: 620, detune, out: layers.pad });
-      if (bar % 2 === 0) this.phrase = [PHRASES[Math.floor(Math.random() * PHRASES.length)], Math.floor(Math.random() * 4)];
+      for (const note of chord) for (const detune of [-7, 6]) synth.tone(hz(note), { type: 'sawtooth', at, attack: 1.1, decay: length * 1.1, gain: 0.028, cut: 1100, detune, out: layers.pad });
+      this.comp = pick(COMPS);
+      // ta sama myśl wraca po dwóch taktach na nowym akordzie, dopiero potem przychodzi kolejna
+      if (bar % 4 === 0) this.phrases = [0, 1].map(() => [pick(PHRASES), Math.floor(Math.random() * 4)]);
     }
-    // bas z alikwotem o oktawę wyżej, żeby było go słychać także z głośnika telefonu
-    const root = beat === 0 ? bass : beat === 4 ? bass + (Math.random() < 0.7 ? 7 : 12) : beat === 7 && Math.random() < 0.3 ? bass + 5 : 0;
-    if (root) {
-      synth.tone(hz(root), { type: 'triangle', at, attack: 0.012, decay: beat === 0 ? 1.1 : 0.7, gain: 0.15, cut: 500, out: layers.bass });
-      synth.tone(hz(root + 12), { type: 'sine', at, attack: 0.01, decay: 0.5, gain: 0.05, out: layers.bass });
-    }
-    const [rhythm, start] = this.phrase, n = rhythm.indexOf(beat);
-    if (n >= 0 && Math.random() < 0.86) this.bell(tune[(start + n * (bar % 4 < 2 ? 1 : 3)) % tune.length] - (Math.random() < 0.25 ? 12 : 0), at, 0.05);
-    if (beat % 2 === 0) synth.hiss(7200, { type: 'highpass', at, attack: 0.004, decay: beat % 4 === 2 ? 0.13 : 0.05, gain: beat % 4 === 2 ? 0.03 : 0.014, out: layers.brush });
-    else if (heat || Math.random() < 0.4) synth.hiss(8600, { type: 'highpass', at, attack: 0.003, decay: 0.04, gain: 0.012, out: layers.brush });
-    // passa wygranych dokłada przebiegającą figurę
-    if (heat > 1 && this.place === 'table') this.bell(chord[(step * 3) % 4] + 12, at, 0.018 + heat * 0.004);
+    this.walk(beat, root, fifth, coming, at);
+    if (this.comp.includes(beat) && !(beat === 0 && this.early)) this.strike(beat === 7 ? ahead : chord, at, beat === 0 ? 1 : 0.8);
+    if (beat === 0 || beat === 7) this.early = beat === 7 && this.comp.includes(7);
+    const [rhythm, start] = this.phrases[bar % 2], n = rhythm.indexOf(beat);
+    if (n >= 0 && Math.random() < 0.9) this.bell(tune[(start + n * (bar % 4 < 2 ? 1 : 3)) % tune.length], at, 0.09);
+    // miotełki: szurnięcie na dwa i na cztery, między nimi muśnięcia
+    if (beat % 4 === 2) synth.hiss(3600, { q: 0.5, at, attack: 0.035, decay: 0.24, gain: 0.17, out: layers.brush });
+    else if (beat % 2 === 0 || heat || Math.random() < 0.4) synth.hiss(6400, { type: 'highpass', at, attack: 0.003, decay: 0.05, gain: beat % 2 ? 0.06 : 0.09, out: layers.brush });
+    // długa passa dokłada przebiegającą figurę
+    if (heat > 2 && this.place === 'table') this.bell(chord[(step * 3) % 4] + 12, at, 0.04);
+  }
+
+  /** Bas: na raz i na trzy, a gdy passa trwa, idzie krokiem przez cały takt i sam prowadzi do następnego akordu. */
+  walk(beat, root, fifth, coming, at) {
+    const near = coming + (coming > root ? -1 : 1);
+    if (beat === 0) this.pluck(root, at, 1.1);
+    else if (this.heat > 1 && beat % 2 === 0) this.pluck([fifth, root + 12, near][beat / 2 - 1], at, 0.6);
+    else if (beat === 4) this.pluck(Math.random() < 0.7 ? fifth : root + 12, at, 0.8);
+    else if (beat === 7 && Math.random() < 0.3) this.pluck(near, at, 0.3);
+  }
+
+  /** Kontrabas: głęboki ton i szarpnięcie struny o oktawę wyżej, bo tylko ono dociera przez głośnik telefonu. */
+  pluck(note, at, decay) {
+    const { synth, layers: { bass: out } } = this;
+    synth.tone(hz(note), { type: 'triangle', at, attack: 0.012, decay, gain: 0.15, cut: 500, out });
+    synth.tone(hz(note + 12), { type: 'sawtooth', at, attack: 0.008, decay: Math.min(0.5, decay), gain: 0.07, cut: 850, out });
+  }
+
+  /** Akord na pianinie, z palcami opadającymi minimalnie po kolei. */
+  strike(chord, at, force) {
+    chord.forEach((note, i) => {
+      const gain = 0.042 * force * rand(0.85, 1.1), when = at + i * 0.007 + rand(0, 0.006);
+      for (const [times, level, life] of TINES) this.synth.tone(hz(note) * times, { type: 'sine', at: when, attack: 0.004, decay: 4 * life, gain: gain * level, out: this.tremolo });
+    });
   }
 
   /** Pozytywka: czysty ton i krótki dzwoneczek nad nim. */

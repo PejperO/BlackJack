@@ -66,7 +66,7 @@ W testach to samo robi `stage.decks.push('…')`.
 | --- | --- |
 | `node --test` | zasady, szanse, teksty, układ na 28 ekranach, całe rozdania i przejścia między scenami, 240 losowych rąk; kilkanaście sekund |
 | `node tools/browser/check.mjs` | to, czego Node nie zobaczy: dotyk, dźwięk, Wstecz, obrót, klawiaturę i pracę bez sieci w Chrome oraz w silniku Safari; pół minuty |
-| `tools/loudness.js` | głośność każdego dźwięku; instrukcja w pliku |
+| `tools/loudness.js` | głośność każdego dźwięku i muzyki, także z głośnika telefonu; instrukcja w pliku |
 
 `check.mjs` niczego nie otwiera na ekranie i nie rusza myszy. Z `--shots folder` zapisuje zrzuty, a przy błędzie także zdjęcie
 chwili, w której się wywrócił.

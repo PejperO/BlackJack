@@ -11,14 +11,16 @@ const MODES = ['all', 'fx', 'off'];
 const SCALE = [0, 2, 4, 7, 9];
 const note = (step, base = 523.25) => base * 2 ** ((SCALE[((step % 5) + 5) % 5] + 12 * Math.floor(step / 5)) / 12);
 
-const MUSIC = 1.15; // głośność muzyki
+const MUSIC = 0.85, EFFECTS = 1.5;
+/** Przy ważnych chwilach muzyka na moment schodzi na drugi plan: [do jakiej części, na ile sekund]. */
+const DUCK = { peek: [0.3, 0.9], tension: [0.3, 0.9], ask: [0.4, 1], win: [0.45, 0.8], blackjack: [0.25, 1.9], lose: [0.45, 0.8], bust: [0.45, 0.6], stamp: [0.4, 0.5] };
 
 /** Podłącza efekty i muzykę do kontekstu; osobno, żeby dało się je nagrać do bufora i zmierzyć (tools/loudness.js). */
 export function rig(ctx) {
   const squash = ctx.createDynamicsCompressor(), effects = ctx.createGain(), quiet = ctx.createGain();
   // na końcu ogranicznik: pilnuje tylko najgłośniejszych chwil, żeby nic nie trzeszczało
   for (const [name, value] of Object.entries({ threshold: -9, knee: 6, ratio: 14, attack: 0.002, release: 0.14 })) squash[name].value = value;
-  effects.gain.value = 1;
+  effects.gain.value = EFFECTS;
   quiet.gain.value = MUSIC;
   effects.connect(squash);
   quiet.connect(squash);
@@ -46,6 +48,7 @@ class Sound {
       try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* starszy system */ }
       this.ctx = new Context();
       Object.assign(this, rig(this.ctx));
+      if (this.mode !== 'all') this.quiet.gain.value = 0;
       this.music.set(this.place, this.heat);
       setInterval(() => this.tick(), 200);
     }
@@ -72,7 +75,14 @@ class Sound {
     try { localStorage.setItem(KEY, this.mode); } catch { /* tryb prywatny */ }
     if (this.mode === 'off') { this.sleep(); return; }
     this.unlock();
-    this.quiet?.gain.setTargetAtTime(this.mode === 'all' ? MUSIC : 0, this.ctx.currentTime, 0.1);
+    this.fade(this.mode === 'all' ? MUSIC : 0, 0.1);
+  }
+
+  /** Nowa głośność muzyki; kasuje powrót zaplanowany po wcześniejszym przyciszeniu. */
+  fade(level, time) {
+    if (!this.quiet) return;
+    this.quiet.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.quiet.gain.setTargetAtTime(level, this.ctx.currentTime, time);
   }
 
   /** Miejsce w grze i temperatura przy stole ustawiają warstwy muzyki. */
@@ -86,6 +96,10 @@ class Sound {
     if (this.mode === 'off' || !this.ctx) return;
     if (this.ctx.state !== 'running') { this.late = { name, value, at: performance.now() }; return; }
     SOUNDS[name](this.synth, value);
+    if (!DUCK[name] || this.mode !== 'all') return;
+    const [level, hold] = DUCK[name];
+    this.fade(MUSIC * level, 0.04);
+    this.quiet.gain.setTargetAtTime(MUSIC, this.ctx.currentTime + hold, 0.4);
   }
 }
 
@@ -93,10 +107,10 @@ export const SOUNDS = {
   /** Najechanie: stonowany stuk o drewno. */
   hover(a) { a.tone(230, { to: 150, type: 'sine', decay: 0.045, gain: 0.13 }); a.hiss(1300, { type: 'lowpass', decay: 0.012, gain: 0.07 }); },
   /** Wciśnięcie, zaraz po nim click: razem brzmią jak prawdziwy przycisk. */
-  press(a) { a.tone(300, { to: 210, decay: 0.03, gain: 0.1 }); a.hiss(2400, { decay: 0.01, gain: 0.05 }); },
+  press(a) { a.tone(300, { to: 210, decay: 0.03, gain: 0.1 }); a.tone(740, { to: 520, decay: 0.02, gain: 0.05 }); a.hiss(2400, { decay: 0.012, gain: 0.09 }); },
   click(a) { a.tone(560, { to: 380, decay: 0.05, gain: 0.16 }); a.hiss(4500, { type: 'highpass', decay: 0.015, gain: 0.06 }); },
   slide(a) { a.hiss(1700, { to: 5200, attack: 0.02, decay: 0.09, gain: 0.26 }); },
-  land(a) { a.tone(180, { to: 80, type: 'sine', decay: 0.07, gain: 0.34 }); a.hiss(900, { type: 'lowpass', decay: 0.03, gain: 0.16 }); },
+  land(a) { a.tone(180, { to: 80, type: 'sine', decay: 0.07, gain: 0.3 }); a.hiss(1300, { decay: 0.04, gain: 0.28 }); },
   flip(a) { a.hiss(2600, { type: 'highpass', decay: 0.025, gain: 0.18 }); a.tone(330, { to: 560, decay: 0.06, gain: 0.1 }); },
   chip(a) {
     for (const at of [0, rand(0.03, 0.05)]) {
@@ -105,7 +119,7 @@ export const SOUNDS = {
     }
   },
   /** Dwa puknięcia kostkami palców w sukno: zostaję. */
-  stand(a) { for (const at of [0, 0.095]) { a.tone(170, { to: 95, type: 'sine', at, decay: 0.06, gain: 0.3 }); a.hiss(700, { type: 'lowpass', at, decay: 0.02, gain: 0.12 }); } },
+  stand(a) { for (const at of [0, 0.095]) { a.tone(170, { to: 95, type: 'sine', at, decay: 0.06, gain: 0.28 }); a.tone(760, { to: 560, at, decay: 0.05, gain: 0.12 }); a.hiss(1500, { at, decay: 0.02, gain: 0.16 }); } },
   /** Kolejny stopień nabijania punktów. */
   count(a, step = 0) {
     a.tone(note(step), { type: 'square', decay: 0.12, gain: 0.07, cut: 2600 });
@@ -120,7 +134,7 @@ export const SOUNDS = {
   /** Dzwonek krupiera przed pytaniem o ubezpieczenie. */
   ask(a) { for (const [f, gain] of [[1318.5, 0.09], [1975.5, 0.05], [3322, 0.02]]) a.tone(f, { type: 'sine', decay: 0.9, gain }); a.tone(146.8, { at: 0.05, attack: 0.05, decay: 0.8, gain: 0.12 }); },
   /** Krupier zagląda pod kartę. */
-  peek(a) { for (const f of [110, 116.5, 164.8]) a.tone(f, { attack: 0.22, decay: 0.5, gain: 0.1, cut: 700 }); a.hiss(1500, { to: 3000, at: 0.1, attack: 0.05, decay: 0.08, gain: 0.08 }); },
+  peek(a) { for (const [f, gain] of [[110, 0.08], [116.5, 0.08], [164.8, 0.08], [440, 0.05], [466.2, 0.05]]) a.tone(f, { attack: 0.22, decay: 0.5, gain, cut: 900 }); a.hiss(1500, { to: 3000, at: 0.1, attack: 0.05, decay: 0.08, gain: 0.08 }); },
   /** Karta po double leży zakryta. */
   tension(a) { a.tone(196, { to: 392, attack: 0.38, decay: 0.16, gain: 0.1, cut: 1400 }); a.hiss(500, { to: 3600, attack: 0.4, decay: 0.12, gain: 0.07 }); },
   /** Wygrana. Im dłuższa passa, tym wyżej. */
@@ -142,20 +156,20 @@ export const SOUNDS = {
     for (let i = 0; i < 22; i++) a.tone(note(Math.floor(rand(5, 15))), { type: 'sine', at: 0.75 + i * 0.045, decay: 0.16, gain: 0.035 });
   },
   push(a) { for (const at of [0, 0.13]) a.tone(392, { type: 'square', at, decay: 0.1, gain: 0.08, cut: 1800 }); },
-  lose(a) { [329.6, 311.1, 293.7, 261.6].forEach((f, i) => a.tone(f, { to: i === 3 ? 196 : f, type: 'square', at: i * 0.13, decay: i === 3 ? 0.4 : 0.13, gain: 0.08, cut: 1300 })); },
+  lose(a) { [329.6, 311.1, 293.7, 261.6].forEach((f, i) => a.tone(f, { to: i === 3 ? 196 : f, type: 'square', at: i * 0.13, decay: i === 3 ? 0.4 : 0.13, gain: 0.09, cut: 1800 })); },
   bust(a) { a.hiss(1400, { to: 90, type: 'lowpass', decay: 0.4, gain: 0.4 }); a.tone(260, { to: 48, type: 'sawtooth', decay: 0.42, gain: 0.13, cut: 900 }); },
   /** Głos Bolca: krótkie mruknięcie na literę. */
-  voice(a, code = 0) { a.tone(250 + (code % 11) * 17, { to: 235 + (code % 7) * 24, type: 'square', decay: 0.045, gain: 0.05, cut: 1500 }); },
+  voice(a, code = 0) { a.tone(250 + (code % 11) * 17, { to: 235 + (code % 7) * 24, type: 'square', decay: 0.045, gain: 0.09, cut: 1800 }); },
   bells(a) { for (let i = 0; i < 6; i++) a.tone([3136, 3520, 4186, 4699][i % 4] * rand(0.98, 1.02), { type: 'sine', at: rand(0, 0.22), decay: 0.14, gain: 0.035 }); },
-  purr(a) { for (let i = 0; i < 26; i++) a.hiss(150, { type: 'lowpass', at: i * 0.044, attack: 0.012, decay: 0.03, gain: 0.5 * Math.sin(((i + 1) / 27) * Math.PI) }); },
+  purr(a) { for (let i = 0; i < 26; i++) for (const [f, gain] of [[150, 0.3], [700, 0.12]]) a.hiss(f, { at: i * 0.044, attack: 0.012, decay: 0.03, gain: gain * Math.sin(((i + 1) / 27) * Math.PI) }); },
   /** Zdmuchnięta i zapalona świeca. */
   puff(a) { a.hiss(900, { to: 220, attack: 0.03, decay: 0.24, gain: 0.26, q: 0.6 }); },
   match(a) { a.hiss(2600, { to: 6200, attack: 0.02, decay: 0.26, gain: 0.16 }); for (let i = 0; i < 5; i++) a.hiss(rand(2000, 5000), { at: 0.12 + i * 0.05, q: 2, decay: 0.01, gain: 0.1 }); },
   ticket(a) { for (let i = 0; i < 4; i++) a.hiss(rand(3000, 5200), { at: i * 0.05, decay: 0.035, gain: 0.14 }); [0, 2, 4].forEach((step, i) => a.tone(note(step + 5), { type: 'sine', at: 0.16 + i * 0.07, decay: 0.3, gain: 0.07 })); },
   scratch(a, amount = 20) { a.hiss(rand(2600, 4400), { q: 1.4, attack: 0.004, decay: rand(0.025, 0.05), gain: Math.min(0.2, 0.05 + amount * 0.002) }); },
-  stamp(a) { a.tone(130, { to: 46, type: 'sine', decay: 0.2, gain: 0.55 }); a.hiss(600, { type: 'lowpass', decay: 0.07, gain: 0.32 }); a.tone(784, { at: 0.06, decay: 0.4, gain: 0.05 }); },
+  stamp(a) { a.tone(130, { to: 46, type: 'sine', decay: 0.2, gain: 0.55 }); a.hiss(600, { type: 'lowpass', decay: 0.07, gain: 0.28 }); a.hiss(1700, { decay: 0.06, gain: 0.34 }); a.tone(784, { at: 0.06, decay: 0.4, gain: 0.05 }); },
   /** Przewijany paragon terkocze o ząbki. */
-  tick(a) { a.hiss(2200, { decay: 0.008, gain: 0.05 }); a.tone(420, { to: 330, type: 'sine', decay: 0.012, gain: 0.05 }); },
+  tick(a) { a.hiss(2200, { decay: 0.01, gain: 0.1 }); a.tone(620, { to: 480, type: 'sine', decay: 0.014, gain: 0.08 }); },
   /** Liczby w podsumowaniu wskakują jak na starej maszynie. */
   type(a) { a.hiss(3800, { type: 'highpass', decay: 0.012, gain: 0.08 }); a.tone(1250, { to: 900, decay: 0.014, gain: 0.05 }); },
 };
