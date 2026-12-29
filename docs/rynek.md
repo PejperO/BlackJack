@@ -62,7 +62,8 @@ pod gracza, serie z karą za opuszczony dzień.
 - **Piątka dnia.** Pięć rozdań z talii ułożonej z daty, więc tego dnia każdy gra tymi samymi kartami, bez serwera. Osobny portfel na
   niby (tyle, żeby starczyło na każdy double i split), stała stawka, bez podpowiedzi, w nagrodę zdrapka. Obok wyniku stoi to, co na tych samych
   kartach ugrał Bolec, który zawsze słucha swoich rad. Losowanie z daty musi zostać takie samo na zawsze, bo każda zmiana
-  rozdałaby graczom różne karty. Klasa dziedzicząca po `Seat` wystarcza, sprawdzone na próbę.
+  rozdałaby graczom różne karty. Klasa dziedzicząca po `Seat` wystarcza, sprawdzone na próbę: przez 400 dni Bolec wychodził średnio
+  na zero, a policzenie jego wyniku trwa kilka milisekund.
 - **Wynik do wysłania znajomym**, po Piątce dnia, bo dopiero wtedy jest co porównywać. Bez zdradzania kart, jak w Wordle: raz dziennie,
   to samo dla wszystkich i [wynik, który niczego nie psuje innym](https://www.gamedeveloper.com/marketing/josh-wardle-reflects-on-the-the-unconventional-road-to-wordle-s-success).
 - **Ręce z błędami częściej w Szkółce.** Trenażery to mają, ale u nas talia jest zawsze uczciwa. Musiałby to być osobny, jawny tryb.

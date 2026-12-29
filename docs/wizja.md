@@ -96,11 +96,12 @@ ani wrzucać jej gdzie indziej, nawet z podpisem autora.
 
 ## Jak pracujemy
 
-- Styl jest zaakceptowany, więc teraz ciurkiem do gotowego produktu. Cel: możliwie blisko perfekcji.
-- Przerywać autorowi tylko przy ważnych decyzjach, które dużo zmieniają, albo gdy naprawdę nie da się iść dalej.
+- Gra jest wydana, a dalej prowadzą ją uwagi testerów.
+- Przerywać autorowi tylko przy ważnych decyzjach, które dużo zmieniają, albo gdy naprawdę nie da się iść dalej. Wtedy
+  powiadomienie na telefon i pytanie z gotowymi odpowiedziami do kliknięcia, bo autor często jest poza komputerem.
 - **Nie przytakiwać.** Autor chce szczerej opinii z powodami, także gdy się z nim nie zgadzamy.
-- Porządne testy przed oddaniem: przypadki testowe, jednostkowe, integracyjne, ręczne i QA, z wymuszaniem blackjacka,
-  remisu i innych rzadkich sytuacji. Poprawić, co wyszło, i przetestować jeszcze raz.
+- Pierwsze wydanie było testowane dokładnie. Przy kolejnych zmianach autorowi wystarczy, że nie ma głupiego błędu ani niczego mocno
+  zepsutego: test do nowej rzeczy, a przed pushem raz `node --test` i `check.mjs`.
 - Commity naturalne i przemyślane. Wszystko sprawdzone na localhoście, zanim cokolwiek zostanie wypchnięte.
 - Push na `main` i sprawdzanie na żywej stronie bez pytania. Gdy coś się popsuje: powiedzieć i naprawić.
 - Wpis w portfolio dopiero na znak autora.
