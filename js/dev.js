@@ -2,6 +2,7 @@
  * Skróty do testów, tylko na localhoście. W konsoli:
  *   dev.next('A♠ 10♥ K♦ 7♣')  następne rozdanie z tych kart: gracz, krupier, gracz, krupier zakryta, dobierane
  *   dev.go('table', { school: true }), dev.set({ balance: 5 }), dev.reset()
+ *   dev.offline(true) włącza pracę bez internetu, a dev.offline(false) ją sprząta
  * To samo z adresu: ?go=school&deck=A♠,10♥,K♦,7♣&balance=1000&bet=50&lang=en
  */
 import { stackedDeck } from './game/deck.js';
@@ -22,6 +23,11 @@ export function dev({ game, scenes, screen, ui, show, now }) {
       return seat.balance;
     },
     reset() { localStorage.removeItem('blackjack-save'); location.reload(); },
+    async offline(on) {
+      if (on) { await navigator.serviceWorker.register('sw.js'); return (await navigator.serviceWorker.ready).active.state; }
+      for (const worker of await navigator.serviceWorker.getRegistrations()) await worker.unregister();
+      return caches.delete('blackjack');
+    },
   };
   game.rig = () => { const hand = queue.shift(); return hand ? stackedDeck(hand) : undefined; };
   window.dev = api;

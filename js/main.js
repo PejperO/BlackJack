@@ -143,5 +143,9 @@ canvas.addEventListener('wheel', (event) => { touched = performance.now(); curre
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) audio.sleep(); else if (audio.ctx) audio.unlock(); });
 
-// skróty dla testów, wczytywane tylko na własnym komputerze
-if (['localhost', '127.0.0.1'].includes(location.hostname)) import('./dev.js').then(({ dev }) => dev({ game, scenes, screen, ui, show, now: () => name })).catch(() => {});
+if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+  // skróty dla testów, a bez pracy offline, żeby przy zmianach nie wracały stare pliki
+  import('./dev.js').then(({ dev }) => dev({ game, scenes, screen, ui, show, now: () => name })).catch(() => {});
+} else if (navigator.serviceWorker) {
+  addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000));
+}

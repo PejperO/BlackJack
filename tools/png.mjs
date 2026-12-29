@@ -3,17 +3,13 @@ import { writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 import { RGB } from '../js/gfx/palette.js';
 
+/** PNG z paletą, czyli dokładnie to, co jest w grze: numer koloru na piksel. background: kolor zamiast przezroczystości. */
 export function encodePNG(surface, scale = 1, background = null) {
   const w = surface.w * scale, h = surface.h * scale;
-  const raw = Buffer.alloc((w * 4 + 1) * h);
+  const raw = Buffer.alloc((w + 1) * h);
   for (let y = 0; y < h; y++) {
-    let at = y * (w * 4 + 1) + 1;
-    for (let x = 0; x < w; x++, at += 4) {
-      const c = surface.px[((y / scale) | 0) * surface.w + ((x / scale) | 0)];
-      const rgb = c ? RGB[c] : background;
-      if (!rgb) continue;
-      raw[at] = rgb[0]; raw[at + 1] = rgb[1]; raw[at + 2] = rgb[2]; raw[at + 3] = 255;
-    }
+    const from = Math.floor(y / scale) * surface.w, at = y * (w + 1) + 1;
+    for (let x = 0; x < w; x++) raw[at + x] = surface.px[from + Math.floor(x / scale)];
   }
   const chunk = (type, data) => {
     const out = Buffer.alloc(12 + data.length);
@@ -26,10 +22,12 @@ export function encodePNG(surface, scale = 1, background = null) {
   const head = Buffer.alloc(13);
   head.writeUInt32BE(w, 0);
   head.writeUInt32BE(h, 4);
-  head.set([8, 6, 0, 0, 0], 8);
+  head.set([8, 3, 0, 0, 0], 8);
+  const colors = [background || RGB[0], ...RGB.slice(1)];
   return Buffer.concat([
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk('IHDR', head), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0)),
+    chunk('IHDR', head), chunk('PLTE', Buffer.from(colors.flat())), chunk('tRNS', Buffer.from([background ? 255 : 0])),
+    chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0)),
   ]);
 }
 

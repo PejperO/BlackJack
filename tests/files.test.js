@@ -1,0 +1,92 @@
+/* Pliki strony: lista modułów, praca bez internetu, ikony i obietnice z CLAUDE.md. */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { RAMPS } from '../js/gfx/palette.js';
+import { listed, modules } from '../tools/modules.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url)), read = (path) => readFileSync(root + path, 'utf8'), html = read('index.html');
+const all = (folder) => readdirSync(root + folder, { recursive: true }).filter((path) => path.endsWith('.js')).map((path) => `${folder}/${path}`).sort();
+
+test('index.html wymienia dokładnie te moduły, które wczytuje gra', () => {
+  assert.deepEqual(listed(), modules(), 'uruchom: node tools/modules.mjs');
+  assert.deepEqual(all('js').filter((path) => !modules().includes(path)), ['js/dev.js'], 'nieużywane pliki');
+});
+
+test('wszystko, do czego odsyła strona, istnieje i ma ścieżkę względną', () => {
+  const links = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(([, path]) => path);
+  for (const path of links) {
+    if (/^https:\/\/pejpero\.com\//.test(path)) continue;
+    assert.match(path, /^[\w][\w./-]*$/, path);
+    assert.ok(existsSync(root + path), path);
+  }
+  const { icons, start_url: start, scope } = JSON.parse(read('manifest.webmanifest'));
+  assert.deepEqual([start, scope], ['./', './']);
+  for (const { src, sizes } of icons) {
+    const png = readFileSync(root + src);
+    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src);
+  }
+  const image = readFileSync(root + html.match(/og:image" content="https:\/\/pejpero\.com\/BlackJack\/([^"]+)"/)[1]);
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630]);
+});
+
+test('gra nie sięga do obcych serwerów i nie wpisuje kolorów z ręki', () => {
+  const colors = new Set(Object.values(RAMPS).flat());
+  for (const path of [...all('js'), 'style.css']) {
+    const text = read(path);
+    assert.doesNotMatch(text.replaceAll("'https://pejpero.com'", ''), /https?:\/\/(?!localhost)/, path);
+    if (path === 'js/gfx/palette.js') continue;
+    for (const [color] of text.matchAll(/#[0-9a-f]{6}\b/gi)) assert.ok(colors.has(color), `${path}: ${color} spoza palety`);
+  }
+});
+
+/** Udaje przeglądarkę wokół sw.js: pamięć, sieć i zdarzenia. */
+function worker(files) {
+  const saved = new Map(), on = {}, wait = [], scope = 'https://pejpero.com/BlackJack/', href = (key) => new URL(key.url || key, scope).href.split('?')[0];
+  const cache = {
+    put: async (key, value) => { saved.set(href(key), await value.text()); }, match: async (key) => (saved.has(href(key)) ? new Response(saved.get(href(key))) : undefined),
+    keys: async () => [...saved.keys()].map((url) => ({ url })), delete: async (key) => saved.delete(href(key)),
+  };
+  const asked = [], net = { up: true };
+  const self = { addEventListener: (type, listener) => { on[type] = listener; }, skipWaiting() {}, registration: { scope }, location: new URL(`${scope}sw.js`), clients: { claim: async () => {} } };
+  const fetch = async (key) => {
+    const path = href(key).slice(scope.length);
+    asked.push(path);
+    if (!net.up) throw new Error('brak sieci');
+    return new Response(files[path] ?? '', { status: path in files ? 200 : 404 });
+  };
+  new Function('self', 'caches', 'fetch', 'setTimeout', read('sw.js'))(self, { open: async (name) => { assert.equal(name, 'blackjack'); return cache; } }, fetch, (done) => done());
+  const event = (more = {}) => ({ ...more, waitUntil: (promise) => wait.push(promise), respondWith(answer) { this.answer = answer; } });
+  return {
+    saved, asked, net,
+    install: async () => { on.install(event()); await Promise.all(wait.splice(0)); },
+    open: async (path) => { const e = event({ request: { method: 'GET', url: scope + path } }); on.fetch(e); const answer = await e.answer; await Promise.all(wait.splice(0)); return answer?.text(); },
+  };
+}
+
+test('praca bez internetu: komplet plików, nowa wersja przy następnym otwarciu, sprzątanie', async () => {
+  const files = { '': html, 'images/og.png': 'obrazek' };
+  for (const [, path] of html.matchAll(/(?:href|src)="([^":]+)"/g)) files[path] = `${path} v1`;
+  const game = worker(files);
+  await game.install();
+  assert.equal(game.saved.size, Object.keys(files).length - 1, 'wszystko oprócz obrazka do udostępniania');
+  for (const path of modules()) assert.equal(await game.open(path), `${path} v1`);
+
+  game.net.up = false;
+  assert.equal(await game.open(''), html, 'strona bez sieci');
+  assert.equal(await game.open('index.html?go=menu'), html);
+  assert.equal(await game.open('js/main.js'), 'js/main.js v1', 'nieudane sprawdzanie niczego nie psuje');
+
+  game.net.up = true;
+  files['js/main.js'] = 'js/main.js v2';
+  files[''] = html.replace('<link rel="modulepreload" href="js/scenes/menu.js">\n', '');
+  assert.equal(await game.open(''), html, 'najpierw wersja z pamięci');
+  assert.equal(await game.open('js/main.js'), 'js/main.js v2', 'a po chwili nowa');
+  assert.ok(![...game.saved.keys()].some((url) => url.endsWith('menu.js')), 'niepotrzebny plik zniknął');
+
+  delete files['style.css'];
+  files['js/main.js'] = 'js/main.js v3';
+  await game.open('');
+  assert.equal(await game.open('js/main.js'), 'js/main.js v2', 'niepełny komplet nie wchodzi do pamięci');
+});
