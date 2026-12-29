@@ -3,17 +3,31 @@
 const KEY = 'blackjack-save'; // inne gry na tej samej domenie mają swoje klucze
 
 export class Store {
-  constructor(storage) {
-    this.storage = storage;
-    this.data = {};
-    try { this.data = JSON.parse(storage.getItem(KEY)) || {}; } catch { /* brak zapisu albo uszkodzony */ }
+  constructor(storage, key = KEY) {
+    Object.assign(this, { storage, key });
+    this.read();
   }
+
+  /** Czyta wszystko od nowa. Brak zapisu albo uszkodzony zapis to gra od zera. */
+  read() {
+    this.data = {};
+    this.raw = null;
+    try {
+      this.raw = this.storage.getItem(this.key);
+      const data = JSON.parse(this.raw);
+      if (data && typeof data === 'object' && !Array.isArray(data)) this.data = data;
+    } catch { /* bez dostępu albo uszkodzony */ }
+  }
+
+  /** Czy od ostatniego czytania i pisania zapisał tu ktoś inny, czyli gra otwarta w drugiej karcie. */
+  get stale() { try { return this.storage.getItem(this.key) !== this.raw; } catch { return false; } }
 
   get(name, fallback) { return this.data[name] ?? fallback; }
 
   set(changes) {
     Object.assign(this.data, changes);
-    try { this.storage.setItem(KEY, JSON.stringify(this.data)); } catch { /* brak miejsca albo tryb prywatny */ }
+    const raw = JSON.stringify(this.data);
+    try { this.storage.setItem(this.key, raw); this.raw = raw; } catch { /* brak miejsca albo tryb prywatny */ }
   }
 }
 

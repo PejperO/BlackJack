@@ -144,7 +144,7 @@ export class Table extends Felt {
     this.open('busy');
     this.staked = this.pot = seat.round.bet;
     this.shown -= seat.round.bet;
-    this.voice = '';
+    this.voice = this.whisper = '';
     this.tip = null;
     this.keep = all && !school;
     if (school) this.joker.hush();

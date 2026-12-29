@@ -6,8 +6,17 @@ const KEEP = 120; // tyle ostatnich rąk da się przejrzeć
 
 const EMPTY = { count: 0, decisions: 0, right: 0, slips: 0, blunders: 0, cost: 0, wagered: 0, net: 0, streak: 0, best: 0, wins: 0, losses: 0, pushes: 0, naturals: 0 };
 
+/** Czy rozdanie z zapisu ma wszystko, czego potrzebuje podsumowanie. */
+const whole = (record) => Array.isArray(record?.hands) && record.hands.length > 0 && record.hands.every((hand) => typeof hand?.cards === 'string') && typeof record.dealer === 'string' && Array.isArray(record.notes);
+
 export class Session {
-  constructor(saved = {}) { Object.assign(this, EMPTY, { hands: [], curve: [0] }, structuredClone(saved)); }
+  /** saved: poprzednia sesja z zapisu. Bierzemy z niej tylko to, co ma sens. */
+  constructor(saved) {
+    Object.assign(this, EMPTY, { hands: [], curve: [0] });
+    for (const name of Object.keys(EMPTY)) if (Number.isFinite(saved?.[name])) this[name] = saved[name];
+    if (Array.isArray(saved?.hands)) this.hands = saved.hands.filter(whole);
+    if (Array.isArray(saved?.curve) && saved.curve.length && saved.curve.every(Number.isFinite)) this.curve = [...saved.curve];
+  }
 
   /** Dopisuje zakończone rozdanie: { bet, net, hands, dealer, notes }. */
   add(record) {

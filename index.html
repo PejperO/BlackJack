@@ -50,6 +50,7 @@
 <link rel="modulepreload" href="js/game/round.js">
 <link rel="modulepreload" href="js/game/session.js">
 <link rel="modulepreload" href="js/game/strategy.js">
+<link rel="modulepreload" href="js/game/ticket.js">
 <link rel="modulepreload" href="js/i18n/en.js">
 <link rel="modulepreload" href="js/i18n/pl.js">
 <link rel="modulepreload" href="js/actors/card.js">
@@ -77,13 +78,31 @@
 <link rel="modulepreload" href="js/actors/dealer.js">
 <link rel="modulepreload" href="js/scenes/layout.js">
 <link rel="modulepreload" href="js/art/joker.js">
-<link rel="modulepreload" href="js/game/ticket.js">
 <link rel="modulepreload" href="js/art/sheet.js">
 </head>
 <body>
 <main id="game"><canvas id="screen" aria-hidden="true"></canvas><div id="controls"></div></main>
 <p id="voice" aria-live="polite"></p>
 <noscript><p>Gra potrzebuje włączonego JavaScriptu. This game needs JavaScript.</p></noscript>
+<div id="help" hidden>
+<p>Coś się zacięło i gra nie ruszyła. Spróbuj jeszcze raz, a jeśli to nie pomoże, zaktualizuj przeglądarkę.</p>
+<p lang="en">Something jammed and the game did not start. Try again, and if that does not help, update your browser.</p>
+<button type="button" onclick="retry()">Jeszcze raz / Try again</button>
+</div>
+<script>
+// Celowo stary JavaScript: ma zadziałać także tam, gdzie gra nie wstanie, bo przeglądarka jest za stara albo urwało się pobieranie.
+function help(event) {
+  if (event && event.target !== window && event.target.tagName !== 'SCRIPT') return; // brak ikony to jeszcze nie awaria
+  document.getElementById('help').hidden = false;
+}
+// zapisana kopia gry też mogła się popsuć, więc następna próba bierze wszystko z sieci
+function retry() {
+  var again = function () { location.reload(); };
+  if (window.caches) caches.delete('blackjack').then(again, again); else again();
+}
+addEventListener('error', help, true);
+</script>
+<script nomodule>help();</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

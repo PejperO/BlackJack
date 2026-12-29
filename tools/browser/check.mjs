@@ -273,6 +273,39 @@ async function offline({ page, url, ok, port }) {
   server.kill();
 }
 
+/** Gdy coś się popsuje w środku gry, w drugiej karcie albo gra w ogóle nie wstanie. */
+async function rescue({ page, url, ok, shot }) {
+  const helped = () => page.eval("!document.getElementById('help').hidden");
+  await page.open(`${url}?go=wild&lang=pl&balance=1000&bet=50`);
+  await page.eval(`(() => { dev.next('10♠ 9♥ 10♦ 8♦'); const { table } = dev.scenes; table.settle = () => { delete table.settle; throw new Error('celowy błąd w rozdaniu'); }; return 1; })()`);
+  await page.press('deal');
+  await page.press('stand');
+  await page.until(`!Object.hasOwn(${TABLE}, 'settle') && ${TABLE}.phase === 'bet'`);
+  ok('błąd w środku ręki: stół wstaje od nowa, wygrana zostaje', await page.eval(`dev.game.seat.balance === 1050 && ${TABLE}.shown === 1050`));
+  await page.press('deal');
+  ok('i da się grać dalej', await page.eval('dev.game.seat.played + Number(dev.game.seat.playing)') === 2);
+  await page.eval(`(() => { const save = JSON.parse(localStorage.getItem('blackjack-save')); localStorage.setItem('blackjack-save', JSON.stringify({ ...save, balance: 4320, round: null })); dispatchEvent(new Event('focus')); return 1; })()`);
+  ok('zapis z drugiej karty wygrywa ze starym', await page.eval(`dev.game.seat.balance === 4320 && ${TABLE}.shown === 4320 && ${TABLE}.phase === 'bet'`));
+  await page.eval(`(() => { ${TABLE}.update = () => { throw new Error('celowy błąd stołu'); }; return 1; })()`);
+  await page.scene('menu');
+  ok('stół, który nie wstaje, nie zabiera menu', !(await helped()));
+  await page.send('Network.enable');
+  await page.send('Network.setBlockedURLs', { urls: ['*/js/game/deck.js'] });
+  await page.load(url);
+  await page.until("!document.getElementById('help').hidden");
+  await shot('gra nie wstała');
+  await page.send('Network.setBlockedURLs', { urls: [] });
+  await page.tap(...await page.eval("(() => { const b = document.querySelector('#help button').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()"));
+  await sleep(300);
+  await page.ready();
+  ok('urwane pobieranie: jest wyjaśnienie, a przycisk ratuje sytuację', !(await helped()));
+  const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: 'delete Array.prototype.at' });
+  await page.load(url);
+  await page.until("!document.getElementById('help').hidden");
+  ok('za stara przeglądarka: jest wyjaśnienie zamiast ciemnej strony', true);
+  await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+}
+
 /* ---------- przebieg ---------- */
 
 // najdłuższe, czyli stół i Wstecz, idą osobno, a reszta zestawów trwa mniej więcej tyle co one
@@ -283,6 +316,7 @@ const PORT = 8031, SETS = [
   ['chrome', Chrome, {}, [cheat, summary]],
   ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
+  ['chrome', Chrome, {}, [rescue]],
   ['safari', Safari, {}, [table]],
   ['safari', Safari, {}, [retreat]],
   ['safari', Safari, {}, [visit, cheat, summary]],
@@ -302,7 +336,8 @@ async function run([name, Browser, options, checks, port = PORT], index) {
     try { await check({ page, ok, shot, port, url: `http://localhost:${port}/` }); } catch (error) { ok(check.name, false, error.message); await shot(`blad-${index}`); }
   }
   // to nie błędy gry: ikony szuka strona do sprzątania, a dev.js nie ma prawa wczytać się bez sieci
-  const lines = (await page.logs()).filter((line) => !line.includes('favicon.ico') && !(port !== PORT && line.includes('dev.js')));
+  const planned = checks.includes(rescue) ? /celowy błąd|ERR_BLOCKED_BY_CLIENT|Failed to fetch|at is not a function/ : /favicon\.ico/;
+  const lines = (await page.logs()).filter((line) => !line.includes('favicon.ico') && !planned.test(line) && !(port !== PORT && line.includes('dev.js')));
   if (lines.length) { failed++; console.log(`ŹLE ${name} | konsola:\n  ${lines.join('\n  ')}`); }
   await page.close();
 }

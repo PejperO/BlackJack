@@ -6,7 +6,7 @@ import { Hotspots } from './core/hotspots.js';
 import { Screen } from './core/screen.js';
 import { store } from './core/store.js';
 import { STEPS, Trail } from './core/trail.js';
-import { Seat } from './game/seat.js';
+import { Seat, TICKET_EVERY } from './game/seat.js';
 import { language, setLanguage } from './i18n/index.js';
 import { Lesson } from './scenes/lesson.js';
 import { Menu } from './scenes/menu.js';
@@ -22,7 +22,7 @@ const ui = new Hotspots(controls, screen, document.getElementById('voice'), {
   press: () => audio.play('click'),
 });
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover) and (pointer: fine)');
-let current, name, last = 0, touched = 0, half, halfKey;
+let current, name, last = 0, touched = 0, half, halfKey, stopped = false;
 
 const game = {
   time: 0,
@@ -68,6 +68,38 @@ function show(next, options) {
   current.enter(options);
 }
 
+/** Stawia scenę od nowa z zapisu. Każdy ruch zapisuje się od razu, więc nic nie ginie. */
+function restage(next = name) {
+  store().read();
+  game.seat = new Seat(store());
+  game.change = null;
+  show(next === 'summary' && !game.seat.session.count ? 'menu' : next, { school: current.school });
+}
+
+/** Wraca do gry po przerwie. Druga karta z grą mogła tymczasem coś zapisać i wtedy bierzemy to, zamiast nadpisać starym portfelem. */
+function comeBack() {
+  if (document.hidden || stopped) return;
+  const { stale } = store();
+  if (name === 'table' ? stale || game.seat.rested : stale && name === 'summary') restage();
+  else if (stale) { store().read(); game.seat = new Seat(store()); }
+}
+
+let falls = 0, fell = -Infinity;
+/**
+ * Błąd nie zatrzymuje gry: scena wstaje od nowa z zapisu. Drugi z rzędu prowadzi do menu, trzeci porzuca przerwaną rękę
+ * i sesję, bo pewnie to one szkodzą (monety zostają), a po czwartym strona prosi o odświeżenie.
+ */
+function recover(error) {
+  console.error(error);
+  if (stopped) return;
+  const now = performance.now();
+  falls = now - fell < 8000 ? falls + 1 : 1;
+  fell = now;
+  if (falls > 3) { stopped = true; window.help(); return; }
+  if (falls === 3) store().set({ round: null, session: null, scratch: null });
+  restage(falls === 1 ? name : 'menu');
+}
+
 // Wstecz na telefonie cofa o jeden krok, zamiast zamykać grę
 const trail = new Trail(history);
 let back = false;
@@ -88,7 +120,12 @@ function transition(dt) {
 }
 
 function frame(now) {
+  if (stopped) return;
   requestAnimationFrame(frame);
+  try { tick(now); } catch (error) { recover(error); }
+}
+
+function tick(now) {
   if (back && !game.change) {
     back = false;
     if (!current.fold?.()) current.exit?.();
@@ -123,6 +160,11 @@ setLanguage(language());
 show('splash');
 requestAnimationFrame(frame);
 
+// od teraz błędami zajmuje się gra, a nie strona
+removeEventListener('error', window.help, true);
+addEventListener('error', ({ error }) => { if (error) recover(error); });
+addEventListener('unhandledrejection', ({ reason }) => recover(reason));
+
 /* ---------- wejście ---------- */
 
 const wake = () => { touched = performance.now(); audio.unlock(); };
@@ -145,11 +187,14 @@ addEventListener('pointermove', (event) => {
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; current.drop?.(); });
 canvas.addEventListener('wheel', (event) => { touched = performance.now(); current.wheel?.(event.deltaY); }, { passive: true });
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) audio.sleep(); else if (audio.ctx) audio.unlock(); });
+document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) audio.sleep(); else if (audio.ctx) audio.unlock(); });
+for (const type of ['focus', 'pageshow', 'storage']) addEventListener(type, comeBack);
 
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
   // skróty dla testów, a bez pracy offline, żeby przy zmianach nie wracały stare pliki
   import('./dev.js').then(({ dev }) => dev({ game, scenes, screen, ui, show, now: () => name })).catch(() => {});
 } else if (navigator.serviceWorker) {
   addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000));
+  // kto zagrał już trochę rąk, tego zapisu szkoda; Firefox pyta o zgodę okienkiem, więc tam nie prosimy
+  if (game.seat.played >= TICKET_EVERY && !/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {});
 }

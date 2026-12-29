@@ -4,7 +4,7 @@
  * Zasady stołu: jedna talia tasowana co rękę, krupier stoi na każdym 17 i sprawdza blackjacka, blackjack płaci 3 do 2,
  * podwajać można dowolne dwie karty, także po rozdzieleniu. Najwyżej cztery ręce, a rozdzielone asy dostają po jednej karcie.
  */
-import { total, worth } from './deck.js';
+import { isCard, total, worth } from './deck.js';
 
 export const RULES = { min: 10, max: 500, start: 1000, hands: 4 };
 
@@ -15,9 +15,11 @@ export class Round {
     Object.assign(this, { bet, deck, hands: [newHand([], bet)], dealer: [], active: 0, phase: 'deal', insurance: 0, open: false });
   }
 
-  /** Przerwana runda z zapisu albo null, gdy czegoś w nim brakuje, np. po zmianie formatu. */
+  /** Przerwana runda z zapisu albo null, gdy czegoś w nim brakuje, np. po zmianie formatu. Szanse liczone z byle czego nie skończyłyby się nigdy. */
   static from(saved) {
-    const whole = ['insurance', 'play'].includes(saved?.phase) && saved.dealer?.length === 2 && saved.deck?.length > 0 && saved.hands?.[saved.active]?.cards?.length > 1;
+    const pile = (cards, least) => Array.isArray(cards) && cards.length >= least && cards.every(isCard), coins = (n) => Number.isSafeInteger(n) && n > 0;
+    const whole = ['insurance', 'play'].includes(saved?.phase) && coins(saved.bet) && pile(saved.dealer, 2) && saved.dealer.length === 2 && pile(saved.deck, 1)
+      && Array.isArray(saved.hands) && saved.hands.every((hand) => coins(hand?.bet) && pile(hand.cards, 1)) && saved.hands[saved.active]?.cards.length > 1;
     return whole ? Object.assign(Object.create(Round.prototype), structuredClone(saved)) : null;
   }
 

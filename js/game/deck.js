@@ -1,7 +1,7 @@
 /* Talia 52 kart i uczciwe tasowanie. */
 
 export const SUITS = ['spade', 'heart', 'diamond', 'club'];
-const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 
 const pool = new Uint32Array(64);
 let used = pool.length;
@@ -25,6 +25,9 @@ export function freshDeck(random = secure) {
   }
   return deck;
 }
+
+/** Czy to prawdziwa karta, a nie śmieć z uszkodzonego zapisu. */
+export const isCard = (card) => RANKS.includes(card?.rank) && SUITS.includes(card?.suit);
 
 /** Wartość do liczenia: as to 1, figury i dziesiątka to 10. */
 export const worth = ({ rank }) => (rank === 'A' ? 1 : 'JQK'.includes(rank) ? 10 : Number(rank));

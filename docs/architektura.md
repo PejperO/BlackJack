@@ -38,6 +38,10 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - Na każdy krok do menu (ściąga, stół, podsumowanie) leży w historii przeglądarki jeden wpis, więc Wstecz cofa o krok, zamiast
   zamykać grę: woła `fold()` sceny, a gdy nie było czego schować, `exit()`. Wpisów pilnuje `core/trail.js`. Dokłada je tylko
   zaraz po dotknięciu i od razu na całą drogę, bo te dodane bez udziału gracza przeglądarki przy Wstecz pomijają.
+- Zapis (`core/store.js`) to jeden wpis w pamięci przeglądarki. `stale` mówi, czy zmieniła go druga karta z grą. Wszystko, co z niego
+  wraca, przechodzi kontrolę w `Seat`, `Session` i `Round.from`, a listę uszkodzonych zapisów ma `tests/saves.test.js`.
+- Wyjątek w pętli albo w scenariuszu łapie `recover` w `main.js` i stawia scenę od nowa z zapisu. Błędów nie widać przez to gołym
+  okiem, ale trafiają do konsoli, a `check.mjs` pilnuje, żeby konsola była czysta.
 - `sw.js` nie ma własnej listy plików: czyta odnośniki z `index.html`, w tym `modulepreload`. Nowe pliki pobiera w całości
   dopiero kilka sekund po otwarciu gry i podmienia komplet naraz, więc nowa wersja pokazuje się przy następnym wejściu.
 

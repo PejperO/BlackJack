@@ -2,6 +2,23 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-29, przed oficjalnym wydaniem
+
+- **Całość zostaje statyczna.** Autor powiedział wprost: bez bazy danych i serwera, ma być przyjazna dla sieci. Wszystko, co gra
+  pamięta, leży w przeglądarce gracza, a na GitHub Pages idą same pliki.
+- **Błąd nie zatrzymuje gry.** Portfel i ręka zapisują się przy każdym ruchu, więc po wyjątku scena wstaje od nowa z zapisu
+  (`recover` w `main.js`). Drugi błąd z rzędu prowadzi do menu, trzeci porzuca przerwaną rękę i sesję, bo pewnie to one szkodzą,
+  a monety zostają. Wcześniej wyjątek w połowie rozdania zostawiał stół bez przycisków.
+- **Zapis przechodzi kontrolę.** Uszkodzone karty w przerwanej ręce wieszały grę na stałe, bo liczenie szans nigdy się nie
+  kończyło. Teraz z zapisu wraca tylko to, co ma sens, a reszta zaczyna od zera.
+- **Druga karta z grą nie kasuje postępu.** Stara karta trzymała portfel w pamięci i jedno kliknięcie zapisywało go na nowszym.
+  Teraz po powrocie do karty gra porównuje zapis i bierze świeższy.
+- **Gdy gra nie wstanie, strona mówi dlaczego.** Stara przeglądarka i urwane pobieranie kończyły się ciemnym ekranem. Skrypt w
+  `index.html` jest celowo w starym JavaScripcie, bo ma zadziałać tam, gdzie reszta nie działa.
+- **Po sześciu godzinach przerwy zaczyna się nowe posiedzenie.** Na telefonie grę się zamyka, zamiast klikać PODSUMUJ, więc jeden
+  paragon potrafił zbierać ręce z całego tygodnia. Przerwana ręka czeka mimo to.
+- **Zdrapka jest zapisana, zanim ktoś ją zdrapie.** Wcześniej wyjście i powrót losowały nową, więc dało się wybrać najlepszą.
+
 ## 2026-12-29, gra na żywo
 
 - **Push na `main` i sprawdzanie na żywej stronie bez pytania.** Autor na to pozwolił, byle po testach. Gdy coś się popsuje:

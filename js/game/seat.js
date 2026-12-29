@@ -7,31 +7,37 @@ import { insuranceOdds } from './odds.js';
 import { RULES, Round } from './round.js';
 import { Session } from './session.js';
 import { BLUNDER, CLOSE, advise, judge } from './strategy.js';
+import { ticket } from './ticket.js';
 
 /** Co tyle rozdań dostaje się zdrapkę. */
 export const TICKET_EVERY = 21;
+/** Po takiej przerwie (w ms) siada się do stołu na nowo, więc podsumowanie dotyczy jednego posiedzenia, a nie całego tygodnia. */
+export const BREAK = 6 * 3600e3;
 
 export class Seat {
-  constructor(store) {
+  constructor(store, now = Date.now()) {
     this.store = store;
-    const number = (name, fallback) => { const value = store.get(name); return value >= 0 && Number.isFinite(value) ? value : fallback; };
-    this.balance = number('balance', RULES.start);
-    this.bet = number('bet', 50);
-    this.played = number('played', 0);
-    this.tickets = number('tickets', 0);
-    this.notes = store.get('notes', []);
+    const whole = (name, fallback) => { const value = Math.floor(store.get(name)); return value >= 0 && value <= Number.MAX_SAFE_INTEGER ? value : fallback; };
+    this.balance = whole('balance', RULES.start);
+    this.bet = Math.max(RULES.min, Math.min(RULES.max, Math.floor(whole('bet', 50) / 10) * 10));
+    this.played = whole('played', 0);
+    this.tickets = whole('tickets', 0);
+    this.notes = [store.get('notes')].flat().filter((note) => note?.grade);
     this.round = Round.from(store.get('round'));
-    this.session = new Session(store.get('session'));
+    this.session = new Session(!this.round && now - whole('last', now) > BREAK ? null : store.get('session'));
     this.view = null;
   }
 
   save() {
     const { balance, bet, played, tickets, notes, round, session } = this;
-    this.store.set({ balance, bet, played, tickets, notes, round: this.playing ? round : null, session });
+    this.store.set({ balance, bet, played, tickets, notes, round: this.playing ? round : null, session, last: Date.now() });
   }
 
   /** Czy ręka jest w toku. */
   get playing() { return Boolean(this.round) && this.round.phase !== 'done'; }
+
+  /** Czy od ostatniej ręki minęło tyle czasu, że to już nowe posiedzenie. */
+  get rested() { return !this.playing && this.session.count > 0 && Date.now() - this.store.get('last', Date.now()) > BREAK; }
 
   /** Nie ma nawet na najniższą stawkę. */
   get broke() { return !this.playing && this.balance < RULES.min; }
@@ -114,9 +120,19 @@ export class Seat {
   /** Monety spoza gry, np. ze zdrapki. Nie liczą się do wyniku sesji. */
   gift(amount) { this.balance += amount; this.bet = Math.max(RULES.min, Math.min(this.bet, this.limit)); this.save(); }
 
-  /** Odbiera zdrapkę: z zapasu ('bonus') albo ratunkową ('rescue'). */
+  /** Zdrapka z zapasu ('bonus') albo ratunkowa ('rescue'). Zapisana od razu, więc po wyjściu i powrocie to dalej ta sama. */
+  scratch(kind) {
+    const saved = this.store.get('scratch');
+    if (saved?.kind === kind && saved.fields?.length === 3 && saved.total > 0) return saved;
+    const fresh = ticket(kind);
+    this.store.set({ scratch: fresh });
+    return fresh;
+  }
+
+  /** Odbiera zdrapkę. */
   claim(kind, amount) {
     if (kind === 'bonus') this.tickets = Math.max(0, this.tickets - 1);
+    this.store.set({ scratch: null });
     this.gift(amount);
   }
 

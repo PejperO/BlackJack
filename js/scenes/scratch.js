@@ -10,7 +10,6 @@ import { button } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring } from '../core/anim.js';
 import { TICKET_EVERY } from '../game/seat.js';
-import { ticket } from '../game/ticket.js';
 import { t } from '../i18n/index.js';
 import { DARKER } from '../gfx/palette.js';
 
@@ -20,7 +19,7 @@ const BRUSH = 6;
 export class Scratch {
   constructor(table, kind, finish) {
     Object.assign(this, { table, kind, finish, age: 0, last: null, auto: 0, busy: true });
-    this.ticket = ticket(kind);
+    this.ticket = table.seat.scratch(kind);
     this.masks = [null, null, null];
     this.clean = [0, 0, 0];
     this.open = [false, false, false];
