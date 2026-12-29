@@ -438,9 +438,12 @@ export class Table extends Felt {
     this.joked = true;
   }
 
-  /** Wstecz na telefonie zamyka najpierw to, co leży na wierzchu. Zwraca, czy coś zamknęło. */
+  /** Czy coś leży na wierzchu. Wstecz na telefonie najpierw to zamyka. */
+  get covered() { return Boolean(this.sheet?.open); }
+
+  /** Zamyka to, co leży na wierzchu. Zwraca, czy było co zamknąć. */
   fold() {
-    if (!this.sheet?.open) return false;
+    if (!this.covered) return false;
     this.sheet.close();
     return true;
   }

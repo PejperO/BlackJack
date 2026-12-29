@@ -51,6 +51,9 @@ export class Safari extends Page {
     await this.send('up', { x: x2, y: y2 });
   }
 
+  /** Prawdziwy przycisk Wstecz, razem z pomijaniem wpisów, które strona dodała sama. */
+  back() { return this.send('back'); }
+
   shot(path) { return this.send('shot', { path }); }
 
   logs() { return this.send('logs'); }

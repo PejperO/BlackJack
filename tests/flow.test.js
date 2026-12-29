@@ -1,6 +1,7 @@
 /* Cała gra od kurtyny do podsumowania: przejścia między scenami, samouczek, język i przegląd rąk. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { STEPS } from '../js/core/trail.js';
 import { cards, total } from '../js/game/deck.js';
 import { BOOKS, find, language, t } from '../js/i18n/index.js';
 import { Lesson } from '../js/scenes/lesson.js';
@@ -68,6 +69,23 @@ test('droga przez całą grę: kurtyna, menu, samouczek, Szkółka, podsumowanie
   assert.ok(!stage.scene.school);
   stage.press('exit');
   assert.equal(stage.name, 'menu', 'bez zagranej ręki nie ma czego podsumowywać');
+});
+
+test('Wstecz: w historii leży tyle wpisów, ile kroków naprawdę dzieli scenę od menu', async () => {
+  const stage = new Stage();
+  stage.start(SCENES, 'menu');
+  for (const [name, Scene] of Object.entries(SCENES)) {
+    assert.equal(name in STEPS, 'exit' in Scene.prototype, `${name}: każda scena z wyjściem musi być w STEPS`);
+    if (!(name in STEPS)) continue;
+    stage.game.go('table');
+    stage.decks.push('10♠ 6♥ 9♦ 10♦ K♣');
+    await stage.run(0.6);
+    await play(stage, 'deal', 'stand'); // po zagranej ręce droga jest najdłuższa, przez podsumowanie
+    if (name !== 'table') stage.game.go(name);
+    let steps = 0;
+    while (stage.name !== 'menu') { stage.scene.exit(); steps++; }
+    assert.equal(steps, STEPS[name], name);
+  }
 });
 
 test('samouczek: każda scena, w obu językach, na telefonie i laptopie', async () => {

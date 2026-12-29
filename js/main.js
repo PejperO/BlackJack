@@ -5,6 +5,7 @@ import { ease } from './core/anim.js';
 import { Hotspots } from './core/hotspots.js';
 import { Screen } from './core/screen.js';
 import { store } from './core/store.js';
+import { STEPS, Trail } from './core/trail.js';
 import { Seat } from './game/seat.js';
 import { language, setLanguage } from './i18n/index.js';
 import { Lesson } from './scenes/lesson.js';
@@ -65,18 +66,12 @@ function show(next, options) {
   current = scenes[next];
   prepare(current);
   current.enter(options);
-  remember(name !== 'splash' && name !== 'menu');
 }
 
-/** Wstecz na telefonie cofa o jedną scenę, zamiast zamykać grę: poza menu trzymamy w historii dodatkowy wpis. */
+// Wstecz na telefonie cofa o jeden krok, zamiast zamykać grę
+const trail = new Trail(history);
 let back = false;
-function remember(inside) {
-  const marked = Boolean(history.state?.inside);
-  if (inside && !marked) history.pushState({ inside: true }, '');
-  if (!inside && marked) history.back();
-}
-// powrót do menu sam cofa historię, a menu nie ma dokąd wyjść, więc takiego sygnału nie wolno zapamiętać
-addEventListener('popstate', () => { back = !history.state?.inside && Boolean(current.exit); });
+addEventListener('popstate', () => { if (trail.moved()) back = true; });
 
 function transition(dt) {
   const { change } = game;
@@ -96,7 +91,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (back && !game.change) {
     back = false;
-    if (current.fold?.()) remember(true); else current.exit();
+    if (!current.fold?.()) current.exit?.();
   }
   // na baterii oszczędza podwójnie: ekran 120 Hz dostaje co drugą klatkę, a gdy nic się nie dzieje,
   // wystarczy 20 na świece i oddech kota
@@ -106,6 +101,8 @@ function frame(now) {
   last = now;
   game.time += dt;
   const closed = transition(dt);
+  // scena docelowa jest znana, zanim zasunie się kurtyna, a im bliżej dotknięcia, tym pewniej przeglądarka uzna wpis za ruch gracza
+  if (!back) trail.keep((STEPS[game.change?.next ?? name] || 0) + (current.covered ? 1 : 0), now);
   prepare(current);
   ui.enabled = !game.change;
   current.update(dt);
@@ -131,6 +128,7 @@ requestAnimationFrame(frame);
 const wake = () => { touched = performance.now(); audio.unlock(); };
 // iPhone uznaje za zgodę na dźwięk dopiero puszczenie palca, stąd kilka zdarzeń
 for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, wake, { passive: true });
+for (const type of ['pointerup', 'click', 'keydown']) addEventListener(type, () => trail.touch(performance.now()), { capture: true, passive: true });
 // najpierw poganianie, potem przycisk: inaczej klawisz ruchu poganiałby animację, którą sam zaczyna
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (!game.change) current.rush?.(); }, { capture: true, passive: true });
 let pressed = false;

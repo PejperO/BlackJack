@@ -5,7 +5,7 @@
 | `js/gfx/` | paleta i `Surface`, czyli obraz z indeksów palety, bez dostępu do strony |
 | `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, logo |
 | `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece |
-| `js/core/` | ekran i skala, zegar i sprężyny, przyciski, dźwięk i muzyka, zapis |
+| `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis |
 | `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
 | `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie, a nad stołem zdrapka i ściąga |
@@ -23,8 +23,8 @@
 gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki niczego nie psuje.
 
 - Scena ma `enter(options)`, `leave()`, `resize(screen)`, `update(dt)`, `draw(surface, ui)`, `tap(x, y)` i `busy`, a gdy trzeba, też
-  `drag`, `drop`, `hover`, `wheel`, `rush` (dotknięcie w trakcie animacji) i `fold` (chowa to, co leży na wierzchu). Gdy `busy`
-  jest fałszem, pętla zwalnia do 20 klatek.
+  `drag`, `drop`, `hover`, `wheel`, `rush` (dotknięcie w trakcie animacji), `covered` (czy coś leży na wierzchu) i `fold`
+  (chowa to). Gdy `busy` jest fałszem, pętla zwalnia do 20 klatek.
 - Stół to `Felt` (sala, karty, efekty) i na nim `Table` (przebieg gry). `Lesson` dziedziczy po `Table` i podmienia tylko talię,
   portfel oraz to, co mówi Bolec.
 - Zdrapka (`scratch.js`) i ściąga (`sheet.js`) to nakładki należące do stołu. Dopóki leżą, stół rysuje się bez przycisków, a pod
@@ -35,8 +35,9 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   przerwane obietnice nigdy się nie kończą, więc nic nie dogra się w tle.
 - Rysunki i sceny działają też w Node, więc klatkę gry da się zapisać do PNG bez przeglądarki (`tools/png.mjs`).
 - Pętla rysuje najwyżej co 10 ms, więc ekran 120 Hz dostaje 60 klatek, a bateria starcza na dłużej.
-- Poza menu gra trzyma w historii przeglądarki dodatkowy wpis. Wstecz woła wtedy `fold()` sceny, a gdy nie było
-  czego schować, `exit()`, zamiast zamykać grę.
+- Na każdy krok do menu (ściąga, stół, podsumowanie) leży w historii przeglądarki jeden wpis, więc Wstecz cofa o krok, zamiast
+  zamykać grę: woła `fold()` sceny, a gdy nie było czego schować, `exit()`. Wpisów pilnuje `core/trail.js`. Dokłada je tylko
+  zaraz po dotknięciu i od razu na całą drogę, bo te dodane bez udziału gracza przeglądarki przy Wstecz pomijają.
 - `sw.js` nie ma własnej listy plików: czyta odnośniki z `index.html`, w tym `modulepreload`. Nowe pliki pobiera w całości
   dopiero kilka sekund po otwarciu gry i podmienia komplet naraz, więc nowa wersja pokazuje się przy następnym wejściu.
 
@@ -46,7 +47,7 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   najmniejszym telefonie dymek ma 82 px, czyli najlepiej trzy wiersze. Nowy temat wybiera `coach.js`.
 - **Dźwięk**: funkcja w `SOUNDS` (`core/audio.js`), potem `audio.play('nazwa', wartość)`.
 - **Scena**: klasa w `js/scenes/`, wpis w `scenes` w `main.js`, przejście przez `game.go('nazwa', opcje)`. Metoda `exit()`, jeśli
-  jest, odpowiada za Escape i Wstecz.
+  jest, odpowiada za Escape i Wstecz, a liczbę kroków do menu trzeba wtedy dopisać do `STEPS` w `core/trail.js`.
 - **Plik w `js/`**: po dodaniu albo usunięciu `node tools/modules.mjs`, bo z listy w `index.html` korzysta też praca bez sieci.
   Zapomnianą listę złapie `tests/files.test.js`.
 - **Przycisk**: pole dotyku ma mieć co najmniej 26 CSS px i nie zachodzić na sąsiadów, także gdy rysunek jest mniejszy.
@@ -77,6 +78,11 @@ się wywróciła.
 
 `check.mjs` niczego nie otwiera na ekranie i nie rusza myszy. Z `--shots folder` zapisuje zrzuty, a przy błędzie także zdjęcie
 chwili, w której się wywrócił.
+
+Wstecz sprawdza się prawdziwym przyciskiem przeglądarki (`page.back()` w silniku Safari) i po przerwie dłuższej niż 10 sekund,
+bo `history.back()` ze skryptu niczego nie pomija i błędu nie pokaże. Między stuknięciem a dołożeniem wpisu test nie może nic
+czytać ze strony: w WebKit zaciera to ślad dotknięcia. Chrome sterowany z zewnątrz nie ma przycisku Wstecz, więc jego zasady są
+tylko odwzorowane w `tests/trail.test.js`.
 
 Prawdziwe Safari z iOS jest w symulatorze z Xcode. Gra z komputera ma tam adres `http://localhost:8021`, działają skróty
 z adresu, a etykiety przycisków („Rozdaj za 150") da się odczytać jako tekst. Tego, co zależy od samego urządzenia, czyli

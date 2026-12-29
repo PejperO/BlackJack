@@ -59,6 +59,7 @@ final class Driver: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScr
     case "down": web.mouseDown(with: mouse(.leftMouseDown, number("x"), number("y"))); reply(id, true)
     case "drag": web.mouseDragged(with: mouse(.leftMouseDragged, number("x"), number("y"))); reply(id, true)
     case "up": web.mouseUp(with: mouse(.leftMouseUp, number("x"), number("y"))); reply(id, true)
+    case "back": web.goBack(); reply(id, true)
     case "logs": reply(id, lines)
     case "eval":
       web.callAsyncJavaScript("return { value: await (async () => (\(text("js"))))() };", arguments: [:], in: nil, in: .page) { result in

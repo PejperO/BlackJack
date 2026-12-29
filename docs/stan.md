@@ -27,5 +27,6 @@ Ostatnia aktualizacja: 2026-12-29
 
 ## Czego nie dało się sprawdzić
 
-- Prawdziwego iPhone'a i Androida. Jest za to silnik Safari na Macu i Chrome udający telefon, także ze spowolnionym procesorem.
+- Prawdziwego iPhone'a i Androida. Jest za to Safari z iOS w symulatorze, silnik Safari na Macu i Chrome udający telefon, także ze
+  spowolnionym procesorem. Na Androidzie warto zacząć od przycisku Wstecz: ściąga, stół, podsumowanie, menu, wyjście.
 - Dźwięku na ucho. Głośność jest zmierzona, ale o tym, czy jest przyjemnie, zdecyduje autor.

@@ -1,8 +1,8 @@
 /*
  * Gra w prawdziwych przeglądarkach, bez okien i bez ruszania myszy: Chrome (dotyk jak na telefonie, klawiatura, obroty,
  * praca bez sieci) i silnik Safari (Mac).
- *   node tools/browser/check.mjs [chrome] [safari] [--shots folder]
- * Bez nazwy przeglądarki sprawdza obie. Zestawy idą równolegle, całość trwa około pół minuty.
+ *   node tools/browser/check.mjs [chrome] [safari] [nazwa sprawdzenia, np. retreat] [--shots folder]
+ * Bez nazw sprawdza wszystko w obu. Zestawy idą równolegle, całość trwa około pół minuty.
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -117,13 +117,13 @@ async function cheat({ page, url, ok, shot }) {
   ok('ściąga pokazuje rękę ze stołu', /Masz 16, krupier 10: HIT/.test(await read()), await read());
   await page.swipe(...await field(page, 2, 2), ...await field(page, 16, 5));
   ok('ściąga czyta pole pod palcem', /Masz 8\+8, krupier 7: SPLIT/.test(await read()), await read());
-  await page.eval('history.back()');
+  await page.back();
   await page.until(`!${TABLE}.sheet`);
-  ok('Wstecz chowa ściągę, a nie stół', await page.eval(`dev.now() === 'table' && ${TABLE}.phase === 'play' && history.state?.inside === true`));
+  ok('Wstecz chowa ściągę, a nie stół', await page.eval(`dev.now() === 'table' && ${TABLE}.phase === 'play' && history.state?.depth === 2`));
   await page.press('hit');
   await page.settled();
   ok('ręka spod ściągi gra dalej', await page.eval('dev.game.seat.balance') === 1050);
-  await page.eval('history.back()');
+  await page.back();
   await page.scene('summary');
   ok('drugie Wstecz odchodzi od stołu', true);
 }
@@ -140,9 +140,9 @@ async function summary({ page, url, ok, shot }) {
   await page.swipe(180, 330, 180, 130);
   await sleep(700);
   ok('paragon jedzie za palcem', await page.eval('dev.scenes.summary.scroll') > 60);
-  await page.eval('history.back()');
+  await page.back();
   await page.scene('menu');
-  ok('Wstecz wraca do menu, a nie zamyka grę', !(await page.eval('history.state?.inside')));
+  ok('Wstecz wraca do menu, a nie zamyka grę', !(await page.eval('history.state?.depth')));
   await page.open(`${url}?lang=pl`);
   await page.eval("dev.next('10♠ 6♥ 6♦ 10♦ K♣')");
   await page.tap(195, 300);
@@ -152,6 +152,33 @@ async function summary({ page, url, ok, shot }) {
   await page.reload();
   await page.ready();
   ok('po przeładowaniu wita kurtyna, a ręka czeka', await page.eval('dev.now()') === 'splash' && await page.eval('dev.game.seat.playing'));
+}
+
+/**
+ * Telefon poleżał chwilę, a potem samo Wstecz, krok po kroku. Safari pomija wpisy w historii dodane bez udziału gracza,
+ * a każde nasze zajrzenie na stronę zaciera ślad dotknięcia, więc strona zapisuje drogę sama i czytamy ją dopiero na końcu.
+ */
+async function retreat({ page, url, ok }) {
+  await page.open(`${url}?lang=pl&balance=1000&bet=50`);
+  await page.eval("dev.next('10♠ 10♥ 9♦ 7♣')");
+  await page.tap(195, 300);
+  await page.press('tile-school');
+  await page.scene('table');
+  await page.press('deal');
+  await page.press('sheet');
+  await page.until(`!${TABLE}.sheet.moving`); // dopóki wjeżdża, przycisk ucieka spod palca
+  await page.press('sheet-back'); // zamknięta przyciskiem sama zdejmuje swój wpis z historii
+  await page.press('stand');
+  await page.settled();
+  await page.press('sheet');
+  await page.eval(`(() => { window.road = []; setInterval(() => { const at = ${TABLE}.sheet?.open ? 'sheet' : dev.now(); if (road.at(-1) !== at) road.push(at); }, 40); return true; })()`);
+  await sleep(11000);
+  for (let i = 0; i < 3; i++) { await page.back(); await sleep(1600); }
+  const road = await page.eval('window.road?.join()');
+  ok('samo Wstecz po przerwie: ściąga, stół, podsumowanie, menu', road === 'sheet,table,summary,menu', road || 'gra się zamknęła');
+  await page.back();
+  await sleep(600);
+  ok('z menu Wstecz wychodzi z gry', await page.eval('typeof dev') === 'undefined');
 }
 
 async function rotation({ page, url, ok, shot }) {
@@ -254,8 +281,11 @@ const PORT = 8031, SETS = [
   ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
   ['safari', Safari, {}, [visit, table, cheat, summary]],
+  ['chrome', Chrome, {}, [retreat]],
+  ['safari', Safari, {}, [retreat]],
 ];
-const wanted = args.length ? args : process.platform === 'darwin' ? ['chrome', 'safari'] : ['chrome'];
+const names = SETS.map(([name]) => name), only = args.filter((arg) => !names.includes(arg));
+const wanted = args.length > only.length ? args : process.platform === 'darwin' ? ['chrome', 'safari'] : ['chrome'];
 let failed = 0;
 
 async function run([name, Browser, options, checks, port = PORT], index) {
@@ -274,8 +304,12 @@ async function run([name, Browser, options, checks, port = PORT], index) {
   await page.close();
 }
 
+const picked = ({ name }) => !only.length || only.includes(name);
+const sets = SETS.filter(([name]) => wanted.includes(name)).map((set) => set.with(3, set[3].filter(picked))).filter((set) => set[3].length);
+if (!sets.length) { console.error(`Nie ma takiego sprawdzenia: ${only.join(', ')}`); process.exit(1); }
+
 const main = await serve(PORT);
-await Promise.all(SETS.filter(([name]) => wanted.includes(name)).map(run));
+await Promise.all(sets.map(run));
 main.kill();
 console.log(failed ? `Do poprawy: ${failed}` : 'Wszystko działa.');
 process.exit(failed ? 1 : 0);

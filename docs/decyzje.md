@@ -32,6 +32,10 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   sklejone. Budują ją te same tabele, z których radzi Bolec (`SHEET` w `strategy.js`), więc nie mogą się rozjechać.
 - **Pod ściągą gra stoi w miejscu**, nawet z kartą w powietrzu. Dlatego można ją otworzyć w każdej chwili, a wraca się do dokładnie
   tego samego ruchu. Wstecz na telefonie najpierw chowa ściągę, dopiero potem odchodzi od stołu.
+- **Wstecz nie wyrzuca już z gry po dłuższej przerwie.** Safari i Chrome pomijają wpisy w historii, które strona dodała bez udziału
+  gracza, a gra dokładała wpis w odpowiedzi na samo Wstecz. Kto czytał ściągę ponad 10 sekund i cofnął dwa razy, lądował poza grą.
+  Teraz wpisy powstają tylko zaraz po dotknięciu, od razu na całą drogę do menu. Sprawdzone w Safari na iOS w symulatorze, strzałką
+  i palcem od krawędzi. Dla Chrome na Androidzie jest tylko model jego zasad w testach.
 - **Ściąga od razu świeci na pole dla ręki na stole**, a palec albo mysz czyta każde inne. Kolory są takie jak na przyciskach,
   a litery dla tych, którzy ich nie odróżniają. Zamiast kasynowych skrótów Dh i Ds pod D jest pasek w kolorze ruchu zapasowego.
 - **Gdy dokładny rachunek przegłosuje tabelę, ściąga mówi to wprost** („Z tymi kartami lepiej STAND"). Zdarza się to na przykład

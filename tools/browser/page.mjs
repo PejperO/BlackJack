@@ -1,4 +1,4 @@
-/* To, co wspólne dla obu przeglądarek. Podklasa umie: load, eval, tap, swipe, size, shot, logs i close. */
+/* To, co wspólne dla obu przeglądarek. Podklasa umie: load, eval, tap, swipe, back, size, shot, logs i close. */
 export const sleep = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 export class Page {

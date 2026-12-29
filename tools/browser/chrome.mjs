@@ -120,6 +120,9 @@ export class Chrome extends Page {
     await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...code });
   }
 
+  /** Chrome sterowany z zewnątrz nie ma przycisku Wstecz, więc cofa skrypt. */
+  back() { return this.eval('history.back()'); }
+
   async shot(path) { writeFileSync(path, Buffer.from((await this.send('Page.captureScreenshot', { format: 'png' })).data, 'base64')); }
 
   async logs() { return this.lines; }
