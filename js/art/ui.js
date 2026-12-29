@@ -127,10 +127,18 @@ W.......WW.
 W....W..W..
 W....W.....
 WWWWWW.....`),
+  clear: icon(`
+WW...WW
+WWW.WWW
+.WWWWW.
+..WWW..
+.WWWWW.
+WWW.WWW
+WW...WW`),
 };
 
 /** Ikony kafelków menu, 24x24. */
-export const TILE_ICONS = {
+const TILE_ICONS = {
   fire: icon(`
 ...........q............
 ..........qq............

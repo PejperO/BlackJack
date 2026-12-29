@@ -6,7 +6,7 @@ import { CARD_H } from '../art/cards.js';
 import { CHIPS, COIN, change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { TICKET_ICON } from '../art/ticket.js';
-import { button, plaque } from '../art/ui.js';
+import { button, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring } from '../core/anim.js';
 import { cameo, hint, insuranceQuip, money, reaction, verdict, welcome } from '../game/coach.js';
@@ -515,8 +515,7 @@ export class Table extends Felt {
       s.shadow(tops[i], box[0] + 2, box[1] + 3).blit(tops[i], box[0] + 1, box[1] + 1 - up, { map: off ? DARKER : null });
     });
     const cx = x0 + 4 * span, cy = y + Math.round((r1 - 20) / 2), clear = ui.button('bet-clear', [cx - 3, cy - 3, 26, 26], t('ui.clear', { min: 10 }), () => this.clearBet(), { keys: ['c', 'backspace'] });
-    s.blit(plaque(20, 20, { fill: clear.hot ? 'r2' : 'n1', edge: 'g2' }), cx, cy + (clear.down ? 1 : 0));
-    small7.center(s, '×', cx + 10, cy + 6 + (clear.down ? 1 : 0), 'g4');
+    s.blit(iconButton('clear', clear), cx, cy);
     const line = portrait ? [y + r1 + 2, r2] : [y, r1];
     if (played) {
       const box = [left, line[0], sumW, line[1]], state = ui.button('sum', box, t('ui.sumLabel'), () => { if (this.game.time > this.guard) this.game.go('summary', { school: this.school }); }, { keys: ['q'] });
