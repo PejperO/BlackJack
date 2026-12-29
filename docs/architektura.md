@@ -90,6 +90,9 @@ gdy strona jest w porządku. Pracę bez sieci sprawdza się w prawdziwym Chrome.
 `tools/serve.mjs` podaje stronę bez `modulepreload`, żeby po zmianie w kodzie wystarczyło odświeżyć. Safari trzyma takie moduły
 także po odświeżeniu i nie pyta o nie serwera, dopóki nie zamknie się karty. Test na telefonie potrafi przez to sprawdzać stary kod.
 
+Gra uruchomiona z ikony to dla iPhone'a osobny program: inne okno, bez pasków Safari i z własnym zapisem. W symulatorze dodaje się
+ją przez „Udostępnij" i „Do ekranu głównego", a świeży kod wczytuje `xcrun simctl terminate <UDID> com.apple.webapp`.
+
 Prawdziwe Safari z iOS jest w symulatorze z Xcode. Gra z komputera ma tam adres `http://localhost:8021`, działają skróty
 z adresu, a etykiety przycisków („Rozdaj za 150") da się odczytać jako tekst. Tego, co zależy od samego urządzenia, czyli
 wibracji, przełącznika wyciszenia i brzmienia głośnika, symulator nie pokaże.

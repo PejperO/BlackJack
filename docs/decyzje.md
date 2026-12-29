@@ -2,6 +2,14 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-29, gra na żywo
+
+- **Push na `main` i sprawdzanie na żywej stronie bez pytania.** Autor na to pozwolił, byle po testach. Gdy coś się popsuje:
+  powiedzieć o tym i naprawić.
+- **Gra uruchomiona z ikony na iPhonie ma własną wysokość.** System daje takiej stronie okno niższe o pasek stanu (793 zamiast
+  852 px) i na dole zostawał ciemny pas. Okno rośnie do całego ekranu dopiero wtedy, gdy dokument ma `100vh` i nie jest przycięty,
+  stąd reguła `display-mode: standalone` w `style.css`. W zwykłym Safari `100vh` jest za wysokie, więc tam zostaje 100%.
+
 ## 2026-12-29, uwagi autora po graniu na telefonie
 
 - **Stosik na stole sam idzie za stawką.** Rysował osobną kwotę, przepisywaną tylko wtedy, gdy była pusta, więc dołożone żetony

@@ -94,4 +94,5 @@ ani wrzucać jej gdzie indziej, nawet z podpisem autora.
 - Porządne testy przed oddaniem: przypadki testowe, jednostkowe, integracyjne, ręczne i QA, z wymuszaniem blackjacka,
   remisu i innych rzadkich sytuacji. Poprawić, co wyszło, i przetestować jeszcze raz.
 - Commity naturalne i przemyślane. Wszystko sprawdzone na localhoście, zanim cokolwiek zostanie wypchnięte.
-- Dopiero gotowa gra i zgoda autora: push, włączenie GitHub Pages w repo i wpis w portfolio.
+- Push na `main` i sprawdzanie na żywej stronie bez pytania. Gdy coś się popsuje: powiedzieć i naprawić.
+- Wpis w portfolio dopiero na znak autora.
