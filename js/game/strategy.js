@@ -68,11 +68,11 @@ export function advise({ cards, dealer, others = [], can, splits = 3 }) {
   const { moves, bust, dealerBust } = odds({ cards, dealer, others, double: can.double, split: can.split, splits });
   const top = Object.keys(moves).reduce((a, b) => (moves[b].ev > moves[a].ev ? b : a));
   const book = chart(cards, dealer, can);
-  return { moves, bust, dealerBust, best: moves[top].ev - moves[book].ev < CLOSE ? book : top, top };
+  return { moves, bust, dealerBust, best: moves[top].ev - moves[book].ev < CLOSE ? book : top, book, top };
 }
 
-/** Ocena zagranego ruchu. loss: ile stawki średnio kosztował względem najlepszego. */
+/** Ocena zagranego ruchu. loss: ile stawki średnio kosztował względem najlepszego. Granie z tabeli nigdy nie jest błędem. */
 export function judge(advice, move) {
-  const loss = move === advice.best ? 0 : Math.max(0, advice.moves[advice.top].ev - advice.moves[move].ev);
+  const loss = move === advice.best || move === advice.book ? 0 : Math.max(0, advice.moves[advice.top].ev - advice.moves[move].ev);
   return { loss: loss < CLOSE ? 0 : loss, grade: loss < CLOSE ? 'good' : loss < BLUNDER ? 'slip' : 'blunder' };
 }

@@ -61,7 +61,7 @@ export const pl = {
         'Boli, ale *HIT*. On stoi za mocno.', 'Od patrzenia ładniejsza nie będzie. *HIT*.', '{bust}% na bust, a stanie i tak gorsze. *HIT*.',
         'Zaciśnij zęby i *HIT*.', 'Na jego {up} samo {sum} nie starczy. *HIT*.', 'Najgorsza ręka świata. *HIT* i kciuki.',
         'Strach radzi stać. Matma mówi *HIT*.', 'Oczy zamknij, palec na *HIT*.', 'Ja bym klikał *HIT*. Też się boję.',
-        'On ma pewnie z 17 albo lepiej. Gonimy: *HIT*.', '*HIT* {hit}%, *STAND* {stand}%. Liczyć umiemy.', '{sum}? Ohyda. *HIT*.',
+        'On ma pewnie z 17 albo lepiej. Gonimy: *HIT*.', '{win}% to niewiele, ale lepiej się nie da. *HIT*.', '{sum}? Ohyda. *HIT*.',
       ],
       twelve: [
         'Dwunastka to zmyłka. *HIT*, bustuje tylko dycha.', 'Tylko {bust}% na bust. *HIT*.', 'Kusi, żeby stać? Jeszcze nie. *HIT*.',
@@ -83,7 +83,7 @@ export const pl = {
       strong: [
         '*STAND* i szeroki uśmiech.', '{sum}! Nie dotykaj, niech lśni. *STAND*.', 'Zostaw to, jest piękne. *STAND*.',
         'Stój i wyglądaj groźnie. *STAND*.', '*STAND*. Ja już liczę twoje monety.', 'Tu się stoi i pachnie. *STAND*.',
-        '{stand}% na wygraną. *STAND*, oczywiście.', 'Kto dobiera na {sum}, ten budzi kota. *STAND*.', 'Lepiej nie będzie. *STAND*.',
+        '{win}% na wygraną. *STAND*, oczywiście.', 'Kto dobiera na {sum}, ten budzi kota. *STAND*.', 'Lepiej nie będzie. *STAND*.',
       ],
       weak: [
         'Stój, *STAND*. Niech krupier się poci.', 'On ma {up}, czyli kłopoty. *STAND*.', 'Krupier bustuje tu w {house}%. *STAND* i popcorn.',
@@ -101,13 +101,22 @@ export const pl = {
         'Jedna karta, podwójna kasa. *DOUBLE!*', 'Jak nie teraz, to kiedy? *DOUBLE!*', 'Matma aż klaszcze. *DOUBLE!*',
       ],
       soft: ['As i słaby krupier? *DOUBLE!*', 'On ma {up}, ty asa. Dociśnij: *DOUBLE!*', 'Mało kto to zna: tu się podwaja. *DOUBLE!*', 'Cichy sekret zawodowców: *DOUBLE!*'],
-      paradox: ['*HIT* wygrywa ciut częściej, ale *DOUBLE* płaci podwójnie.', 'Procent mniejszy, kasa większa. *DOUBLE!*', 'Szansa {double}%, za to stawka razy dwa. *DOUBLE!*'],
       fives: ['Dwie piątki to 10, a 10 się podwaja. *DOUBLE!*', 'Żaden SPLIT. Piątki razem i *DOUBLE!*'],
     },
     split: {
       aces: ['Dwa asy? *SPLIT!* Zawsze. Nawet przez sen.', 'Asy się rozdziela, choćby się paliło. *SPLIT!*', 'Para asów to dwa prezenty. *SPLIT!*'],
       eights: ['16 to dno, dwie ósemki to nadzieja. *SPLIT!*', 'Ósemki zawsze osobno. *SPLIT*.', 'Rozwód ósemek, bez alimentów. *SPLIT!*'],
       other: ['Rozdziel je, razem tylko się męczą. *SPLIT*.', 'Dwie ręce, dwa razy więcej zabawy. *SPLIT!*', 'On ma {up}, więc dokładamy rękę. *SPLIT!*', 'Para na takiego krupiera? *SPLIT!*'],
+    },
+    // koronka stoi przy niższym procencie niż inny ruch, więc trzeba wyjaśnić dlaczego
+    why: {
+      paid: ['*{rival}* wygrywa częściej, ale *{best}* gra o dwie stawki.', 'Procent mniejszy, kasa większa. *{best}!*', 'Szansa {win}%, za to stawka razy dwa. *{best}!*'],
+      push: [
+        'Wygranych mniej, ale remis też ratuje monety. *{best}*.', 'Procent to same wygrane. Dolicz remisy: *{best}*.', 'Mniej wygranych, za to więcej remisów. *{best}*.',
+        'Remis to nie strata, więc *{best}*.',
+      ],
+      risk: ['*{rival}* to dwa razy tyle do stracenia. *{best}*.', 'Dokładać monety, gdy on jest górą? Nie. *{best}*.', 'Kusi *{rival}*? Płacisz dwa razy. *{best}*.'],
+      cards: ['Tabela mówi *{book}*, ale nie przy tych kartach. *{best}*.', 'Wyjątek od tabeli, lubię takie. *{best}*.', 'Wbrew tabeli, ale policzone: *{best}*.'],
     },
     close: [
       'Rzut monetą. Tabela mówi *{best}*, to i ja.', 'W sumie wszystko jedno. Ja bym dał *{best}*.', 'Tu nawet zawodowcy się kłócą. *{best}*.', 'Prawie po równo. Niech będzie *{best}*.',
@@ -183,7 +192,7 @@ export const pl = {
     insurance: {
       ask: [
         'Z zabezpieczeniem to *nie ma zabawy*.', 'Zabezpieczenie? *My tu gramy na żywioł.*', 'Kasyno samo proponuje. *To już podejrzane.*', 'Bez zabezpieczenia jest *więcej emocji*.',
-        'Ma dychę w {ins}%, a opłaca się od 33%. *Odpuść.*', 'Jak kasyno chce pomóc, *łap się za portfel*.', 'Składka zjada zysk. *Klasyka ubezpieczeń.*', 'Bezpiecznie to jest *w domu*.',
+        'Ma dychę w {ins}%, a opłaca się od 34%. *Odpuść.*', 'Jak kasyno chce pomóc, *łap się za portfel*.', 'Składka zjada zysk. *Klasyka ubezpieczeń.*', 'Bezpiecznie to jest *w domu*.',
       ],
       took: ['Dobra, dobra. *Kask też założysz?*', 'Phi. *Bezpieczeństwo przede wszystkim.*', 'Romantyzm *właśnie umarł*.'],
       declined: ['*I to rozumiem!*', 'Bez polisy. *Szanuję.*', 'Na żywioł! *Uuaa!*'],

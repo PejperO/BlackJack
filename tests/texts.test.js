@@ -10,7 +10,7 @@ import { DEVICES, screenOf } from './devices.js';
 /** Wszystkie teksty jako [ścieżka, tekst]. */
 const walk = (node, path = '') => (typeof node === 'string' ? [[path, node]] : Object.entries(node).flatMap(([key, next]) => walk(next, path ? `${path}.${key}` : key)));
 const params = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
-const sample = { sum: '16', up: '10', hit: '46', stand: '46', double: '46', split: '46', bust: '62', house: '42', best: 'DOUBLE', ins: '31', net: '1250', streak: '5', win: '21', n: '21', total: '1000', balance: '12 500' };
+const sample = { sum: '16', up: '10', bust: '62', house: '42', best: 'DOUBLE', book: 'STAND', rival: 'STAND', ins: '31', net: '1250', streak: '5', win: '21', n: '21', total: '1000', balance: '12 500' };
 const filled = (text) => text.replace(/\{(\w+)\}/g, (_, name) => sample[name] ?? '100');
 
 test('oba języki mają te same klucze, a dialogów jest dużo', () => {

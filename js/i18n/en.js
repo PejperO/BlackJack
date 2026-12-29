@@ -59,7 +59,7 @@ export const en = {
       stiff: [
         'It hurts, but *HIT*. He looks too strong.', 'Staring won\'t make it prettier. *HIT*.', '{bust}% to bust, standing is worse. *HIT*.', 'Grit your teeth and *HIT*.',
         '{sum} won\'t beat his {up}. *HIT*.', 'Worst hand in the world. *HIT* and pray.', 'Fear says stand. Maths says *HIT*.', 'Close your eyes, finger on *HIT*.',
-        'I\'d click *HIT*. I\'m scared too.', 'He\'s got 17 or better. Chase him: *HIT*.', '*HIT* {hit}%, *STAND* {stand}%. You can count.', '{sum}? Gross. *HIT*.',
+        'I\'d click *HIT*. I\'m scared too.', 'He\'s probably on 17 or better. Chase him: *HIT*.', '{win}% isn\'t much, but nothing beats it. *HIT*.', '{sum}? Gross. *HIT*.',
       ],
       twelve: ['Twelve is a trap. *HIT*, only tens bust you.', 'Just {bust}% to bust. *HIT*.', 'Tempted to stand? Not yet. *HIT*.', '12 against {up}? You draw. *HIT*.'],
       soft: [
@@ -76,7 +76,7 @@ export const en = {
       ],
       strong: [
         '*STAND* and smile wide.', '{sum}! Don\'t touch it, let it shine. *STAND*.', 'Leave it, it\'s beautiful. *STAND*.', 'Stand there looking dangerous. *STAND*.',
-        '*STAND*. I\'m already counting your coins.', 'Just stand and smell nice. *STAND*.', '{stand}% to win. *STAND*, obviously.', 'Hitting {sum} wakes the cat. *STAND*.', 'It won\'t get better. *STAND*.',
+        '*STAND*. I\'m already counting your coins.', 'Just stand and smell nice. *STAND*.', '{win}% to win. *STAND*, obviously.', 'Hitting {sum} wakes the cat. *STAND*.', 'It won\'t get better. *STAND*.',
       ],
       weak: [
         'Easy, *STAND*. Let the dealer sweat.', 'He\'s got {up}. That\'s trouble. *STAND*.', 'Dealer busts {house}% here. *STAND* and popcorn.', 'Your {sum} is weak, his {up} is worse. *STAND*.',
@@ -92,13 +92,18 @@ export const en = {
         'Tens are everywhere. *DOUBLE!*', 'Casinos hate this button. *DOUBLE!*', 'One card, twice the money. *DOUBLE!*', 'If not now, when? *DOUBLE!*', 'Maths is clapping. *DOUBLE!*',
       ],
       soft: ['An ace and a weak dealer? *DOUBLE!*', 'He has {up}, you have an ace. *DOUBLE!*', 'Few people know this one: *DOUBLE!*', 'The pros\' quiet secret: *DOUBLE!*'],
-      paradox: ['*HIT* wins a bit more often, *DOUBLE* pays twice.', 'Lower odds, bigger money. *DOUBLE!*', '{double}% to win, but for double. *DOUBLE!*'],
       fives: ['Two fives make 10, and 10 gets doubled. *DOUBLE!*', 'No SPLIT. Fives together, *DOUBLE!*'],
     },
     split: {
       aces: ['Two aces? *SPLIT!* Always. Even asleep.', 'You split aces even in a fire. *SPLIT!*', 'A pair of aces is two gifts. *SPLIT!*'],
       eights: ['16 is misery, two eights are hope. *SPLIT!*', 'Eights live apart. *SPLIT*.', 'Divorce the eights. No alimony. *SPLIT!*'],
       other: ['Split them, they\'re bad together. *SPLIT*.', 'Two hands, twice the fun. *SPLIT!*', 'He has {up}, so add a hand. *SPLIT!*', 'A pair against that dealer? *SPLIT!*'],
+    },
+    why: {
+      paid: ['*{rival}* wins more often, but *{best}* plays for two bets.', 'Lower odds, bigger money. *{best}!*', '{win}% to win, but for double. *{best}!*'],
+      push: ['Fewer wins, but a push saves your coins. *{best}*.', 'The percent is wins only. Add the pushes: *{best}*.', 'Fewer wins, but more pushes. *{best}*.', 'A push isn\'t a loss, so *{best}*.'],
+      risk: ['*{rival}* just doubles what you can lose. *{best}*.', 'More coins while he\'s ahead? Nope. *{best}*.', 'Tempted to *{rival}*? You pay twice. *{best}*.'],
+      cards: ['The chart says *{book}*, your cards disagree. *{best}*.', 'An exception to the chart. Love those. *{best}*.', 'Against the chart, but I did the maths: *{best}*.'],
     },
     close: ['Coin flip. The chart says *{best}*, so do I.', 'It hardly matters. I\'d go *{best}*.', 'Even the pros argue here. *{best}*.', 'Nearly even. Let it be *{best}*.'],
     doomed: ['No good move here. Least bad: *{best}*.', 'Even the cat can\'t save this. *{best}*.', 'Looks grim. *{best}* hurts the least.', 'The house is counting already. *{best}* and hope.', 'This will be hard. *{best}*.'],
@@ -155,7 +160,7 @@ export const en = {
     big: ['*+{net}!* Ooh, pizza is on you!', '*+{net}!* The dealer needs some air.'],
     insurance: {
       ask: [
-        'Using protection? *Where\'s the fun?*', 'Protection? *We live dangerously here.*', 'The house is offering. *Suspicious already.*', 'No protection, *more thrill*.', 'He has a ten {ins}% of the time, you need 33%. *Skip it.*',
+        'Using protection? *Where\'s the fun?*', 'Protection? *We live dangerously here.*', 'The house is offering. *Suspicious already.*', 'No protection, *more thrill*.', 'He has a ten {ins}% of the time, you need 34%. *Skip it.*',
         'When a casino helps, *hold your wallet*.', 'The premium eats the profit. *Classic insurance.*', 'Safe is what you are *at home*.',
       ],
       took: ['Fine, fine. *Want a helmet too?*', 'Pfft. *Safety first.*', 'Romance *just died*.'],

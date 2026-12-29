@@ -14,30 +14,32 @@ export const LABEL = { hit: 'HIT', stand: 'STAND', double: 'DOUBLE', split: 'SPL
 /** Rada: { topic, mood, params }. */
 export function hint(round, advice) {
   const { cards } = round.hand, { sum, soft } = total(cards), up = worth(round.up), weak = up >= 2 && up <= 6;
-  const { best, moves } = advice, can = (move) => move in moves;
+  const { best, book, moves } = advice, can = (move) => move in moves, shown = (move) => percent(moves[move].win);
   const pair = cards.length === 2 && worth(cards[0]) === worth(cards[1]) ? worth(cards[0]) : 0;
-  const second = Math.max(...Object.entries(moves).filter(([move]) => move !== best).map(([, m]) => m.ev));
+  const others = Object.keys(moves).filter((move) => move !== best), even = others.some((move) => Math.abs(moves[best].ev - moves[move].ev) < CLOSE);
+  // ruch, który na przycisku ma wyższy procent niż ten z koronką: Bolec tłumaczy wtedy, skąd ta różnica
+  const rival = others.filter((move) => shown(move) > shown(best)).sort((a, b) => moves[b].win - moves[a].win)[0];
+  const twice = (move) => move === 'double' || move === 'split';
   const params = {
-    sum, up: round.up.rank, best: LABEL[best], bust: percent(advice.bust), house: percent(advice.dealerBust),
-    ...Object.fromEntries(Object.entries(moves).map(([move, { win }]) => [move, percent(win)])),
+    sum, up: round.up.rank, best: LABEL[best], book: LABEL[book], rival: LABEL[rival], win: shown(best), bust: percent(advice.bust), house: percent(advice.dealerBust),
   };
   const topic = () => {
+    if (rival && twice(best)) return 'why.paid';
     if (best === 'split') return pair === 1 ? 'split.aces' : pair === 8 ? 'split.eights' : 'split.other';
+    if (best === 'double') return pair === 5 ? 'double.fives' : soft ? 'double.soft' : 'double.hard';
     if (pair === 10 && can('split')) return 'stand.tens';
-    if (best === 'double') {
-      if (pair === 5) return 'double.fives';
-      if (percent(moves.hit.win) > percent(moves.double.win)) return 'double.paradox';
-      return soft ? 'double.soft' : 'double.hard';
-    }
-    if (moves[best].win < 0.2) return 'doomed';
-    if (Math.abs(moves[best].ev - second) < CLOSE) return 'close';
+    if (best !== book) return 'why.cards';
+    if (even && rival) return 'close';
+    if (rival) return twice(rival) ? 'why.risk' : 'why.push';
+    if (moves[best].win < 0.24) return 'doomed';
+    if (even) return 'close';
     if (best === 'hit') {
       if (soft) return sum === 18 ? 'hit.soft18' : 'hit.soft';
       if (pair === 5) return 'hit.fives';
       return sum <= 11 ? 'hit.free' : sum === 12 && weak ? 'hit.twelve' : 'hit.stiff';
     }
     if (soft) return 'stand.soft';
-    return sum >= 19 ? 'stand.strong' : sum >= 17 ? 'stand.pat' : 'stand.weak';
+    return sum >= 19 && moves.stand.win >= 0.5 ? 'stand.strong' : sum >= 17 ? 'stand.pat' : 'stand.weak';
   };
   const name = topic(), mood = best === 'double' || best === 'split' ? 'happy' : name === 'doomed' || name === 'hit.stiff' ? 'sad' : name === 'close' ? 'wink' : 'smug';
   return { topic: name, mood, params };

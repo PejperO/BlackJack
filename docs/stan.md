@@ -20,7 +20,7 @@ Ostatnia aktualizacja: 2026-12-29
 - [x] zasady, uczciwa talia, dokładne szanse, strategia podstawowa, ocena ruchów, sesja i zapis
 - [x] styl v2: świece, mrok, krupier bez twarzy, znak PejperO na rewersach, kurtynie i w stopce
 - [x] stół dopasowany do telefonu: split do czterech rąk, double, ubezpieczenie, wznawianie przerwanej ręki
-- [x] Bolec z ponad 360 kwestiami w każdym języku, przełącznik PL/EN w menu
+- [x] Bolec z 401 kwestiami w każdym języku, przełącznik PL/EN w menu
 - [x] zdrapki: ratunkowa i za 21 rozdań
 - [x] podsumowanie z oceną, wykresem i przeglądem rąk
 - [x] samouczek w siedmiu scenach

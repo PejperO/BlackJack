@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Store, memory } from '../js/core/store.js';
-import { cameo, daytime, hint, menuQuip, money, summaryQuip, verdict, welcome } from '../js/game/coach.js';
-import { stackedDeck } from '../js/game/deck.js';
+import { cameo, daytime, hint, insuranceQuip, menuQuip, money, summaryQuip, verdict, welcome } from '../js/game/coach.js';
+import { cards, stackedDeck, worth } from '../js/game/deck.js';
 import { Seat } from '../js/game/seat.js';
+import { advise } from '../js/game/strategy.js';
 import { find, quip } from '../js/i18n/index.js';
 
 const always = () => 0, never = () => 0.999;
@@ -13,7 +14,11 @@ const says = (text) => { const seat = seatWith(text); return hint(seat.round, se
 const after = (text, moves, data) => { const seat = seatWith(text, data); for (const move of moves) seat.act(move); return seat; };
 
 test('rada pasuje do sytuacji', () => {
-  assert.equal(says('10♠ 10♥ 6♦ 9♦'), 'hit.stiff');
+  assert.equal(says('10♠ 10♥ 2♦ 9♦'), 'hit.stiff');
+  assert.equal(says('10♠ 10♥ 6♦ 9♦'), 'why.push');
+  assert.equal(says('7♠ 9♥ 7♦ 8♦'), 'why.risk');
+  assert.equal(says('5♠ 5♥ 3♦ 9♦'), 'why.paid');
+  assert.equal(says('10♠ 10♥ 7♦ 8♦'), 'doomed');
   assert.equal(says('10♠ 6♥ 6♦ 9♦'), 'stand.weak');
   assert.equal(says('10♠ 4♥ 2♦ 9♦'), 'close');
   assert.equal(says('10♠ 2♥ 2♦ 9♦'), 'hit.twelve');
@@ -26,10 +31,47 @@ test('rada pasuje do sytuacji', () => {
   assert.equal(says('A♠ 9♥ 9♦ 9♣'), 'stand.soft');
   assert.equal(says('K♠ 6♥ Q♦ 9♦'), 'stand.tens');
   assert.equal(says('10♠ 6♥ 9♦ 9♣'), 'stand.strong');
-  assert.equal(says('10♠ 8♥ 7♦ 9♦'), 'stand.pat');
+  assert.equal(says('10♠ 6♥ 7♦ 9♦'), 'stand.pat');
+  assert.equal(says('10♠ 10♥ 9♦ 9♣'), 'stand.pat');
   assert.equal(says('A♠ 8♥ A♦ 9♦'), 'split.aces');
   assert.equal(says('8♠ 10♥ 8♦ 9♦'), 'split.eights');
-  assert.equal(says('9♠ 6♥ 9♦ 9♣'), 'split.other');
+  assert.equal(says('9♠ 5♥ 9♦ 9♣'), 'split.other');
+  assert.equal(says('9♠ 6♥ 9♦ 9♣'), 'why.paid');
+});
+
+test('to, co Bolec mówi o szansach, zgadza się z rachunkiem', () => {
+  const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10'], pairs = RANKS.flatMap((a, i) => RANKS.slice(i).map((b) => `${a}♠ ${b}♥`));
+  const longer = ['4♠ 5♥ 7♦', '5♠ 5♥ 6♦', '4♠ 4♥ 4♦', '2♠ 4♥ 10♦', 'A♠ 5♥ 10♦', '3♠ 9♥ 8♦', 'A♠ 2♥ 5♦', '6♠ 5♥ 7♦'], heard = new Set();
+  for (const text of [...pairs, ...longer]) {
+    const hand = cards(text), fresh = hand.length === 2, split = fresh && worth(hand[0]) === worth(hand[1]);
+    assert.ok(insuranceQuip(hand).params.ins < 34, `${text}: ubezpieczenie nigdy się nie opłaca`);
+    for (const up of RANKS) {
+      const [dealer] = cards(`${up}♣`), advice = advise({ cards: hand, dealer, can: { double: fresh, split } });
+      const { topic, params } = hint({ hand: { cards: hand }, up: dealer }, advice), { best, book, moves } = advice, note = `${text} na ${up}: ${topic}`;
+      const shown = (move) => Math.round(moves[move].win * 100), higher = Object.keys(moves).filter((move) => shown(move) > shown(best)).sort((a, b) => moves[b].win - moves[a].win);
+      const rival = moves[higher[0]], weak = worth(dealer) >= 2 && worth(dealer) <= 6;
+      heard.add(topic);
+      if (rival) assert.match(topic, /^(why|close)/, `${note}: koronka przy niższym procencie bez wyjaśnienia`);
+      if (topic === 'why.paid') assert.ok(/double|split/.test(best) && moves[best].ev > 0 && params.rival === higher[0].toUpperCase(), note);
+      if (topic === 'why.push') assert.ok(moves[best].push > rival.push && moves[best].ev > rival.ev, note);
+      if (topic === 'why.risk') assert.ok(/double|split/.test(higher[0]) && moves[best].ev < 0 && moves[best].ev > rival.ev, note);
+      if (topic === 'why.cards') assert.ok(book !== best && params.book === book.toUpperCase(), note);
+      else assert.equal(book, best, `${note}: tabela mówi co innego`);
+      if (topic === 'stand.weak') assert.ok(weak, note);
+      if (topic === 'hit.stiff') assert.ok(!weak, note);
+      if (topic === 'stand.strong') assert.ok(moves.stand.win >= 0.5, note);
+      if (topic.startsWith('double')) assert.ok(moves.double.ev > 0, note);
+    }
+  }
+  for (const topic of ['paid', 'push', 'risk', 'cards']) assert.ok(heard.has(`why.${topic}`), topic);
+});
+
+test('granie z tabeli nigdy nie jest błędem', () => {
+  const seat = seatWith('4♠ 10♥ 5♦ 7♣ 7♦ 2♣', {});
+  seat.act('hit');
+  assert.deepEqual([seat.advice.best, seat.advice.book], ['stand', 'hit'], 'szesnastka z małych kart: rachunek mówi co innego niż tabela');
+  seat.act('hit');
+  assert.ok(seat.notes.every(({ grade, loss }) => grade === 'good' && loss === 0));
 });
 
 test('Bolec ma teksty na każdy temat, który może wybrać', () => {

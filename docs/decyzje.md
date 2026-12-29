@@ -43,6 +43,11 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   a wynik jest co do ułamka procenta, więc Bolec nigdy nie kłamie.
 - **Ocena ruchu po utraconej wartości, nie po tabeli.** Ruch wbrew tabeli, który kosztuje grosze, to drobiazg (`slip`), a nie
   wpadka (`blunder`). Progi są w `strategy.js`.
+- **Procent na przycisku to szansa na wygraną, a remis nie jest wygraną.** Dlatego w około 14% rozdań koronka stoi przy ruchu
+  z niższym procentem: częściej remisuje, gra o dwie stawki albo nie dokłada monet do przegranej. Bolec mówi wtedy, skąd ta
+  różnica (tematy `why` w i18n), a test w `coach.test.js` pilnuje, żeby jego wyjaśnienie zgadzało się z rachunkiem.
+- **Granie z tabeli nigdy nie jest błędem.** Przy rękach z trzech i więcej kart rachunek czasem wskazuje inny ruch niż tabela
+  (głównie 16 z małych kart na dziesiątkę). Szkółka go podpowiada, ale kto zagra po książkowemu, nie traci oceny.
 - **Zasady dobrane tak, żeby gra była na zero.** Jedna talia, krupier stoi na każdym 17, double na dowolne dwie karty i po
   splicie: przewaga gracza to około +0,17%. Bezbłędna gra nie traci monet, więc w podsumowaniu „cena błędów" mówi prawdę.
 - **Zdrapki od Bolca** (ze Scritchy Scratchy): jedna za każde 21 rozdań i jedna ratunkowa, gdy skończą się monety. Zawsze coś
