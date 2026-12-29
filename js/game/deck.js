@@ -1,0 +1,51 @@
+/* Talia 52 kart i uczciwe tasowanie. */
+
+export const SUITS = ['spade', 'heart', 'diamond', 'club'];
+export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+const pool = new Uint32Array(64);
+let used = pool.length;
+
+/** Liczba całkowita od 0 do n - 1 z generatora kryptograficznego. Reszta z dzielenia nie faworyzuje żadnej karty. */
+export function secure(n) {
+  const limit = Math.floor(2 ** 32 / n) * n;
+  for (;;) {
+    if (used === pool.length) { crypto.getRandomValues(pool); used = 0; }
+    const value = pool[used++];
+    if (value < limit) return value % n;
+  }
+}
+
+/** Świeża talia potasowana algorytmem Fishera-Yatesa. Karty schodzą z końca tablicy. */
+export function freshDeck(random = secure) {
+  const deck = SUITS.flatMap((suit) => RANKS.map((rank) => ({ rank, suit })));
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = random(i + 1);
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+/** Wartość do liczenia: as to 1, figury i dziesiątka to 10. */
+export const worth = ({ rank }) => (rank === 'A' ? 1 : 'JQK'.includes(rank) ? 10 : Number(rank));
+
+/** Suma ręki. soft: as liczy się teraz jako 11. */
+export function total(cards) {
+  let sum = 0, ace = false;
+  for (const card of cards) { sum += worth(card); ace ||= card.rank === 'A'; }
+  return ace && sum <= 11 ? { sum: sum + 10, soft: true } : { sum, soft: false };
+}
+
+const SIGNS = { '♠': 'spade', '♥': 'heart', '♦': 'diamond', '♣': 'club' };
+const SHORT = Object.fromEntries(Object.entries(SIGNS).map(([sign, suit]) => [suit, sign]));
+
+/** Karty z zapisu "A♠ 10♥ K♦": do samouczka i testów. */
+export const cards = (text) => text.trim().split(/\s+/).filter(Boolean).map((item) => ({ rank: item.slice(0, -1), suit: SIGNS[item.at(-1)] }));
+export const spell = (list) => list.map(({ rank, suit }) => rank + SHORT[suit]).join(' ');
+
+/** Potasowana talia, w której najpierw wyjdą podane karty. Tylko dla samouczka i testów. */
+export function stackedDeck(text, random = secure) {
+  const first = cards(text), taken = new Set(first.map((card) => card.rank + card.suit));
+  if (taken.size !== first.length) throw new Error(`Powtórzona karta: ${text}`);
+  return [...freshDeck(random).filter((card) => !taken.has(card.rank + card.suit)), ...first.reverse()];
+}

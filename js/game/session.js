@@ -1,0 +1,50 @@
+/* Sesja przy stole: historia rąk, ocena gry i rachunek, ile było w tym umiejętności, a ile szczęścia. */
+
+/** Przewaga gracza przy bezbłędnej grze według naszych zasad, w stawkach na rozdanie. */
+export const EDGE = 0.0018;
+const KEEP = 120; // tyle ostatnich rąk da się przejrzeć
+
+const EMPTY = { count: 0, decisions: 0, right: 0, slips: 0, blunders: 0, cost: 0, wagered: 0, net: 0, streak: 0, best: 0, wins: 0, losses: 0, pushes: 0, naturals: 0 };
+
+export class Session {
+  constructor(saved = {}) { Object.assign(this, EMPTY, { hands: [], curve: [0] }, structuredClone(saved)); }
+
+  /** Dopisuje zakończone rozdanie: { bet, net, hands, dealer, notes }. */
+  add(record) {
+    this.count++;
+    this.net += record.net;
+    this.wagered += record.bet;
+    this.best = Math.max(this.best, record.net);
+    if (record.net > 0) { this.wins++; this.streak = Math.max(0, this.streak) + 1; }
+    else if (record.net < 0) { this.losses++; this.streak = Math.min(0, this.streak) - 1; }
+    else this.pushes++;
+    if (record.hands[0].result === 'blackjack') this.naturals++;
+    for (const note of record.notes) {
+      this.decisions++;
+      this.cost += note.loss * record.bet;
+      if (note.grade === 'good') this.right++;
+      else if (note.grade === 'slip') this.slips++;
+      else this.blunders++;
+    }
+    this.hands.push(record);
+    if (this.hands.length > KEEP) this.hands.shift();
+    this.curve.push(this.net);
+    if (this.curve.length > 400) this.curve = this.curve.filter((_, i) => i % 2 === 0 || i === this.curve.length - 1);
+  }
+
+  get accuracy() { return this.decisions ? this.right / this.decisions : 1; }
+
+  /** Ile średnio wyszłoby z taką grą. Reszta wyniku to szczęście albo pech. */
+  get expected() { return this.wagered * EDGE - this.cost; }
+
+  get luck() { return this.net - this.expected; }
+
+  /** Ocena od S do E. Liczy się trafność, a grube błędy bolą podwójnie. */
+  get grade() {
+    if (this.decisions < 5) return null;
+    const points = this.accuracy - (this.blunders / this.decisions) * 0.5;
+    return points >= 0.97 ? 'S' : points >= 0.9 ? 'A' : points >= 0.8 ? 'B' : points >= 0.67 ? 'C' : points >= 0.5 ? 'D' : 'E';
+  }
+
+  get mistakes() { return this.hands.filter((record) => record.notes.some((note) => note.grade !== 'good')); }
+}
