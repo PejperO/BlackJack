@@ -4,7 +4,7 @@ body { position: fixed; inset: 0; font: 14px/1.4 system-ui, sans-serif; user-sel
 #game { position: absolute; inset: 0; overflow: hidden; }
 #screen { position: absolute; image-rendering: pixelated; touch-action: none; }
 #controls { position: absolute; }
-#controls > * { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+#controls > * { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }
 /* dotknięcie wyłączonego przycisku trafia w stół, czyli popędza karty */
 #controls > :disabled { pointer-events: none; }
 #controls > :focus-visible { outline: 3px solid #fff2bd; outline-offset: 1px; }

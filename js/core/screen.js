@@ -5,7 +5,7 @@ import { RGB } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
 
 /** Najmniejszy obszar, w którym układ się mieści. Od niego zależy, jak duży może być piksel. */
-export const MIN = { portrait: [180, 276], landscape: [384, 212] };
+const MIN = { portrait: [180, 276], landscape: [384, 212] };
 
 /** Rozmiar siatki dla ekranu o podanej liczbie pikseli. */
 export function grid(dw, dh) {
@@ -21,17 +21,16 @@ export class Screen {
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.colors = new Uint32Array(256);
     RGB.forEach(([r, g, b], i) => { this.colors[i] = (255 << 24 | b << 16 | g << 8 | r) >>> 0; });
-    this.listeners = [];
     // wcięcia na notch i pasek domowy telefonu: gra rysuje tło pod nimi, ale nie kładzie tam przycisków
     this.probe = document.createElement('i');
-    this.probe.style.cssText = 'position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-    canvas.parentElement.append(this.probe);
-    new ResizeObserver(() => this.fit()).observe(canvas.parentElement);
+    this.probe.style.cssText = 'position:absolute;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    canvas.parentElement.prepend(this.probe);
+    // po obrocie telefonu wcięcia potrafią zmienić się później niż rozmiar, dlatego patrzymy też na nie
+    const observer = new ResizeObserver(() => this.fit());
+    for (const el of [canvas.parentElement, this.probe]) observer.observe(el);
     addEventListener('resize', () => this.fit());
     this.fit();
   }
-
-  onResize(listener) { this.listeners.push(listener); }
 
   fit() {
     const box = this.canvas.parentElement, dpr = window.devicePixelRatio || 1;
@@ -53,7 +52,6 @@ export class Screen {
     const x = `${-Math.floor((w * pixel - dw) / 2) / dpr}px`, y = `${-Math.floor((h * pixel - dh) / 2) / dpr}px`;
     Object.assign(this.canvas.style, { width: `${w * unit}px`, height: `${h * unit}px`, left: x, top: y });
     Object.assign(this.controls.style, { left: x, top: y });
-    for (const listener of this.listeners) listener();
   }
 
   /** Pokazuje powierzchnię; dx, dy to wstrząs ekranu. */
