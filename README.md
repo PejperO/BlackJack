@@ -53,6 +53,13 @@ Tests need no browser either: they press the buttons of real scenes, frame by fr
 node --test
 ```
 
+A second check plays the game in headless Chrome and in WebKit, the engine behind Safari. It covers what Node cannot see:
+touch, sound, the back button, rotation and offline play. The WebKit half needs a Mac with the Xcode command line tools.
+
+```bash
+node tools/browser/check.mjs
+```
+
 ## How it is made
 
 Plain HTML, CSS and JavaScript modules with no dependencies. The game itself has no picture or sound files:

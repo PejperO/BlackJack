@@ -69,7 +69,7 @@ async function table(deck, moves, seconds, { school = false, device = PHONE, ...
 /** Klatka z chwili, gdy na środku stoi BLACKJACK. */
 async function natural(options) {
   const stage = await table('A♠ 9♥ K♦ 7♣', [], 0, options);
-  await stage.until(({ banner }) => banner?.age > 0.75);
+  await stage.until(({ banner }) => banner?.age > 0.85);
   return stage;
 }
 
