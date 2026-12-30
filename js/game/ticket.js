@@ -10,20 +10,23 @@ const RESCUE = {
   100: [[10, 10, 5], [15, 5, 5], [30, 20, 2], [40, 10, 2], [25, 25, 2], [5, 5, 10]],
 };
 /**
- * [wartość, waga]. Zwykła zdrapka daje od 200 do 6000 monet, średnio 561. Tyle przez 21 rozdań zabiera stół komuś, kto gra na
- * czuja i zawsze za 500, więc przy każdej niższej stawce portfel z czasem rośnie, a karty mogą zostać uczciwe (tools/economy.mjs).
+ * [wartość, waga]. Zwykła zdrapka bez żadnej odznaki daje od 240 do 6000 monet, średnio 622. To więcej, niż przez 21 rozdań zabiera
+ * stół komuś, kto gra na czuja i zawsze za 500, więc portfel z czasem rośnie, a karty mogą zostać uczciwe (tools/economy.mjs).
  */
-const COINS = [[50, 35], [80, 29], [100, 18], [150, 12], [300, 6]];
-const TIMES = [[2, 56], [3, 28], [5, 12], [10, 4]];
+const COINS = [[60, 34], [80, 28], [100, 20], [150, 12], [300, 6]];
+const TIMES = [[2, 50], [3, 30], [5, 15], [10, 5]];
+/** O tyle każda odznaka z teczki powiększa zwykłą zdrapkę. */
+export const BOOST = 0.05;
 
 function pick(table, random) {
   let at = random(table.reduce((sum, [, weight]) => sum + weight, 0));
   return table.find(([, weight]) => (at -= weight) < 0)[0];
 }
 
-/** kind: 'rescue' albo 'bonus', fallen: które to już dziś bankructwo, licząc od zera. */
-export function ticket(kind, fallen = 0, random = secure) {
-  const list = RESCUE[HELP[Math.min(fallen, HELP.length - 1)]];
-  const [a, b, times] = kind === 'rescue' ? list[random(list.length)] : [pick(COINS, random), pick(COINS, random), pick(TIMES, random)];
-  return { kind, fields: [a, b, times], total: (a + b) * times };
+/** kind: 'rescue' albo 'bonus', fallen: które to już dziś bankructwo, licząc od zera, badges: ile gracz ma odznak. extra: o ile procent większa. */
+export function ticket(kind, { fallen = 0, badges = 0, random = secure } = {}) {
+  const extra = kind === 'bonus' ? Math.round(badges * BOOST * 100) : 0, list = RESCUE[HELP[Math.min(fallen, HELP.length - 1)]];
+  const coin = () => Math.round((pick(COINS, random) * (1 + extra / 100)) / 10) * 10;
+  const [a, b, times] = kind === 'rescue' ? list[random(list.length)] : [coin(), coin(), pick(TIMES, random)];
+  return { kind, fields: [a, b, times], total: (a + b) * times, extra };
 }

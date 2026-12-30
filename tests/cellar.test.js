@@ -6,7 +6,7 @@ import { Store, memory } from '../js/core/store.js';
 import { CellarSeat, admits } from '../js/game/cellar.js';
 import { brief, money } from '../js/game/coach.js';
 import { stackedDeck } from '../js/game/deck.js';
-import { BADGES, EXTRA, today } from '../js/game/ledger.js';
+import { EXTRA, today } from '../js/game/ledger.js';
 import { Seat, TICKET_EVERY } from '../js/game/seat.js';
 import { find, setLanguage } from '../js/i18n/index.js';
 import { Cellar } from '../js/scenes/cellar.js';
@@ -155,11 +155,4 @@ test('zawrotne kwoty mieszczą się na ekranie, w obu językach', async () => {
     assert.equal(stage.scene.tray.length, 4);
   }
   setLanguage('pl');
-});
-
-test('odznaka spoza listy pokazuje się w teczce dopiero, gdy jest zdobyta', () => {
-  const { up } = seats();
-  assert.deepEqual([BADGES.includes(EXTRA), up.ledger.listed.includes(EXTRA)], [false, false]);
-  up.ledger.earn(EXTRA);
-  assert.deepEqual(up.ledger.listed, [...BADGES, EXTRA]);
 });

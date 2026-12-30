@@ -3,6 +3,21 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.5.0 (30 December 2026)
+
+### New
+
+- Four full rows of badges, 24 in all: for hands won after a double, for a hundred right moves in a row, for a thousand and
+  one hands and more. One of them keeps quiet about what it is for.
+
+### Changed
+
+- The wallet now grows faster the longer you play. Every badge pays 500 coins once, also the ones you already have, and
+  makes every scratch card for 21 hands 5% bigger. An average card is worth 622 coins without a single badge and 1,375 with
+  all of them. Until now it was always 561.
+- Small scratch cards are not as small as they used to be, so fewer evenings end below where they started. The cards, the
+  odds and the prices in the shop are the same as before.
+
 ## 1.4.0 (30 December 2026)
 
 ### Changed

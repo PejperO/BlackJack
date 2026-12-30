@@ -11,8 +11,10 @@ import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { VERSION } from '../core/version.js';
 import { brief, money, signed } from '../game/coach.js';
-import { BADGES, EXTRA, GOALS, SAMPLE } from '../game/ledger.js';
+import { ALL, BADGES, EXTRA, GOALS, SAMPLE } from '../game/ledger.js';
+import { PREMIUM } from '../game/seat.js';
 import { DEALER, SHEET, decode } from '../game/strategy.js';
+import { BOOST } from '../game/ticket.js';
 import { dayName, fill, find, forgetLines, t } from '../i18n/index.js';
 import { DARKER } from '../gfx/palette.js';
 import { Surface } from '../gfx/surface.js';
@@ -116,28 +118,34 @@ export class Folder extends Papers {
   }
 
   badges(w) {
-    const { ledger: { badges, listed }, chosen } = this, pitch = Math.floor((w - 12) / ROW), rows = Math.ceil(listed.length / ROW), foot = 21 + rows * 28 + 3;
-    const s = new Surface(w, foot + 33), [name, how] = find(`badges.${chosen}`), progress = this.progress(chosen), day = badges[chosen];
-    this.header(s, 'folder.badges', `${Object.keys(badges).length}/${listed.length}`);
-    const spots = listed.map((id, i) => {
-      const row = Math.floor(i / ROW), left = (w - pitch * Math.min(ROW, listed.length - row * ROW)) / 2, x = Math.round(left) + (i % ROW) * pitch + Math.floor((pitch - 25) / 2), y = 21 + row * 28;
+    const { ledger: { badges, earned }, chosen } = this, pitch = Math.floor((w - 12) / ROW), left = Math.round((w - pitch * ROW) / 2) + Math.floor((pitch - 25) / 2), foot = 21 + (ALL.length / ROW) * 28 + 3;
+    const [name, how] = this.badge(chosen), progress = this.progress(chosen), day = badges[chosen];
+    const gain = small7.wrap(t('folder.premium', { sum: PREMIUM, extra: BOOST * 100, now: Math.round(earned * BOOST * 100) }), w - 18), s = new Surface(w, foot + 36 + gain.length * 10);
+    this.header(s, 'folder.badges', `${earned}/${ALL.length}`);
+    const spots = ALL.map((id, i) => {
+      const x = left + (i % ROW) * pitch, y = 21 + Math.floor(i / ROW) * 28;
       s.blit(medal(id, Boolean(badges[id])), x, y);
       if (id === chosen) for (const [cx, cy, dx, dy] of [[-1, -1, 1, 1], [25, -1, -1, 1], [-1, 25, 1, -1], [25, 25, -1, -1]]) s.rect(Math.min(x + cx, x + cx + dx * 4), y + cy, 5, 1, 'r3').rect(x + cx, Math.min(y + cy, y + cy + dy * 4), 1, 5, 'r3');
-      return { id: `badge-${id}`, box: [x - 1, y - 1, Math.min(27, pitch), 27], label: this.describe(id), act: () => this.choose(id), paint: (screen, [left, top], state) => this.shine(screen, left, top, id, state) };
+      return { id: `badge-${id}`, box: [x - 1, y - 1, Math.min(27, pitch), 27], label: this.describe(id), act: () => this.choose(id), paint: (screen, [at, top], state) => this.shine(screen, at, top, id, state) };
     });
     small7.draw(s, name, 9, foot, day ? 'r3' : 'n2');
     const note = day ? dayName(day) : progress ? progress.map(money).join('/') : '';
     small7.draw(s, note, w - 9 - small7.measure(note), foot, 'i0');
-    this.text(s, small7.wrap(this.how(chosen, how), w - 18), 9, foot + 12, 'n3');
+    this.text(s, small7.wrap(how, w - 18), 9, foot + 12, 'n3');
+    this.text(s, gain, 9, foot + 35, 'i0');
     return { art: s, spots };
   }
 
-  how(id, text) { return fill(text, { n: id === 'miracle' ? GOALS[id] * 100 : money(GOALS[id] || 0) }); }
+  /** [nazwa, za co]. Ostatnia odznaka zdradza się dopiero temu, kto ją ma. */
+  badge(id) {
+    const [name, how] = find(id === EXTRA && !this.ledger.badges[id] ? 'folder.secret' : `badges.${id}`);
+    return [name, fill(how, { n: id === 'miracle' ? GOALS[id] * 100 : money(GOALS[id] || 0) })];
+  }
 
   /** Odznaka słowami, dla czytnika ekranu. */
   describe(id) {
-    const [name, how] = find(`badges.${id}`), day = this.ledger.badges[id];
-    return `${name}. ${this.how(id, how)} ${day ? dayName(day) : t('folder.lockedLabel')}`;
+    const [name, how] = this.badge(id), day = this.ledger.badges[id];
+    return `${name}. ${how} ${day ? dayName(day) : t('folder.lockedLabel')}`;
   }
 
   choose(id) {
@@ -249,8 +257,8 @@ export class Folder extends Papers {
 
   /** Dla czytnika ekranu. */
   get spoken() {
-    const { ledger: { hands, badges, listed, grade }, chosen, joker } = this;
-    return [`${this.title}. ${t('summary.hands')}: ${hands}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('folder.badges')}: ${Object.keys(badges).length}/${listed.length}. ${this.describe(chosen)}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
+    const { ledger: { hands, earned, grade }, chosen, joker } = this;
+    return [`${this.title}. ${t('summary.hands')}: ${hands}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('folder.badges')}: ${earned}/${ALL.length}. ${this.describe(chosen)}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
   }
 
   drawHead(s, x, y, clip) {

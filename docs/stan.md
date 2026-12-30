@@ -2,7 +2,7 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 1.4.0 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
+**Wersja 1.5.0 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
 GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia do grających: najpierw testy, potem push.
 
 ## Następny krok
@@ -19,12 +19,12 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - [x] telefon trzyma pion także na boku, a składane telefony mają dobre proporcje złożone i rozłożone
 - [x] Bolec, płasko rysowany blondyn, z ponad tysiącem kwestii w każdym języku, pamięta między wizytami, co już mówił; przełącznik PL/EN w menu
 - [x] zdrapki: za 21 rozdań, odkładane w stos, i ratunkowe, każda następna tego samego dnia mniejsza
-- [x] ekonomia: portfel z czasem rośnie przy każdej stawce, a karty zostają uczciwe (`tools/economy.mjs`)
+- [x] ekonomia: portfel rośnie przy każdej stawce i tym szybciej, im więcej odznak, a karty zostają uczciwe (`tools/economy.mjs`)
 - [x] karta stałego gościa: bonus przy pierwszym siadaniu każdego dnia, bez kary za przerwę
 - [x] ściąga ze strategią podstawową w Szkółce, otwierana w każdej chwili
 - [x] podsumowanie z oceną, wykresem i przeglądem rąk
 - [x] sklepik Bolca: sukna, rewersy, futra kotki i stroje za monety, przymierzane na prawdziwym stole
-- [x] teczka gracza: bilans od pierwszej ręki, dwanaście odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
+- [x] teczka gracza: bilans od pierwszej ręki, cztery pełne rzędy odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
 - [x] samouczek w siedmiu scenach
 - [x] dźwięki, muzyka zależna od miejsca i passy, poziomy zmierzone
 - [x] praca bez sieci, aktualizacja przy powrocie do menu, ikony i zrzuty do instalacji, obrazek do udostępniania

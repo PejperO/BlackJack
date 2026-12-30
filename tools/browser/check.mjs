@@ -9,7 +9,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PRIZES } from '../../js/game/seat.js';
+import { PREMIUM, PRIZES } from '../../js/game/seat.js';
 import { Chrome } from './chrome.mjs';
 import { sleep } from './page.mjs';
 import { Safari } from './safari.mjs';
@@ -17,6 +17,8 @@ import { Safari } from './safari.mjs';
 const TABLE = 'dev.scenes.table';
 /** Karta stałego gościa na dziś podbita, więc nie kładzie się na stole w środku sprawdzania. */
 const STAMPED = 'dev.game.seat.ledger.sign()';
+/** Odznaki ogłoszone, a premie za nie policzone w portfelu. */
+const HONOURED = `!${TABLE}.prize && !dev.game.seat.ledger.unpaid && ${TABLE}.shown === dev.game.seat.balance`;
 const args = process.argv.slice(2), at = args.indexOf('--shots'), shots = at < 0 ? null : resolve(args.splice(at, 2)[1]);
 if (shots) mkdirSync(shots, { recursive: true });
 
@@ -73,7 +75,8 @@ async function thumbs({ page, url, ok }) {
 async function table({ page, url, ok, shot }) {
   await page.open(`${url}?go=school&lang=pl&balance=1000&bet=50&played=18`);
   await page.eval("dev.next('8♠ 6♥ 8♦ 10♦ 3♥ K♣ 10♥ 9♠ 5♣', '10♠ A♥ 9♦ 7♣', 'A♠ 9♥ K♦ 7♣')");
-  const balance = () => page.eval('dev.game.seat.balance'), purse = 1000 + PRIZES[0];
+  const balance = () => page.eval('dev.game.seat.balance');
+  let purse = 1000 + PRIZES[0];
   await sleep(700);
   await shot('karta gościa');
   await page.press('visit');
@@ -84,18 +87,23 @@ async function table({ page, url, ok, shot }) {
   await page.press('double');
   await page.press('hit');
   await page.settled();
-  ok('split, double i hit', await balance() === purse - 50);
+  await page.until(HONOURED);
+  purse += PREMIUM - 50; // dobieranie do 18 kończy się odznaką z palcem
+  ok('split, double i hit', await balance() === purse);
   await page.press('deal');
   await page.press('decline');
   await page.press('stand');
   await page.settled();
+  purse += 50;
   ok('bez ubezpieczenia, wygrana', await balance() === purse);
   await page.press('deal');
   await page.until(`${TABLE}.banner?.name === 'natural' || ${TABLE}.phase === 'bet'`);
   await sleep(900);
   await shot('blackjack');
   await page.settled();
-  ok('blackjack płaci 3 do 2', await balance() === purse + 75);
+  await page.until(HONOURED);
+  purse += 75 + PREMIUM;
+  ok('blackjack płaci 3 do 2, a pierwszy to też odznaka z premią', await balance() === purse);
   await page.press('ticket');
   await sleep(700);
   const fields = await page.eval(`(() => { const { x, y, fields } = ${TABLE}.paper, u = dev.screen.unit, box = dev.screen.canvas.getBoundingClientRect(); return fields.map(([fx, fy, w, h]) => [box.x + (x + fx) * u, box.y + (y + fy) * u, w * u, h * u]); })()`);
@@ -105,7 +113,7 @@ async function table({ page, url, ok, shot }) {
   const prize = await page.eval(`${TABLE}.paper.ticket.total`);
   await page.press('take');
   await page.until(`!${TABLE}.paper`);
-  ok('zdrapka zdrapana i wypłacona', await balance() === purse + 75 + prize);
+  ok('zdrapka zdrapana i wypłacona', await balance() === purse + prize);
 }
 
 /** Środek pola ściągi na ekranie. */
@@ -276,7 +284,8 @@ async function rotation({ page, url, ok, shot }) {
   ok('rozłożony wolno obracać', await page.eval('dev.screen.turn') === 0);
   for (let i = 0; i < 3; i++) await page.press('stand');
   await page.settled();
-  ok('licznik zgadza się z portfelem', await page.eval(`${TABLE}.shown === dev.game.seat.balance`));
+  await page.until(HONOURED);
+  ok('licznik zgadza się z portfelem', true);
 }
 
 async function keyboard({ page, url, ok, shot }) {
@@ -304,8 +313,8 @@ async function keyboard({ page, url, ok, shot }) {
   await page.until(`!${TABLE}.sheet`);
   ok('Escape chowa ściągę, a nie stół', await page.eval('dev.now()') === 'table');
   await page.key('h');
-  await page.until(`${TABLE}.phase === 'bet' && !${TABLE}.clock.busy`);
-  ok('H dobiera na 21', await page.eval('dev.game.seat.balance') === 1080);
+  await page.until(`${TABLE}.phase === 'bet' && !${TABLE}.clock.busy && ${HONOURED}`);
+  ok('H dobiera na 21, a taki cud to odznaka', await page.eval('dev.game.seat.balance') === 1080 + PREMIUM);
   await page.key('q');
   await page.scene('summary');
   await page.key('Escape');

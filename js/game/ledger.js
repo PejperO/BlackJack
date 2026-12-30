@@ -6,13 +6,21 @@ import { cards, total } from './deck.js';
 import { rate } from './session.js';
 import { DISGRACE } from './strategy.js';
 
-/** Odznaki w kolejności z teczki. */
-export const BADGES = ['course', 'natural', 'cat', 'finger', 'streak', 'book', 'miracle', 'pair', 'regular', 'guest', 'comeback', 'rich'];
-/** Ta pokazuje się w teczce dopiero, gdy ktoś ją ma. */
+/** Odznaki w kolejności z teczki, po sześć w rzędzie: na początek, z kart, za głowę, za wytrwałość. */
+export const BADGES = [
+  'course', 'natural', 'cat', 'buyer', 'scratch', 'bare',
+  'streak', 'pair', 'double', 'five', 'jack', 'miracle',
+  'book', 'top', 'flawless', 'finger', 'comeback', 'quad',
+  'guest', 'regular', 'thousand', 'rich', 'collector',
+];
+/** Ostatnie miejsce w ostatnim rzędzie. Leży zakryte, dopóki ktoś tej odznaki nie zdobędzie. */
 export const EXTRA = 'cellar';
-const KNOWN = [...BADGES, EXTRA];
+export const ALL = [...BADGES, EXTRA];
 /** Progi odznak. guest to zarazem liczba pól na karcie stałego gościa. */
-export const GOALS = { cat: 21, streak: 5, book: 21, miracle: 0.2, regular: 100, guest: 7, comeback: 2000, rich: 10000 };
+export const GOALS = {
+  cat: 21, scratch: 10, bare: 10, streak: 5, double: 10, five: 5, miracle: 0.2, book: 21, top: 21, flawless: 100, comeback: 2000, quad: 4,
+  guest: 7, regular: 100, thousand: 1001, rich: 10000,
+};
 /** Blackjack z dwóch pierwszych kart: 2 · (24/312) · (96/311). */
 const NATURAL = 4608 / 97032;
 /** Od tylu rozdań porównanie z teorią ma sens. */
@@ -31,7 +39,7 @@ const POINTS = 120;
 
 const COUNTS = [
   'hands', 'wins', 'pushes', 'losses', 'naturals', 'houses', 'decisions', 'right', 'blunders', 'best', 'run', 'streak', 'clean', 'pets',
-  'broken', 'brokenDue', 'brokenVar', 'landed', 'landedDue', 'landedVar', 'visits', 'falls',
+  'broken', 'brokenDue', 'brokenVar', 'landed', 'landedDue', 'landedVar', 'visits', 'falls', 'scratched', 'refused', 'doubled', 'paid',
 ];
 
 /** Dzień z zegara gracza, np. '2026-12-29'. */
@@ -54,8 +62,9 @@ export class Ledger {
     // wykres zysku: punkt co tyle rozdań, ile mówi every
     const drawn = Array.isArray(saved.curve) && saved.curve.length && saved.curve.every(Number.isFinite) && saved.every >= 1;
     Object.assign(this, drawn ? { curve: saved.curve, every: saved.every } : { curve: [0], every: 1 });
-    this.badges = Object.fromEntries(KNOWN.filter((id) => isDay(saved.badges?.[id])).map((id) => [id, saved.badges[id]]));
-    this.unseen = KNOWN.filter((id) => this.badges[id] && [saved.unseen].flat().includes(id));
+    this.badges = Object.fromEntries(ALL.filter((id) => isDay(saved.badges?.[id])).map((id) => [id, saved.badges[id]]));
+    this.unseen = ALL.filter((id) => this.badges[id] && [saved.unseen].flat().includes(id));
+    this.paid = Math.min(this.paid, this.earned);
     const old = Object.entries(saved.debts || {}).map(([field, debt]) => [MOVED[Math.floor(field / 10)] * 10 + (field % 10), debt]);
     this.owed = Object.fromEntries((saved.owed ? Object.entries(saved.owed) : old).filter(([field, debt]) => /^\d+$/.test(field) && debt > 0 && debt <= DEBT));
     this.news = []; // odznaki, których stół jeszcze nie ogłosił
@@ -76,8 +85,11 @@ export class Ledger {
     this.save();
   }
 
-  /** Odznaki, o których wolno mówić na głos. */
-  get listed() { return this.badges[EXTRA] ? KNOWN : BADGES; }
+  /** Ile jest już odznak. */
+  get earned() { return Object.keys(this.badges).length; }
+
+  /** Za ile z nich kasyno nie dało jeszcze premii. */
+  get unpaid() { return this.earned - this.paid; }
 
   /** Dopisuje zakończone rozdanie w postaci z game/seat.js. wealth: ile monet jest teraz w portfelu, watched: czy Bolec patrzył. */
   add({ net, dealer, hands, notes }, wealth = 0, watched = true) {
@@ -106,22 +118,33 @@ export class Ledger {
       this.brokenVar += final.house * (1 - final.house);
       if (total(cards(dealer)).sum > 21) this.broken++;
     }
-    for (const { grade, field } of notes) {
+    for (const { grade, field, move } of notes) {
       const good = grade === 'good';
       this.decisions++;
       if (good) this.right++; else if (grade === 'blunder') this.blunders++;
       this.clean = good ? this.clean + 1 : 0;
-      if (this.clean >= GOALS.book) this.earn('book');
+      for (const id of ['book', 'flawless']) if (this.clean >= GOALS[id]) this.earn(id);
       if (field >= 0) this.owe(field, good);
+      if (move === 'decline') this.refused++;
     }
-    if (hands[0].result === 'blackjack') this.earn('natural');
-    if (hands.length > 1 && hands.every(({ result }) => result === 'win')) this.earn('pair');
-    if (this.run >= GOALS.streak) this.earn('streak');
-    if (watched && net < 0 && moves.some(({ loss }) => loss >= DISGRACE)) this.earn('finger');
-    if (moves.some(({ hand, move, win }) => move !== 'split' && win < GOALS.miracle && hands[hand]?.result === 'win')) this.earn('miracle');
-    if (this.hands >= GOALS.regular) this.earn('regular');
-    if (this.fell && wealth >= GOALS.comeback) this.earn('comeback');
-    if (wealth >= GOALS.rich) this.earn('rich');
+    const won = hands.filter(({ result }) => result === 'win');
+    this.doubled += won.filter(({ doubled }) => doubled).length;
+    for (const [id, met] of Object.entries({
+      natural: hands[0].result === 'blackjack',
+      jack: hands[0].result === 'blackjack' && /J[♠♣]/.test(hands[0].cards),
+      pair: hands.length > 1 && won.length === hands.length,
+      quad: hands.length >= GOALS.quad,
+      five: won.some((hand) => cards(hand.cards).length >= GOALS.five),
+      double: this.doubled >= GOALS.double,
+      bare: this.refused >= GOALS.bare,
+      streak: this.run >= GOALS.streak,
+      finger: watched && net < 0 && moves.some(({ loss }) => loss >= DISGRACE),
+      miracle: moves.some(({ hand, move, win }) => move !== 'split' && win < GOALS.miracle && hands[hand]?.result === 'win'),
+      regular: this.hands >= GOALS.regular,
+      thousand: this.hands >= GOALS.thousand,
+      comeback: this.fell && wealth >= GOALS.comeback,
+      rich: wealth >= GOALS.rich,
+    })) if (met) this.earn(id);
     this.save();
   }
 
@@ -136,6 +159,9 @@ export class Ledger {
 
   /** Kotka pogłaskana. */
   pet() { this.pets++; this.save(); if (this.pets >= GOALS.cat) this.earn('cat'); }
+
+  /** Zdrapka zdrapana. */
+  scratch() { this.scratched++; this.save(); if (this.scratched >= GOALS.scratch) this.earn('scratch'); }
 
   /** Ile razy dziś Bolec ratował już portfel. */
   get fallen() { return this.fallAt === today() ? this.falls : 0; }
@@ -161,7 +187,10 @@ export class Ledger {
 
   /** Jak daleko do odznaki: [ile jest, ile trzeba], a gdy nie ma czego liczyć, null. wealth: ile monet jest w portfelu. */
   progress(id, wealth = 0) {
-    const have = { cat: this.pets, streak: this.run, book: this.clean, regular: this.hands, guest: this.visits, rich: wealth, comeback: this.fell ? wealth : undefined }[id];
+    const have = {
+      cat: this.pets, scratch: this.scratched, bare: this.refused, streak: this.run, double: this.doubled, book: this.clean, flawless: this.clean,
+      guest: this.visits, regular: this.hands, thousand: this.hands, rich: wealth, comeback: this.fell ? wealth : undefined,
+    }[id];
     return have === undefined ? null : [Math.min(have, GOALS[id]), GOALS[id]];
   }
 

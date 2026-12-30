@@ -7,10 +7,10 @@ import { dress } from '../js/art/look.js';
 import { Font } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
-import { today } from '../js/game/ledger.js';
+import { ALL, today } from '../js/game/ledger.js';
 import { Seat } from '../js/game/seat.js';
 import { Surface } from '../js/gfx/surface.js';
-import { setLanguage } from '../js/i18n/index.js';
+import { fill, find, setLanguage } from '../js/i18n/index.js';
 import { Table } from '../js/scenes/table.js';
 import { mouse, screenOf } from './devices.js';
 
@@ -70,7 +70,7 @@ export class Stage {
       this.name = next;
       this.scene = made[next];
       dress(this.game.seat.wardrobe.worn);
-      this.scene.resize(this.screen);
+        this.scene.resize(this.screen);
       this.scene.enter(more);
     };
     this.game.go(name, options);
@@ -90,6 +90,9 @@ export class Stage {
     this.written = written;
     return this.surface;
   }
+
+  /** Czy Bolec mówi teraz coś z tego tematu. */
+  says(topic, params) { return find(`say.${topic}`).some((line) => fill(line, params) === this.scene.joker.text); }
 
   /** Czy ten napis widać teraz na ekranie. */
   shows(text) { this.draw(); return this.written.includes(String(text)); }
@@ -134,9 +137,13 @@ export function print({ scene, game: { seat: { store, view, wardrobe, ...seat } 
   return JSON.stringify([seat, scene.phase, scene.shown, scene.pot, scene.clock.time, scene.clock.jobs.size, cards]);
 }
 
-/** Siada do stołu z ułożonymi rozdaniami. Karta stałego gościa jest już na dziś podbita, chyba że w zapisie jest inaczej. */
+/**
+ * Siada do stołu z ułożonymi rozdaniami. O ile w zapisie nie jest inaczej, karta stałego gościa jest już na dziś podbita, a wszystkie
+ * odznaki zdobyte i zapłacone, więc portfel zmieniają tylko karty.
+ */
 export async function sit(decks = [], { school = false, device, ...save } = {}) {
-  const stage = new Stage(device, { met: true, asked: true, ledger: { visit: today() }, ...save });
+  const badges = Object.fromEntries(ALL.map((id) => [id, today()]));
+  const stage = new Stage(device, { met: true, asked: true, ledger: { visit: today(), badges, paid: ALL.length }, ...save });
   stage.decks.push(...[decks].flat());
   stage.open(Table, { school });
   await stage.run(0.6);

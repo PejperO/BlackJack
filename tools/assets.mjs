@@ -65,7 +65,7 @@ savePNG(file('icons/favicon.png'), Surface.from(TINY, { k: 'n0', r: 'r3', d: 'r2
 const PHONE = ['iPhone 14', 390, 664, 3];
 
 async function table(deck, moves, seconds, { school = false, device = PHONE, ...save } = {}) {
-  const ledger = { visit: today(), badges: { natural: today() } }; // bez karty gościa i bez plakietki nad krupierem
+  const ledger = { visit: today(), badges: { natural: today() }, paid: 1 }; // bez karty gościa i bez plakietki nad krupierem
   const stage = new Stage(device, { lang: 'en', met: true, asked: true, ledger, ...save });
   stage.decks.push(deck);
   stage.open(Table, { school });

@@ -2,6 +2,27 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30, wersja 1.5
+
+- **Odznak jest razem z ukrytą dokładnie cztery rzędy po sześć.** Rzędy mają temat: na początek, z kart, za głowę, za wytrwałość.
+  Ostatnie miejsce leży zakryte, dopóki ktoś go nie odkryje. Żadna nie wymaga grania dzień po dniu ani w określonej porze, a odznaka
+  za trzy siódemki odpadła, bo trafia się raz na kilka tysięcy rozdań.
+- **Monety rosną z odznakami, a nie ze stawką.** Autorowi dalej wydawało się, że portfel ciągnie w dół, i symulacja przyznała mu
+  rację. Kto obstawiał ćwierć portfela, po stu rozdaniach w połowie przypadków był na minusie, bo wahania rosły razem ze stawką,
+  a prezenty nie. Do tego typowa zdrapka dawała 400 monet przy średniej 561, którą robiły rzadkie duże wygrane. Teraz najmniejsze
+  zdrapki są większe, każda odznaka daje raz 500 monet (także te zdobyte dawniej) i powiększa wszystkie zdrapki za 21 rozdań o 5%.
+  Zdrapka daje średnio 622 monety bez odznak, 1005 z połową i 1375 z kompletem.
+- **Co to dało,** gdy ktoś gra z głową i siada z tysiącem monet (w nawiasie wersja 1.4):
+
+  | Stawka | serie po 21 rozdań na minusie mimo zdrapki | na minusie po 100 rozdaniach | środkowy wynik po 100 |
+  | --- | --- | --- | --- |
+  | 100 | 9% (19%) | 0% (5%) | 6250 (3290) |
+  | ćwierć portfela | 36% (44%) | 9% (51%) | 5290 (1215) |
+
+  Cały sklepik kosztuje tyle samo, ale starcza na niego po dziesięciu dniach po pięć minut, a nie po piętnastu, siedemnastu.
+  Kto od tysiąca monet wali po 500, dalej w dwóch posiedzeniach na trzy choć raz zostaje z niczym.
+- **Premia nie zależy od stawki i wypłaca się raz.** Inaczej opłacałoby się grać za maksa albo kasować teczkę.
+
 ## 2026-12-30, wersja 1.4
 
 - **Sześć talii zamiast jednej.** Autor chce szans jak w legalnym kasynie i wybrał sześć, gdy zobaczył liczby. Wszystkie tasuje się

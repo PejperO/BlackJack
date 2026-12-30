@@ -78,6 +78,9 @@ export class Lesson extends Table {
   /** Ściąga przyjdzie później, najpierw podstawy. */
   get help() { return {}; }
 
+  /** Portfel jest na niby, więc premia za dyplom czeka przy prawdziwym stole. */
+  get generous() { return false; }
+
   enter() {
     this.sandbox = new Seat(new Store(memory()));
     this.clean();

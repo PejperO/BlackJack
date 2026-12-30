@@ -148,6 +148,7 @@ export class Cellar extends Table {
 
   get help() { return {}; }
   get progress() { return null; }
+  get generous() { return false; }
 
   comment() { return null; }
   tease() {}

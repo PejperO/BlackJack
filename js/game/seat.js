@@ -3,7 +3,7 @@
  * grają całe rozdania bez przeglądarki. Każda zmiana od razu trafia do zapisu, także ręka przerwana w połowie.
  */
 import { freshDeck, spell } from './deck.js';
-import { Ledger, today } from './ledger.js';
+import { GOALS, Ledger, today } from './ledger.js';
 import { insuranceOdds } from './odds.js';
 import { RULES, Round } from './round.js';
 import { Session } from './session.js';
@@ -13,6 +13,8 @@ import { RESERVE, Wardrobe } from './wardrobe.js';
 
 /** Co tyle rozdań dostaje się zdrapkę. */
 export const TICKET_EVERY = 21;
+/** Premia za odznakę, wypłacana raz. */
+export const PREMIUM = 500;
 /** Karta stałego gościa: ile monet jest wart każdy kolejny dzień. Z ostatnim polem przychodzi też zdrapka. */
 export const PRIZES = [300, 400, 500, 600, 800, 1000, 1777];
 /** Po takiej przerwie (w ms) siada się do stołu na nowo, więc podsumowanie dotyczy jednego posiedzenia, a nie całego tygodnia. */
@@ -49,6 +51,7 @@ export class Seat {
     this.wardrobe.load();
     // kto grał, zanim pojawiły się teczki, nie zaczyna od pustej
     if (ledger.blank) for (const record of this.session.hands) ledger.add(record);
+    this.shopped();
   }
 
   /** Czyta zapis jeszcze raz, bo mogła go zmienić druga karta z grą. */
@@ -144,6 +147,7 @@ export class Seat {
       };
       this.session.add(record);
       this.ledger.add(record, this.wealth, this.watched);
+      if (this.watched && this.session.count >= GOALS.top && this.session.grade === 'S') this.ledger.earn('top');
       if (this.balance >= this.min) this.bet = Math.min(this.bet, this.limit);
     }
     this.save();
@@ -176,6 +180,14 @@ export class Seat {
   /** Monety spoza gry, np. ze zdrapki. Nie liczą się do wyniku sesji. */
   gift(amount) { this.balance += amount; this.fit(); this.save(); }
 
+  /** Wypłaca premię za tyle odznak, za które kasyno jeszcze nie zapłaciło. Zwraca, ile to monet. */
+  premium(count = this.ledger.unpaid) {
+    this.ledger.paid += count;
+    this.ledger.save();
+    this.gift(count * PREMIUM);
+    return count * PREMIUM;
+  }
+
   /** Czy stać gracza na rzecz za tyle i zostanie jeszcze na grę. */
   affords(price) { return this.balance - price >= RESERVE; }
 
@@ -188,14 +200,22 @@ export class Seat {
     if (wardrobe.has(slot, id) || !this.affords(price)) return false;
     wardrobe.add(slot, id);
     this.gift(-price);
+    this.shopped();
     return true;
+  }
+
+  /** Odznaki za zakupy. Należą się też za te sprzed czasu, gdy się pojawiły. */
+  shopped() {
+    const { ledger, wardrobe } = this;
+    if (wardrobe.owned.size) ledger.earn('buyer');
+    if (!wardrobe.wanted.length) ledger.earn('collector');
   }
 
   /** Zdrapka z zapasu ('bonus') albo ratunkowa ('rescue'). Zapisana od razu, więc po wyjściu i powrocie to dalej ta sama. */
   scratch(kind) {
     const saved = this.store.get('scratch');
     if (saved?.kind === kind && saved.fields?.length === 3 && saved.total > 0) return saved;
-    const fresh = ticket(kind, this.ledger.fallen);
+    const { fallen, earned } = this.ledger, fresh = ticket(kind, { fallen, badges: earned });
     this.store.set({ scratch: fresh });
     return fresh;
   }
@@ -204,6 +224,7 @@ export class Seat {
   claim(kind, amount) {
     if (kind === 'bonus') this.tickets = Math.max(0, this.tickets - 1);
     else this.ledger.fall();
+    this.ledger.scratch();
     this.store.set({ scratch: null });
     this.gift(amount);
   }

@@ -46,7 +46,7 @@ i proste sterowanie.
 
 ## Co z tego trafiło do gry
 
-- **Teczka gracza**: bilans od początku, dwanaście odznak, pola ściągi z błędami i sprawdzian uczciwości.
+- **Teczka gracza**: bilans od początku, cztery rzędy odznak, pola ściągi z błędami i sprawdzian uczciwości.
 - **Karta stałego gościa** zamiast serii dni. Seria działa na strachu przed stratą, a to ma być przerwa, nie obowiązek.
 - **Sklepik Bolca** z samym wyglądem. Nic, co kupione, nie zmienia kart ani szans.
 - **Zdrapki w stosie** i ratunkowa po bankructwie, coraz mniejsza tego samego dnia.

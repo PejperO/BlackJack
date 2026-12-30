@@ -31,12 +31,13 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - Zdrapka (`scratch.js`), karta stałego gościa (`visit.js`) i ściąga (`sheet.js`) to nakładki należące do stołu. Dopóki leżą, stół
   rysuje się bez przycisków, a pod otwartą ściągą nie płynie nawet jego zegar. Dwie pierwsze dziedziczą po `Slip` (`slip.js`) i leżą
   w polu `paper` stołu.
-- Monety spoza kart daje zawsze `Seat`: `scratch` i `claim` (zdrapki), `sign` (karta gościa), `gift` (cokolwiek). Portfel zapisuje się
-  od razu, a stół dogania go w `earned()`: lecą monety i rośnie licznik.
+- Monety spoza kart daje zawsze `Seat`: `scratch` i `claim` (zdrapki), `sign` (karta gościa), `premium` (odznaki), `gift` (cokolwiek).
+  Portfel zapisuje się od razu, a stół dogania go w `earned()`: lecą monety i rośnie licznik.
 - Podsumowanie i teczka dziedziczą po `Papers` (`papers.js`): papier, przewijanie, Bolec w rogu i przyciski na dole. Papier maluje
   się raz w `write()`, a to, co da się na nim nacisnąć, teczka trzyma w `spots`.
 - `Ledger` (teczka) ma własny wpis w zapisie i dostaje każde skończone rozdanie od `Seat`. Odznakę daje `earn(id)`: trafia do
-  `news`, skąd ogłasza ją stół, i do `unseen`, od którego świeci kropka w menu.
+  `news`, skąd ogłasza ją stół (`honour` w `table.js`), i do `unseen`, od którego świeci kropka w menu. `paid` mówi, za ile odznak
+  kasyno już zapłaciło, więc premię dostaje się raz, także za odznaki zdobyte gdzie indziej niż przy stole.
 - Ozdoby ze sklepiku: `Wardrobe` pamięta, co kupione i założone, `art/styles.js` ma wzory, a `art/look.js` mówi, co widać teraz.
   Rysunki pytają o `look` w chwili malowania, więc wszystko, co trzymają na później, musi mieć wystrój w kluczu. `show()` w `main.js`
   zakłada wystrój z zapisu przed każdą sceną, dlatego przymiarka bez zakupu znika sama. Sala maluje się raz, a inne sukno to
@@ -76,6 +77,7 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - **Plik w `js/`**: po dodaniu albo usunięciu `node tools/modules.mjs`, bo z listy w `index.html` korzysta też praca bez sieci.
   Zapomnianą listę złapie `tests/files.test.js`.
 - **Odznaka**: nazwa w `BADGES` i warunek w `ledger.js`, rysunek w `art/badges.js`, nazwa z opisem w `badges` w obu językach.
+  W rzędzie jest ich sześć, a rzędy mają być pełne, więc nowe dochodzą szóstkami. Potem `node tools/economy.mjs`, bo każda to monety.
 - **Rzecz do sklepiku**: wzór w `art/styles.js`, cena w `SHELVES` (`game/wardrobe.js`), a nazwa w `shop.items` i kwestia Bolca
   w `say.shop` w obu językach, wszędzie pod tym samym kluczem i w kolejności od najtańszej. Braki złapie `tests/shop.test.js`.
 - **Przycisk**: pole dotyku ma mieć co najmniej 26 CSS px i nie zachodzić na sąsiadów, także gdy rysunek jest mniejszy.

@@ -26,12 +26,13 @@ luck, and every hand you played.
 
 ## Something to come back for
 
-- **Your file** keeps the lifetime balance, twelve badges and the spots on the cheat sheet you still get wrong. It also
-  answers the question every casino hears: it compares your hands with what an honest deck should have given you.
+- **Your file** keeps the lifetime balance, 24 badges and the spots on the cheat sheet you still get wrong. It also answers
+  the question every casino hears: it compares your hands with what an honest deck should have given you.
 - **The guest card** gets a stamp and some coins when you first sit down each day. The days need not be in a row, so a
   break costs nothing.
-- **Scratch cards** come every 21 hands and stack up until you feel like scratching. They give back more than the table
-  takes from a sensible player, so the wallet grows over time without touching the odds.
+- **Scratch cards** come every 21 hands and stack up until you feel like scratching. On average they give back more than the
+  table takes, and every badge pays 500 coins and makes them 5% bigger. The wallet grows faster the longer you play, and
+  the odds stay untouched.
 - **Bolec's shop** takes coins for table cloths, card backs, cat coats and new outfits. They change the look and never the
   odds.
 - **Bolec** has over a thousand lines in each language and remembers which ones you have heard.

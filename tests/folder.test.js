@@ -5,9 +5,10 @@ import { small7 } from '../js/art/font.js';
 import { rowName } from '../js/art/sheet.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
-import { BADGES, EXTRA, GOALS, Ledger, today } from '../js/game/ledger.js';
+import { ALL, BADGES, EXTRA, GOALS, Ledger, today } from '../js/game/ledger.js';
 import { PRIZES, Seat } from '../js/game/seat.js';
 import { DEALER, SHEET } from '../js/game/strategy.js';
+import { SHELVES } from '../js/game/wardrobe.js';
 import { BOOKS, find } from '../js/i18n/index.js';
 import { Folder } from '../js/scenes/folder.js';
 import { Menu } from '../js/scenes/menu.js';
@@ -42,6 +43,37 @@ test('odznaki za to, co wydarzyło się przy stole', () => {
   at = seat({ balance: GOALS.rich });
   for (let i = 0; i < GOALS.streak; i++) hand(at, '10♠ 7♥ 10♥ 10♦', 'stand');
   has(at, 'streak', 'rich');
+});
+
+test('odznaki za wytrwałość: tuż przed progiem jeszcze ich nie ma, a na progu są', () => {
+  const win = ['10♠ 7♥ 10♥ 10♦', 'stand'];
+  for (const [id, times, ...play] of [
+    ['jack', 1, 'A♠ 6♥ J♣ 10♦'],
+    ['five', 1, '2♠ 7♥ 3♥ 10♦ 2♦ 4♣ 9♣', 'hit', 'hit', 'hit', 'stand'],
+    ['quad', 1, '8♠ 6♥ 8♦ 10♦ 8♣ 8♥ 10♣ 10♥ 9♣ 9♥ 10♠', 'split', 'split', 'split', 'stand', 'stand', 'stand', 'stand'],
+    ['double', GOALS.double, '6♠ 6♥ 5♦ 10♦ 10♣ 10♥', 'double'],
+    ['bare', GOALS.bare, '10♠ A♥ 9♦ 7♣', 'stand'],
+    ['top', GOALS.top, ...win],
+    ['flawless', GOALS.flawless, ...win],
+  ]) {
+    const at = seat({ balance: 5000 });
+    for (let i = 1; i < times; i++) hand(at, ...play);
+    assert.ok(!at.ledger.badges[id], `${id}: za wcześnie`);
+    hand(at, ...play);
+    assert.ok(at.ledger.badges[id], id);
+  }
+  const at = seat({ ledger: { hands: GOALS.thousand - 1, scratched: GOALS.scratch - 1 } });
+  hand(at, ...win);
+  at.claim('bonus', 10);
+  assert.ok(at.ledger.badges.thousand && at.ledger.badges.scratch);
+});
+
+test('odznaki za sklepik należą się też za dawne zakupy', () => {
+  const at = seat({ balance: 5000 });
+  assert.ok(at.buy('cloth', 'burgundy'));
+  has(at, 'buyer');
+  const owned = Object.entries(SHELVES).flatMap(([shelf, things]) => Object.keys(things).map((thing) => `${shelf}.${thing}`));
+  has(seat({ wardrobe: { owned } }), 'buyer', 'collector');
 });
 
 test('passa: remis jej nie przerywa, a przegrana tak', () => {
@@ -117,12 +149,21 @@ test('uszkodzona teczka nie psuje gry', () => {
   }
 });
 
+test('cztery pełne rzędy odznak, a ostatnia jest zakryta, dopóki ktoś jej nie zdobędzie', () => {
+  assert.deepEqual([ALL.length, ALL.at(-1), BADGES.includes(EXTRA)], [24, EXTRA, false]);
+  const stage = new Stage(), folder = stage.open(Folder), { ledger } = stage.game.seat;
+  assert.deepEqual(folder.badge(EXTRA), find('folder.secret'));
+  ledger.earn(EXTRA);
+  assert.equal(folder.badge(EXTRA)[0], find(`badges.${EXTRA}`)[0]);
+});
+
 test('opisy odznak mieszczą się w dwóch wierszach na najwęższym papierze', () => {
-  for (const [lang, book] of Object.entries(BOOKS)) {
+  for (const lang of Object.keys(BOOKS)) {
     for (const device of [...DEVICES, ...WIDE]) {
       const stage = new Stage(device, { lang }), folder = stage.open(Folder), { w } = folder.list || folder.sheet;
-      for (const id of [...BADGES, EXTRA]) {
-        const [name, how] = book.badges[id], lines = small7.wrap(folder.how(id, how), w - 18);
+      stage.game.seat.ledger.earn(EXTRA);
+      for (const id of ALL) {
+        const [name, how] = folder.badge(id), lines = small7.wrap(how, w - 18);
         assert.ok(lines.length <= 2, `${device[0]} ${lang} ${id}: ${lines.join(' / ')}`);
         assert.ok(small7.measure(name) + small7.measure('29 maj 2026') < w - 22, `${device[0]} ${lang}: ${name}`);
       }
@@ -144,7 +185,7 @@ test('teczka od pustej do pełnej, w obu językach i w obu układach', async () 
       await stage.run(2, { draw: 10 });
       assert.ok(find('say.folder.fresh').includes(stage.scene.joker.text), 'nowe odznaki');
       assert.deepEqual(at.ledger.unseen, [], 'obejrzane');
-      for (let i = 0; i < 9; i++) { stage.scene.wheel(200); stage.draw(); }
+      for (let i = 0; i < 15; i++) { stage.scene.wheel(200); stage.draw(); }
       assert.equal(stage.scene.scroll, stage.scene.limit);
     }
   }
@@ -177,7 +218,7 @@ test('od zera zaczyna dopiero drugie stuknięcie, a język zostaje', async () =>
 });
 
 test('nową odznakę ogłasza stół, a w menu świeci kropka', async () => {
-  const stage = await sit('A♠ 6♥ K♦ 10♦');
+  const stage = await sit('A♠ 6♥ K♦ 10♦', { ledger: { visit: today() } });
   await play(stage, 'deal');
   await stage.until(({ game }) => !game.seat.ledger.news.length);
   assert.ok(stage.shows(find('badges.natural')[0]) || stage.scene.prize, 'plakietka nad stołem');

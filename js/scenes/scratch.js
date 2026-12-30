@@ -119,7 +119,7 @@ export class Scratch extends Slip {
   }
 
   paint(s, x, y) {
-    const { table, left, ticket: { fields, total } } = this, sub = left ? t('ticket.left', { n: left }) : t(`ticket.${this.kind}`, { n: TICKET_EVERY });
+    const { table, left, ticket: { fields, total, extra } } = this, sub = left ? t('ticket.left', { n: left }) : extra ? t('ticket.extra', { extra }) : t(`ticket.${this.kind}`, { n: TICKET_EVERY });
     const base = paper(this.w, this.h, t('ticket.title'), sub, this.fields);
     s.shadow(base, x + 3, y + 5).blit(base, x, y);
     this.fields.forEach(([fx, fy, w, h], i) => {

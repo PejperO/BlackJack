@@ -5,7 +5,7 @@ import { stackedDeck } from '../js/game/deck.js';
 import { RULES } from '../js/game/round.js';
 import { Seat, TICKET_EVERY } from '../js/game/seat.js';
 import { Session } from '../js/game/session.js';
-import { HELP, ticket } from '../js/game/ticket.js';
+import { BOOST, HELP, ticket } from '../js/game/ticket.js';
 
 const sit = (data = {}) => { const store = new Store(memory()); store.set(data); return new Seat(store); };
 const deal = (seat, text) => seat.deal(stackedDeck(text));
@@ -152,18 +152,24 @@ test('zdrapka co 21 rozdań', () => {
 
 test('zdrapki: ratunkowa jest tego samego dnia coraz mniejsza, a zwykła zawsze coś daje', () => {
   for (let i = 0; i < 500; i++) {
-    assert.deepEqual([0, 1, 2, 3, 9].map((fallen) => ticket('rescue', fallen).total), [...HELP, HELP[2], HELP[2]]);
-    const { fields: [a, b, times], total } = ticket('bonus');
-    assert.equal(total, (a + b) * times);
-    assert.ok(total >= 200 && total <= 6000 && total % 10 === 0);
+    assert.deepEqual([0, 1, 2, 3, 9].map((fallen) => ticket('rescue', { fallen, badges: 24 }).total), [...HELP, HELP[2], HELP[2]]);
+    for (const badges of [0, 1, 9, 24]) {
+      const { fields: [a, b, times], total } = ticket('bonus', { badges }), more = 1 + badges * BOOST;
+      assert.equal(total, (a + b) * times);
+      assert.ok(total >= 240 * more - 40 && total <= 6000 * more + 100 && total % 10 === 0, `${badges}: ${total}`);
+    }
   }
 });
 
-test('zwykła zdrapka oddaje średnio to, co przez 21 rozdań za maksa traci ktoś, kto gra na czuja', () => {
+test('zwykła zdrapka oddaje średnio więcej, niż przez 21 rozdań za maksa traci ktoś, kto gra na czuja', () => {
   // każda waga raz, więc to dokładna średnia, a nie losowanie; pola są od siebie niezależne
-  const all = Array.from({ length: 100 }, (_, i) => ticket('bonus', 0, () => i).fields), mean = (n) => all.reduce((sum, fields) => sum + fields[n], 0) / 100;
-  const average = (mean(0) + mean(1)) * mean(2), cost = TICKET_EVERY * RULES.max * 0.052;
-  assert.ok(average >= cost && average < cost * 1.2, `${average} wobec ${cost}`);
+  const average = (badges) => {
+    const all = Array.from({ length: 100 }, (_, i) => ticket('bonus', { badges, random: () => i }).fields), mean = (n) => all.reduce((sum, fields) => sum + fields[n], 0) / 100;
+    return (mean(0) + mean(1)) * mean(2);
+  };
+  const cost = TICKET_EVERY * RULES.max * 0.052;
+  assert.ok(average(0) > cost * 1.1 && average(0) < cost * 1.2, `${average(0)} wobec ${cost}`);
+  assert.ok(Math.abs(average(24) / average(0) - (1 + 24 * BOOST)) < 0.02, 'odznaki ją powiększają');
 });
 
 test('ocena sesji: umiejętność oddzielona od szczęścia', () => {

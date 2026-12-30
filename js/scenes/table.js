@@ -34,6 +34,7 @@ export class Table extends Felt {
     this.flying = new Set();
     this.phase = 'bet';
     this.shown = this.staked = 0;
+    this.still = 0; // od ilu klatek na stole nic się nie dzieje
     this.voice = '';
   }
 
@@ -384,8 +385,8 @@ export class Table extends Felt {
     await this.ante();
   }
 
-  async payout(amount, coins) {
-    const from = this.shown, [sx, sy] = this.at.stack, [bx, by] = this.at.hud;
+  async payout(amount, coins, [sx, sy] = this.at.stack) {
+    const from = this.shown, [bx, by] = this.at.hud;
     this.pot = 0;
     await Promise.all(Array.from({ length: coins }, async (_, i) => {
       await this.clock.wait(i * 55);
@@ -456,20 +457,36 @@ export class Table extends Felt {
 
   /* ---------- odznaki ---------- */
 
-  /** Nowa odznaka zjeżdża z góry, gdy na stole nic się nie dzieje. Portfel wie o niej wcześniej, bo wyprzedza karty. */
+  /** Czy przy tym stole kasyno płaci za odznaki. */
+  get generous() { return true; }
+
+  /**
+   * Nowa odznaka zjeżdża z góry, gdy na stole nic się nie dzieje. Portfel wie o niej wcześniej, bo wyprzedza karty.
+   * Premia jest w nim od razu, a monety lecą do licznika, gdy plakietka się schowa.
+   */
   honour(dt) {
-    const { news } = this.game.seat.ledger;
-    if (this.prize) { if ((this.prize.age += dt) > AWARD) this.prize = null; }
-    else if (news.length && this.phase !== 'busy' && !this.clock.busy && !this.paper) {
-      this.prize = { id: news.shift(), age: 0 };
+    const { generous, seat, joker, game: { seat: { ledger } } } = this;
+    if (this.prize && (this.prize.age += dt) > AWARD) this.prize = null;
+    // jedna pusta klatka to za mało: między dwoma krokami tej samej animacji zegar też przez chwilę nic nie ma
+    this.still = this.phase !== 'bet' || this.clock.busy || this.paper ? 0 : this.still + 1;
+    if (this.prize || this.still < 2) return;
+    if (generous && this.shown < seat.balance) {
+      this.payout(seat.balance - this.shown, 9, [this.at.cx - 11, this.at.hud[1] + 14]).then(() => this.ante());
+    } else if (ledger.news.length) {
+      this.prize = { id: ledger.news.shift(), age: 0, sum: generous && ledger.unpaid ? seat.premium(1) : 0 };
       audio.play('award');
       this.game.buzz([15, 40, 15]);
+    } else if (generous && ledger.unpaid && !joker.talking && !(joker.speech && joker.quiet < 2)) {
+      // odznaki sprzed wersji z premiami i te, których ten stół nie ogłaszał
+      const total = seat.premium();
+      this.speak({ topic: 'premium', mood: 'happy', params: { total } });
+      this.payout(total, 12).then(() => this.ante());
     }
   }
 
   drawPrize(s) {
     if (!this.prize) return;
-    const { id, age } = this.prize, art = award(id, t('folder.earned'), find(`badges.${id}`)[0]), out = 1 - ease.out(Math.min(1, age / 0.3)) + ease.inOut(Math.max(0, (age - AWARD + 0.35) / 0.35));
+    const { id, age, sum } = this.prize, art = award(id, t('folder.earned'), find(`badges.${id}`)[0], sum), out = 1 - ease.out(Math.min(1, age / 0.3)) + ease.inOut(Math.max(0, (age - AWARD + 0.35) / 0.35));
     const x = Math.round(this.at.cx - art.w / 2), y = Math.round(this.at.hud[1] - 2 - out * (this.at.hud[1] + art.h));
     s.shadow(art, x + 2, y + 3).blit(art, x, y);
     // błysk przechodzi po medalu

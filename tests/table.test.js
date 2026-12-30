@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { restack, worth } from '../js/art/chips.js';
 import { TICKET_ICON, ticketStack } from '../js/art/ticket.js';
 import { Store } from '../js/core/store.js';
-import { PRIZES, Seat } from '../js/game/seat.js';
+import { ALL, today } from '../js/game/ledger.js';
+import { PREMIUM, PRIZES, Seat } from '../js/game/seat.js';
 import { HELP } from '../js/game/ticket.js';
 import { fill, find } from '../js/i18n/index.js';
 import { Table } from '../js/scenes/table.js';
@@ -389,9 +390,9 @@ test('karta stałego gościa: raz dziennie, bez kary za przerwę, a po siedmiu d
       sum += prize;
       assert.equal(seat.balance, sum, 'monety są od razu w portfelu');
       stage.scene.tap(stage.scene.paper.x + 20, stage.scene.paper.y + 20); // drugie stuknięcie niczego nie dokłada
-      await stage.until((scene) => !scene.paper && calm(scene));
+      if (i === PRIZES.length - 1) sum += PREMIUM; // pełna karta to też odznaka
+      await stage.until((scene) => !scene.paper && calm(scene) && scene.shown === sum);
       tidy(stage, `dzień ${i + 1}`);
-      assert.equal(seat.balance, sum);
       stage.open(Table, { school: i % 2 === 0 });
       await stage.run(0.6);
       assert.ok(!stage.scene.paper, 'tego samego dnia już nie wraca');
@@ -402,6 +403,25 @@ test('karta stałego gościa: raz dziennie, bez kary za przerwę, a po siedmiu d
     assert.equal(seat.tickets, 1);
     assert.ok(seat.ledger.badges.guest);
   }
+});
+
+test('premia za odznakę wpada raz, także za te, które ktoś miał, zanim premie się pojawiły', async () => {
+  const stage = await sit('A♠ 6♥ K♦ 10♦', { ledger: { visit: today() } }), { seat } = stage.game;
+  await play(stage, 'deal');
+  assert.equal(stage.scene.shown, 1075, 'najpierw wygrana, premia dopiero po plakietce');
+  for (let last = 0; stage.scene.shown < 1075 + PREMIUM || !calm(stage.scene); last = stage.scene.shown) { await stage.run(0.05); assert.ok(stage.scene.shown >= last, 'licznik się nie cofa'); }
+  await stage.run(1);
+  tidy(stage);
+  assert.equal(seat.session.net, 75, 'premia to nie wygrana');
+
+  const badges = Object.fromEntries(ALL.slice(0, 5).map((id) => [id, '2026-12-01'])), sum = 1000 + 5 * PREMIUM;
+  const old = await sit([], { ledger: { visit: today(), badges } });
+  await old.until((scene) => scene.shown === sum && calm(scene));
+  assert.ok(old.says('premium', { total: 5 * PREMIUM }));
+  tidy(old);
+  old.open(Table, {});
+  await old.run(3);
+  assert.equal(old.game.seat.balance, sum, 'drugi raz już nic');
 });
 
 test('karta gościa nie wchodzi w drogę: ani na pierwszej wizycie, ani w środku ręki', async () => {

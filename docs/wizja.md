@@ -30,7 +30,7 @@ Prawdziwe losowanie kart. Gramy **sześcioma taliami**, jak w kasynach, i mamy a
 od nowa przed każdą ręką, więc liczenia kart nie ma.
 
 Szanse przy stole mają być takie jak w legalnym kasynie, bez ulg i bez podkręcania. Pomoc dla gracza przychodzi tylko spoza stołu:
-ze zdrapek i z karty gościa.
+ze zdrapek, z karty gościa i z odznak.
 
 ## Zasady stołu
 
@@ -88,8 +88,10 @@ się podwajać i śledzić zyski i straty.
 Gdy się skończą, Bolec daje **zdrapkę** na nowy start, a co 21 rozdań drugą za wytrwałość. Zdrapki mają zostać, tylko gracz musi
 rozumieć, kiedy się pojawiają i po co. Nieużyte odkładają się w stos.
 
-Portfel ma z czasem rosnąć, a nie topnieć, żeby było za co kupować. Karty i szanse zostają przy tym uczciwe, a różnicę wyrównują
-prezenty: zdrapki i karta gościa.
+Portfel ma rosnąć z postępem, a nie topnieć, żeby było za co kupować. Karty i szanse zostają przy tym uczciwe, a różnicę wyrównują
+prezenty: zdrapki, karta gościa i premie za odznaki.
+
+**Odznaki** leżą w teczce w czterech pełnych rzędach, razem z ukrytą.
 
 Ma być powód, żeby wracać (bonus za każdy dzień, ogólny bilans, coś do kupienia za monety), i cena za walenie maksa bez
 opamiętania. Ale **nikt nigdy nie dostaje blokady**: kto gra w kolejce, już na coś czeka i ma móc grać dalej.
