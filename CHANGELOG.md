@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.5.1 (30 December 2026)
+
+### Fixed
+
+- Coming back to a hand you had left on the table no longer costs you that day's stamp. The guest card now turns up once
+  the hand is over, right before the next deal.
+
 ## 1.5.0 (30 December 2026)
 
 ### New

@@ -125,5 +125,6 @@ ani wrzucać jej gdzie indziej, nawet z podpisem autora.
 - Pierwsze wydanie było testowane dokładnie. Dalej testy mają obejmować minimum: najczęstsze sytuacje i to, co ma spore szanse się
   zepsuć. Bez szukania na siłę egzotycznych błędów. Test do nowej rzeczy, a przed pushem raz `node --test` i `check.mjs`.
 - Commity naturalne i przemyślane. Wszystko sprawdzone na localhoście, zanim cokolwiek zostanie wypchnięte.
+- Numery wersji ustala ten, kto pisze kod: poprawki i drobne zmiany podnoszą trzecią liczbę, nowe rzeczy drugą.
 - Push na `main` i sprawdzanie na żywej stronie bez pytania. Gdy coś się popsuje: powiedzieć i naprawić.
 - Kafelek w portfolio ma nadążać za grą: po większej zmianie wyglądu nowy obrazek, po nowej funkcji zdanie w opisie.

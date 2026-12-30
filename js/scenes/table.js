@@ -144,6 +144,8 @@ export class Table extends Felt {
     const { seat, school } = this;
     if (this.phase !== 'bet' || this.game.time < this.guard || this.paper) return;
     if (seat.broke) { this.rescue(); return; }
+    // pieczątka czekała, aż skończy się przerwana ręka. Kto nie ma jeszcze żadnej, pozna kartę przy następnym siadaniu
+    if (seat.due && seat.ledger.visits) { this.visit(); return; }
     this.settleDown();
     const all = seat.bet === seat.balance && seat.bet >= 200, events = seat.deal(this.deck());
     this.sweep();

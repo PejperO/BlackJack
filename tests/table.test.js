@@ -425,14 +425,25 @@ test('premia za odznakę wpada raz, także za te, które ktoś miał, zanim prem
 });
 
 test('karta gościa nie wchodzi w drogę: ani na pierwszej wizycie, ani w środku ręki', async () => {
-  const fresh = await sit([], { ledger: {}, played: 0 });
-  assert.ok(!fresh.scene.paper, 'kto siada pierwszy raz, od razu gra');
-  const stage = await sit('10♠ 9♥ 6♦ 8♦ 2♣', { played: 3 });
+  const hand = '10♠ 9♥ 6♦ 8♦ 2♣', fresh = await sit([hand, hand], { ledger: {}, played: 0 });
+  await play(fresh, 'deal', 'stand');
+  await play(fresh, 'deal');
+  assert.ok(!fresh.scene.paper && fresh.can('hit'), 'kto siada pierwszy raz, od razu gra');
+  const stage = await sit([hand, hand], { played: 3 }), { ledger } = stage.game.seat;
   await play(stage, 'deal');
-  stage.game.seat.ledger.visit = '2026-01-01';
+  Object.assign(ledger, { visit: '2026-01-01', visits: 2 });
   stage.open(Table, {});
   await stage.run(0.6);
   assert.ok(!stage.scene.paper && stage.can('hit'), 'przerwana ręka ma pierwszeństwo');
+  await play(stage, 'stand');
+  await play(stage, 'deal');
+  assert.ok(stage.scene.paper && stage.can('visit'), 'a po niej karta przychodzi przed następnym rozdaniem');
+  stage.press('visit');
+  await stage.until((scene) => !scene.paper && calm(scene));
+  tidy(stage);
+  assert.equal(ledger.visits, 3);
+  await play(stage, 'deal');
+  assert.ok(stage.can('hit'), 'i gra się dalej');
 });
 
 test('bankrut, który wróci do stołu, od razu dostaje zdrapkę', async () => {

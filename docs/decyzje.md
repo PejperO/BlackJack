@@ -2,6 +2,15 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30, wersja 1.5.1
+
+- **Po przerwanej ręce karta gościa przychodzi przed następnym rozdaniem.** Przerwana ręka ma pierwszeństwo, ale karta czekała
+  wtedy aż do następnego siadania. Na telefonie przerywa się co chwilę, więc pieczątki brakowało akurat tym, którzy wracają. Karta
+  nie wyskakuje sama zaraz po ręce, bo zabierałaby przycisk spod palca i ucinała Bolca w pół zdania. Swoją pierwszą dalej poznaje
+  się dopiero przy siadaniu.
+- **Numery wersji ustala ten, kto pisze kod.** Autor nie chce się w to wtrącać. Poprawki i drobne zmiany podnoszą trzecią liczbę,
+  nowe rzeczy drugą.
+
 ## 2026-12-30, wersja 1.5
 
 - **Bolec pyta o imię raz, przed pierwszym wejściem do menu.** Autor chciał, żeby imię podawało się na dzień dobry i szło do teczki.
