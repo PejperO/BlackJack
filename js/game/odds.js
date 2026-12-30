@@ -4,55 +4,55 @@
  * Gdy krupier ma asa albo dziesiątkę, to już sprawdził, że nie ma blackjacka. Ta wiedza zmienia szanse na zakrytą kartę,
  * a przez nią także na każdą kartę, którą dobierze gracz, więc oba rozkłady ją uwzględniają.
  */
-import { worth } from './deck.js';
+import { DECKS, worth } from './deck.js';
 
-/** Wagi do klucza składu talii: po 5 stanów (0-4 sztuki) na wartości 1-9 i 17 na dziesiątki. */
-const WEIGHT = [0, 1, 5, 25, 125, 625, 3125, 15625, 78125, 390625, 1953125];
+/** Tyle jest na początku kart jednej wartości. Dziesiątek i figur razem cztery razy więcej. */
+const EACH = 4 * DECKS;
+/** Wagi do klucza składu talii: każda wartość ma w nim miejsce na wszystkie swoje karty. */
+const WEIGHT = Array.from({ length: 11 }, (_, c) => (c ? (EACH + 1) ** (c - 1) : 0));
 
 const counts = new Uint8Array(11); // ile kart danej wartości jeszcze nie widać (razem z zakrytą krupiera)
 let left = 0, key = 0, up = 0, barred = 0, houses = new Map();
-const out = new Float64Array(6); // krupier: 17, 18, 19, 20, 21, bust
 
 const take = (c) => { counts[c]--; left--; key -= WEIGHT[c]; };
 const put = (c) => { counts[c]++; left++; key += WEIGHT[c]; };
 
-/** Krupier dobiera do 17. sum: suma z asem liczonym jako 1. */
-function dealerDraws(sum, ace, chance, rest) {
-  const scale = chance / rest;
-  for (let c = 1; c <= 10; c++) {
-    const n = counts[c];
-    if (!n) continue;
-    const next = sum + c, soft = (ace || c === 1) && next <= 11, score = soft ? next + 10 : next;
-    if (score > 21) out[5] += n * scale;
-    else if (score >= 17) out[score - 17] += n * scale;
-    else {
-      counts[c]--;
-      dealerDraws(next, ace || c === 1, n * scale, rest - 1);
-      counts[c]++;
-    }
-  }
-}
+const score = (sum, ace) => (ace && sum <= 11 ? sum + 10 : sum);
 
-/** Rozkład wyników krupiera przy obecnym składzie talii. */
-function house() {
-  let result = houses.get(key);
-  if (result) return result;
-  out.fill(0);
-  const pool = left - (barred ? counts[barred] : 0);
-  for (let c = 1; c <= 10; c++) {
-    const n = counts[c];
-    if (!n || c === barred) continue;
-    const sum = up + c, ace = up === 1 || c === 1, score = ace && sum <= 11 ? sum + 10 : sum;
-    if (score >= 17) out[score - 17] += n / pool;
-    else {
-      counts[c]--;
-      dealerDraws(sum, ace, n / pool, left - 1);
-      counts[c]++;
+/**
+ * Wszystkie ręce, przez które krupier może przejść od karty first, od najkrótszych. Te same karty w innej kolejności to ta sama ręka,
+ * więc liczy się ją raz, a nie po kilkanaście razy. W steps każde dobranie to cztery liczby: z której ręki, jaka karta, ile takich
+ * ta ręka już ma i dokąd prowadzi. Poniżej zera są wyniki: -1 to 17, a -6 bust.
+ */
+function routes(first) {
+  const hands = [{ sum: first, ace: first === 1, drawn: Array(11).fill(0) }], places = new Map(), sizes = [0], steps = [];
+  for (let from = 0; from < hands.length; from++) {
+    const { sum, ace, drawn } = hands[from];
+    for (let c = 1; c <= 10; c++) {
+      const next = { sum: sum + c, ace: ace || c === 1, drawn: drawn.map((n, i) => (i === c ? n + 1 : n)) }, points = score(next.sum, next.ace), name = next.drawn.join();
+      if (points < 17 && !places.has(name)) { places.set(name, hands.push(next) - 1); sizes.push(sizes[from] + 1); }
+      steps.push(from, c, drawn[c], points < 17 ? places.get(name) : 16 - Math.min(points, 22));
     }
   }
-  result = Float64Array.from(out);
-  houses.set(key, result);
-  return result;
+  return { sizes, steps: Int16Array.from(steps), reach: new Float64Array(hands.length) };
+}
+const ROUTES = [];
+
+/** Rozkład wyników krupiera przy obecnym składzie talii: 17, 18, 19, 20, 21, bust. */
+function house() {
+  const known = houses.get(key);
+  if (known) return known;
+  const { sizes, steps, reach } = (ROUTES[up] ||= routes(up)), out = new Float64Array(6);
+  reach.fill(0);
+  reach[0] = 1;
+  for (let i = 0; i < steps.length; i += 4) {
+    const from = steps[i], c = steps[i + 1], n = counts[c] - steps[i + 2], to = steps[i + 3];
+    if (n <= 0 || (!from && c === barred)) continue;
+    const p = (reach[from] * n) / (left - (from ? sizes[from] : barred && counts[barred]));
+    if (to < 0) out[-1 - to] += p; else reach[to] += p;
+  }
+  houses.set(key, out);
+  return out;
 }
 
 /** Szansa, że następna karta gracza ma wartość c. */
@@ -63,7 +63,6 @@ function chance(c) {
   return (counts[c] * (pool - 1)) / (pool * (left - 1));
 }
 
-const score = (sum, ace) => (ace && sum <= 11 ? sum + 10 : sum);
 const outcome = (win = 0, push = 0, lose = 0, ev = win - lose) => ({ win, push, lose, ev });
 const add = (to, from, p) => { to.win += from.win * p; to.push += from.push * p; to.lose += from.lose * p; to.ev += from.ev * p; };
 const LOST = outcome(0, 0, 1);
@@ -146,12 +145,12 @@ function splitting(pair, again) {
   return result;
 }
 
-/** Ustawia talię bez kart, które widać na stole. */
+/** Ustawia wszystkie talie bez kart, które widać na stole. */
 function set(visible, upCard) {
-  counts.fill(4);
+  counts.fill(EACH);
   counts[0] = 0;
-  counts[10] = 16;
-  left = 52;
+  counts[10] = 4 * EACH;
+  left = 13 * EACH;
   key = 0;
   for (let c = 1; c <= 10; c++) key += counts[c] * WEIGHT[c];
   for (const card of visible) take(worth(card));
@@ -180,6 +179,6 @@ export function odds({ cards, dealer, others = [], double = true, split = false,
 
 /** Szansa, że krupier z asem ma pod spodem dziesiątkę, i średni zysk z ubezpieczenia w stawkach. */
 export function insuranceOdds(cards) {
-  const tens = 16 - cards.filter((card) => worth(card) === 10).length, win = tens / (51 - cards.length);
+  const tens = 4 * EACH - cards.filter((card) => worth(card) === 10).length, win = tens / (13 * EACH - 1 - cards.length);
   return { win, ev: (3 * win - 1) / 2 };
 }

@@ -15,9 +15,10 @@ const after = (text, moves, data) => { const seat = seatWith(text, data); for (c
 
 test('rada pasuje do sytuacji', () => {
   assert.equal(says('10♠ 10♥ 2♦ 9♦'), 'hit.stiff');
-  assert.equal(says('10♠ 10♥ 6♦ 9♦'), 'why.push');
+  assert.equal(says('10♠ 10♥ 5♦ 9♦'), 'why.push');
+  assert.equal(says('10♠ 10♥ 6♦ 9♦'), 'close');
   assert.equal(says('7♠ 9♥ 7♦ 8♦'), 'why.risk');
-  assert.equal(says('5♠ 5♥ 3♦ 9♦'), 'why.paid');
+  assert.equal(says('A♠ 5♥ 2♦ 9♦'), 'why.paid');
   assert.equal(says('10♠ 10♥ 7♦ 8♦'), 'doomed');
   assert.equal(says('10♠ 6♥ 6♦ 9♦'), 'stand.weak');
   assert.equal(says('10♠ 4♥ 2♦ 9♦'), 'close');
@@ -47,7 +48,7 @@ test('to, co Bolec mówi o szansach, zgadza się z rachunkiem', () => {
     assert.ok(insuranceQuip(hand).params.ins < 34, `${text}: ubezpieczenie nigdy się nie opłaca`);
     for (const up of RANKS) {
       const [dealer] = cards(`${up}♣`), advice = advise({ cards: hand, dealer, can: { double: fresh, split } });
-      const { topic, params } = hint({ hand: { cards: hand }, up: dealer }, advice), { best, book, moves } = advice, note = `${text} na ${up}: ${topic}`;
+      const { topic, params } = hint({ hand: { cards: hand }, up: dealer }, advice), { best, moves } = advice, note = `${text} na ${up}: ${topic}`;
       const shown = (move) => Math.round(moves[move].win * 100), higher = Object.keys(moves).filter((move) => shown(move) > shown(best)).sort((a, b) => moves[b].win - moves[a].win);
       const rival = moves[higher[0]], weak = worth(dealer) >= 2 && worth(dealer) <= 6;
       heard.add(topic);
@@ -55,21 +56,19 @@ test('to, co Bolec mówi o szansach, zgadza się z rachunkiem', () => {
       if (topic === 'why.paid') assert.ok(/double|split/.test(best) && moves[best].ev > 0 && params.rival === higher[0].toUpperCase(), note);
       if (topic === 'why.push') assert.ok(moves[best].push > rival.push && moves[best].ev > rival.ev, note);
       if (topic === 'why.risk') assert.ok(/double|split/.test(higher[0]) && moves[best].ev < 0 && moves[best].ev > rival.ev, note);
-      if (topic === 'why.cards') assert.ok(book !== best && params.book === book.toUpperCase(), note);
-      else assert.equal(book, best, `${note}: tabela mówi co innego`);
       if (topic === 'stand.weak') assert.ok(weak, note);
       if (topic === 'hit.stiff') assert.ok(!weak, note);
       if (topic === 'stand.strong') assert.ok(moves.stand.win >= 0.5, note);
       if (topic.startsWith('double')) assert.ok(moves.double.ev > 0, note);
     }
   }
-  for (const topic of ['paid', 'push', 'risk', 'cards']) assert.ok(heard.has(`why.${topic}`), topic);
+  for (const topic of ['paid', 'push', 'risk']) assert.ok(heard.has(`why.${topic}`), topic);
 });
 
 test('granie z tabeli nigdy nie jest błędem', () => {
   const seat = seatWith('4♠ 10♥ 5♦ 7♣ 7♦ 2♣', {});
   seat.act('hit');
-  assert.deepEqual([seat.advice.best, seat.advice.book], ['stand', 'hit'], 'szesnastka z małych kart: rachunek mówi co innego niż tabela');
+  assert.equal(seat.advice.best, 'hit', 'szesnastka z małych kart to dalej szesnastka');
   seat.act('hit');
   assert.ok(seat.notes.every(({ grade, loss }) => grade === 'good' && loss === 0));
 });

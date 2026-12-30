@@ -47,7 +47,7 @@ stays in your browser.
 
 | Rule | At this table |
 | --- | --- |
-| Deck | one deck of 52 cards, shuffled before every hand, so there is nothing to count |
+| Cards | six decks, shuffled together before every hand, so there is nothing to count |
 | Dealer | stands on every 17 and checks for blackjack |
 | Blackjack | pays 3 to 2 |
 | Double | on any two cards, also after a split |
@@ -56,8 +56,8 @@ stays in your browser.
 | Surrender | never an option |
 | Bets | 10 to 500 |
 
-The shuffle is a Fisher-Yates driven by `crypto.getRandomValues`, and the dealer never cheats. With perfect play the game
-is about even: the player's edge is roughly 0.2% of the bet.
+The shuffle is a Fisher-Yates driven by `crypto.getRandomValues`, and the dealer never cheats. The odds are those of a real
+casino: with perfect play the house keeps about 0.4% of every bet, and from a player who goes by gut feeling about 5%.
 
 ## Running it
 
@@ -93,7 +93,7 @@ Plain HTML, CSS and JavaScript modules with no dependencies. The game itself has
   pixels.
 - **Sound** is synthesised with Web Audio, including music that never repeats note for note and thickens when you are on
   a winning streak. It has its own switch, for those who only want the chips to click.
-- **Odds** are exact, not simulated: every way the remaining deck can play out is counted in a few milliseconds.
+- **Odds** are exact, not simulated: every way the cards left in six decks can play out is counted in a few milliseconds.
 
 | Folder | What is inside |
 | --- | --- |

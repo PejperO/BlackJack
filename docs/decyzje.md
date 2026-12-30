@@ -2,6 +2,27 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30, wersja 1.4
+
+- **Sześć talii zamiast jednej.** Autor chce szans jak w legalnym kasynie i wybrał sześć, gdy zobaczył liczby. Wszystkie tasuje się
+  razem przed każdym rozdaniem, więc liczenia kart dalej nie ma. Średni wynik na rozdanie, w stawkach: gra z tabeli -0,40% (przy
+  jednej talii było +0,17%), z głową -1,4%, na czuja -5,2%. Pierwsza liczba jest policzona ze wszystkich układów, reszta z 27 mln
+  rozdań na gracza.
+- **Tabela strategii jest teraz ta sama co przy prawdziwym stole.** Zmieniło się 14 pól, na przykład na ósemce już się nie podwaja,
+  a jedenastka na asa to HIT.
+- **Bolec mówi zawsze to samo co ściąga.** Przy jednej talii dokładny rachunek czasem wygrywał z tabelą, głównie przy 16 z małych
+  kart na dziesiątkę, i trzeba było to tłumaczyć. Przy sześciu inny ruch bywa lepszy najwyżej o dwie setne stawki, więc wyjątki
+  i teksty o nich wypadły. Granie z tabeli nigdy nie jest błędem.
+- **STAND na 16 przeciw dziesiątce nie jest już błędem.** HIT jest lepszy o 0,006 stawki, czyli to prawie rzut monetą, i tak mówi
+  Bolec.
+- **Ręce krupiera liczą się bez powtórek.** Przy sześciu taliach dawny rachunek trwał do 170 ms na szybkim komputerze, więc telefon
+  by się zacinał. Te same karty w innej kolejności to ta sama ręka, więc `routes` w `odds.js` układa je raz. Średnio jest 2,5 ms,
+  a najgorzej 40, czyli tyle co dawniej przy jednej talii, z identycznym wynikiem.
+- **Zdrapka za 21 rozdań daje średnio 561 monet, a nie 533.** Miarą jest dalej ktoś, kto gra na czuja i zawsze za 500, a sześć talii
+  zabiera mu trochę więcej.
+- **Zaległości z teczki są przenumerowane.** Pole to numer wiersza ściągi, a wiersze się przesunęły. Stare leżą w zapisie pod nazwą
+  `debts` i przy wczytaniu przechodzą przez `MOVED` w `ledger.js`. Następna zmiana wierszy będzie wymagała tego samego.
+
 ## 2026-12-30, wersja 1.3
 
 - **Bolec narysowany od nowa: blondyn, płasko.** Autorowi nie pasował do klimatu, zwłaszcza czapka, która udawała coś realnego.
@@ -16,9 +37,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 
 ## 2026-12-30, wersja 1.2
 
-- **Przy stole żadnych ulg.** Autor chce szans jak w legalnym kasynie, więc pomoc przychodzi tylko spoza stołu. Talia, zasady
-  i krupier są w tej wersji nietknięte. Przy okazji wyszło, że jedna talia jest dla gracza trochę łaskawsza niż sześć, którymi
-  zwykle grają kasyna. Czy to zmieniać, rozstrzyga autor (pytanie w `stan.md`).
+- **Przy stole żadnych ulg.** Autor chce szans jak w legalnym kasynie, więc pomoc przychodzi tylko spoza stołu. Przy okazji
+  wyszło, że jedna talia jest dla gracza trochę łaskawsza niż sześć, którymi zwykle grają kasyna. Stąd wersja 1.4.
 - **Portfel ma rosnąć, więc większe są prezenty, a nie szanse.** Autor zauważył, że na dłuższą metę każdy kończy na zdrapkach
   ratunkowych i nie ma za co kupować w sklepiku. Symulacja (`tools/economy.mjs`) pokazała, że winna jest nie średnia strata, tylko
   wahania. Stół zabiera 1% stawki komuś, kto gra z głową, i 5% komuś, kto gra na czuja, za to 21 rozdań po 100 potrafi dać plus albo
@@ -219,13 +239,11 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   a wynik jest co do ułamka procenta, więc Bolec nigdy nie kłamie.
 - **Ocena ruchu po utraconej wartości, nie po tabeli.** Ruch wbrew tabeli, który kosztuje grosze, to drobiazg (`slip`), a nie
   wpadka (`blunder`). Progi są w `strategy.js`.
-- **Procent na przycisku to szansa na wygraną, a remis nie jest wygraną.** Dlatego w około 14% rozdań koronka stoi przy ruchu
+- **Procent na przycisku to szansa na wygraną, a remis nie jest wygraną.** Dlatego w około 15% rozdań koronka stoi przy ruchu
   z niższym procentem: częściej remisuje, gra o dwie stawki albo nie dokłada monet do przegranej. Bolec mówi wtedy, skąd ta
   różnica (tematy `why` w i18n), a test w `coach.test.js` pilnuje, żeby jego wyjaśnienie zgadzało się z rachunkiem.
-- **Granie z tabeli nigdy nie jest błędem.** Przy rękach z trzech i więcej kart rachunek czasem wskazuje inny ruch niż tabela
-  (głównie 16 z małych kart na dziesiątkę). Szkółka go podpowiada, ale kto zagra po książkowemu, nie traci oceny.
-- **Zasady dobrane tak, żeby gra była na zero.** Jedna talia, krupier stoi na każdym 17, double na dowolne dwie karty i po
-  splicie: przewaga gracza to około +0,17%. Bezbłędna gra nie traci monet, więc w podsumowaniu „cena błędów" mówi prawdę.
+- **Zasady jak przy dobrym stole:** krupier stoi na każdym 17, blackjack płaci 3 do 2, double jest na dowolne dwie karty, także po
+  splicie. Bezbłędna gra prawie nic nie kosztuje, więc w podsumowaniu „cena błędów" mówi prawdę.
 - **Zdrapki od Bolca** (ze Scritchy Scratchy): jedna za każde 21 rozdań i jedna ratunkowa, gdy skończą się monety. Zawsze coś
   dają, bo to prezent, a nie zakład. Nie liczą się do wyniku sesji.
 - **Wygrana w kolorze złotym, przegrana szara albo burgundowa.** Bez zieleni i czerwieni obok siebie, bo robi się choinka.
@@ -247,5 +265,6 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Własny silnik pixel artu na indeksach palety.** Obraz to tablica numerów kolorów, zamieniana na RGB na samym końcu.
   Dzięki temu światło i cień są przejściem po rampie zamiast przezroczystością, nic nie wychodzi poza paletę, a zmiana
   koloru to podmiana tabeli. Rysunki powstają w kodzie, więc nie ma plików graficznych ani licencji do pilnowania.
-- **Jedna talia 52 kart, tasowana przed każdą ręką.** Tak rozumiemy „automatyczny szufler, bez siedmiu talii i liczenia".
+- **Karty tasowane od nowa przed każdą ręką.** Tak rozumiemy „automatyczny szufler, bez liczenia kart". Do wersji 1.3 grała jedna
+  talia, potem sześć.
 - **Praca na gałęzi `art-style`**, `main` zostaje czysty, dopóki autor nie przyjmie gry.

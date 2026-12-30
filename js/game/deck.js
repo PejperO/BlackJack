@@ -1,4 +1,7 @@
-/* Talia 52 kart i uczciwe tasowanie. */
+/* Sześć talii w automatycznym szuflerze i uczciwe tasowanie. */
+
+/** Tyle talii miesza się razem przed każdym rozdaniem, jak przy zwykłym stole w kasynie. */
+export const DECKS = 6;
 
 export const SUITS = ['spade', 'heart', 'diamond', 'club'];
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -16,9 +19,9 @@ export function secure(n) {
   }
 }
 
-/** Świeża talia potasowana algorytmem Fishera-Yatesa. Karty schodzą z końca tablicy. */
+/** Wszystkie karty stołu potasowane algorytmem Fishera-Yatesa. Schodzą z końca tablicy. */
 export function freshDeck(random = secure) {
-  const deck = SUITS.flatMap((suit) => RANKS.map((rank) => ({ rank, suit })));
+  const deck = Array.from({ length: DECKS }, () => SUITS.flatMap((suit) => RANKS.map((rank) => ({ rank, suit })))).flat();
   for (let i = deck.length - 1; i > 0; i--) {
     const j = random(i + 1);
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -46,9 +49,13 @@ const SHORT = Object.fromEntries(Object.entries(SIGNS).map(([sign, suit]) => [su
 export const cards = (text) => text.trim().split(/\s+/).filter(Boolean).map((item) => ({ rank: item.slice(0, -1), suit: SIGNS[item.at(-1)] }));
 export const spell = (list) => list.map(({ rank, suit }) => rank + SHORT[suit]).join(' ');
 
-/** Potasowana talia, w której najpierw wyjdą podane karty. Tylko dla samouczka i testów. */
+/** Potasowane karty, z których najpierw wyjdą podane. Tylko dla samouczka i testów. */
 export function stackedDeck(text, random = secure) {
-  const first = cards(text), taken = new Set(first.map((card) => card.rank + card.suit));
-  if (taken.size !== first.length) throw new Error(`Powtórzona karta: ${text}`);
-  return [...freshDeck(random).filter((card) => !taken.has(card.rank + card.suit)), ...first.reverse()];
+  const first = cards(text), deck = freshDeck(random);
+  for (const { rank, suit } of first) {
+    const at = deck.findIndex((card) => card.rank === rank && card.suit === suit);
+    if (at < 0) throw new Error(`Tylu takich samych kart nie ma: ${text}`);
+    deck.splice(at, 1);
+  }
+  return [...deck, ...first.reverse()];
 }

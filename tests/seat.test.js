@@ -162,7 +162,7 @@ test('zdrapki: ratunkowa jest tego samego dnia coraz mniejsza, a zwykła zawsze 
 test('zwykła zdrapka oddaje średnio to, co przez 21 rozdań za maksa traci ktoś, kto gra na czuja', () => {
   // każda waga raz, więc to dokładna średnia, a nie losowanie; pola są od siebie niezależne
   const all = Array.from({ length: 100 }, (_, i) => ticket('bonus', 0, () => i).fields), mean = (n) => all.reduce((sum, fields) => sum + fields[n], 0) / 100;
-  const average = (mean(0) + mean(1)) * mean(2), cost = TICKET_EVERY * RULES.max * 0.05;
+  const average = (mean(0) + mean(1)) * mean(2), cost = TICKET_EVERY * RULES.max * 0.052;
   assert.ok(average >= cost && average < cost * 1.2, `${average} wobec ${cost}`);
 });
 
@@ -172,7 +172,7 @@ test('ocena sesji: umiejętność oddzielona od szczęścia', () => {
   for (let i = 0; i < 10; i++) good.add({ bet: 100, net: -100, hands: [{ result: 'lose' }], dealer: '', notes: [note('good')] });
   assert.equal(good.grade, 'S', 'pech nie psuje oceny');
   assert.equal(good.streak, -10);
-  assert.ok(good.luck < -1000);
+  assert.ok(good.luck < -990);
   const lucky = new Session();
   for (let i = 0; i < 10; i++) lucky.add({ bet: 100, net: 100, hands: [{ result: 'win' }], dealer: '', notes: [note('blunder', 0.3)] });
   assert.equal(lucky.grade, 'E', 'fart jej nie poprawia');

@@ -184,11 +184,6 @@ export const en = {
         '*{rival}* just doubles what you can lose. *{best}*.', 'More coins while he\'s ahead? Nope. *{best}*.', 'Tempted to *{rival}*? You pay twice. *{best}*.',
         'Two bets on a weak hand? *{best}*.', 'Pretty percent, ugly bill. *{best}*.', '*{rival}* is an expensive way to be sad. *{best}*.',
       ],
-      cards: [
-        'The chart says *{book}*, your cards disagree. *{best}*.', 'An exception to the chart. Love those. *{best}*.',
-        'Against the chart, but I did the maths: *{best}*.', 'The chart has its view, your cards have theirs. *{best}*.',
-        'With these cards *{best}* does better.',
-      ],
     },
     close: [
       'Coin flip. The chart says *{best}*, so do I.', 'It hardly matters. I\'d go *{best}*.', 'Even the pros argue here. *{best}*.',
@@ -602,7 +597,7 @@ export const en = {
         'Cat shuffles, candles burn. *Shall we?*', 'Stuck in a queue? *We\'re sitting.*', 'Cards are ready, *the dealer is... himself*.',
         'Pick a tile. *I\'ll pick a face.*', 'The internet can wait. *Aces won\'t.*', 'One hand? *Nobody ever played just one.*',
         'Your thumb is bored anyway. *Let\'s hire it.*', 'I feel *good cards* today. Felt them yesterday too.', 'No ads here. *Only my jokes.*',
-        'Free entry. *Leaving is harder.*', 'New haircut. *Not a word.*',
+        'Free entry. *Leaving is harder.*', 'New haircut. *Not a word.*', 'Six decks in the shuffler. *Count on luck, not cards.*',
       ],
       night: [
         'Can\'t sleep? *Neither can we.*', 'At this hour the cards *whisper*.', 'The table is *quietest* after midnight.',
@@ -621,7 +616,7 @@ export const en = {
         newyear: ['Happy *new deal!*', 'New year\'s resolution? *Stand on 17.*'],
         valentine: ['Valentine\'s. *Hearts are up today.*', 'The dealer got a card. *A two of clubs.*'],
         blackjack: ['It\'s *Blackjack Day!* Really, that\'s a thing.', 'March 2, or 3/2 in the US. *Just like a blackjack pays!*'],
-        fools: ['Today the dealer draws to 30. *April fools.*', 'It\'s all aces today. *Kidding. An honest 52.*'],
+        fools: ['Today the dealer draws to 30. *April fools.*', 'It\'s all aces today. *Kidding. Six honest decks.*'],
         halloween: ['The dealer came *without a costume*.', 'Boo! *It\'s only me. And a man with no face.*'],
         xmas: ['Merry Christmas! *There\'s a chair for one more.*', 'Dinner done? *To the table. The other one.*'],
         eve: ['We can fit *a few hands* before midnight.', 'Three, two, one... *deal!*'],
@@ -762,16 +757,16 @@ export const en = {
     clean: 'Empty. No mistakes to fix!', unknown: 'Mistakes from the table land here, so you know what to practise.',
     fair: 'IS IT RIGGED?', was: 'was', due: 'should be', mine: 'your BJs', house: 'dealer BJs', broken: 'dealer busts', landed: 'winning STANDs',
     few: 'We\'ll do the maths after {n} hands, {left} to go.', calm: 'All normal. The differences are pure chance.', odd: 'Way off, but still chance. It happens to one file in a hundred.',
-    why: 'Before every hand the deck is shuffled by the generator browsers use for encryption.',
+    why: 'Before every hand the cards are shuffled by the generator browsers use for encryption.',
     rules: 'TABLE RULES',
     table: [
-      'One deck, shuffled before every hand. Counting cards gets you nowhere.', 'The dealer draws to 17 and stands on every 17.', 'Blackjack pays 3 to 2, a push returns the bet.',
+      'Six decks, shuffled before every hand. Counting cards gets you nowhere.', 'The dealer draws to 17 and stands on every 17.', 'Blackjack pays 3 to 2, a push returns the bet.',
       'DOUBLE on any two cards, also after a SPLIT.', 'SPLIT up to four hands. Split aces get one card each.', 'Insurance costs half the bet. No surrender, that is for the weak.',
     ],
     about: 'ABOUT THE GAME',
     facts: [
       'The coins are make-believe. You can\'t buy them or cash them out, and Bolec only takes them for decorations. The odds never change.', 'No ads, accounts or cookies. The game sends nothing, and the save lives only in this browser.',
-      'A real casino has worse rules and wins in the long run. Here we play for fun.',
+      'The rules and the odds are those of a real casino, so in the long run the house wins. That is why we only play for fun.',
     ],
     contact: 'WRITE TO THE AUTHOR', reset: 'START FROM ZERO', sure: 'WIPE EVERYTHING?', version: 'version {version}',
   },
@@ -794,7 +789,7 @@ export const en = {
   sheet: {
     title: 'CHEAT SHEET', openLabel: 'Cheat sheet: what to play when', closeLabel: 'Put the cheat sheet away and play on', back: 'BACK TO THE GAME',
     hard: 'TOTAL', soft: 'WITH AN ACE', pair: 'PAIR',
-    cell: 'You have {you}, dealer {up}: {move}', here: 'That is your hand on the table.', or: 'Can\'t double? Then {move}.', exact: 'With these cards {move} is better.',
+    cell: 'You have {you}, dealer {up}: {move}', here: 'That is your hand on the table.', or: 'Can\'t double? Then {move}.',
     how: 'Rows are you, columns the dealer.', strip: 'Can\'t double? Play the strip colour.',
     insurance: 'Insurance? Never.', never: 'It loses money in the long run.',
   },

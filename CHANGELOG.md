@@ -3,6 +3,18 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.4.0 (30 December 2026)
+
+### Changed
+
+- The table now deals from six decks instead of one, like most casinos do. They are still shuffled together before every
+  hand, so there is nothing to count. With perfect play the house keeps about 0.4% of every bet. Until now the player was
+  ahead by a hair.
+- The cheat sheet and Bolec teach the standard six-deck strategy, the one worth knowing at a real table. Fourteen fields
+  are different: an 8 is never doubled any more, and 11 against an ace is a HIT.
+- Standing on 16 against a ten no longer counts as a mistake. With six decks it is as good as a coin flip.
+- A scratch card for 21 hands pays a little more, 561 coins on average, to make up for what six decks take.
+
 ## 1.3.0 (30 December 2026)
 
 ### Changed

@@ -16,21 +16,20 @@ export const LABEL = { hit: 'HIT', stand: 'STAND', double: 'DOUBLE', split: 'SPL
 /** Rada: { topic, mood, params }. */
 export function hint(round, advice) {
   const { cards } = round.hand, { sum, soft } = total(cards), up = worth(round.up), weak = up >= 2 && up <= 6;
-  const { best, book, moves } = advice, can = (move) => move in moves, shown = (move) => percent(moves[move].win);
+  const { best, moves } = advice, can = (move) => move in moves, shown = (move) => percent(moves[move].win);
   const pair = cards.length === 2 && worth(cards[0]) === worth(cards[1]) ? worth(cards[0]) : 0;
   const others = Object.keys(moves).filter((move) => move !== best), even = others.some((move) => Math.abs(moves[best].ev - moves[move].ev) < CLOSE);
   // ruch, który na przycisku ma wyższy procent niż ten z koronką: Bolec tłumaczy wtedy, skąd ta różnica
   const rival = others.filter((move) => shown(move) > shown(best)).sort((a, b) => moves[b].win - moves[a].win)[0];
   const twice = (move) => move === 'double' || move === 'split';
   const params = {
-    sum, up: round.up.rank, best: LABEL[best], book: LABEL[book], rival: LABEL[rival], win: shown(best), bust: percent(advice.bust), house: percent(advice.dealerBust),
+    sum, up: round.up.rank, best: LABEL[best], rival: LABEL[rival], win: shown(best), bust: percent(advice.bust), house: percent(advice.dealerBust),
   };
   const topic = () => {
     if (rival && twice(best)) return 'why.paid';
     if (best === 'split') return pair === 1 ? 'split.aces' : pair === 8 ? 'split.eights' : 'split.other';
     if (best === 'double') return pair === 5 ? 'double.fives' : soft ? 'double.soft' : 'double.hard';
     if (pair === 10 && can('split')) return 'stand.tens';
-    if (best !== book) return 'why.cards';
     if (even && rival) return 'close';
     if (rival) return twice(rival) ? 'why.risk' : 'why.push';
     if (moves[best].win < 0.24) return 'doomed';

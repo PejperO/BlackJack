@@ -22,7 +22,7 @@ const DIM = DARKER.map((to, from) => (from === C.n1 ? from : to));
 /** Układ karty dla ekranu. W pionie jedna kolumna, w poziomie dwie: sumy obok par. */
 export function sheetLayout({ w, h, portrait, safe }) {
   const room = { x: safe.left + 1, y: safe.top + 1, w: w - safe.left - safe.right - 2, h: h - safe.top - Math.round(safe.bottom * 0.45) - 2 };
-  const columns = portrait ? [['hard', 'soft', 'pair']] : [['hard', 'soft'], ['pair']], lines = portrait ? SHEET.length : 13;
+  const columns = portrait ? [['hard', 'soft', 'pair']] : [['hard', 'soft'], ['pair']], lines = Math.max(...columns.map((kinds) => SHEET.filter(({ kind }) => kinds.includes(kind)).length));
   const cw = Math.min(17, Math.floor((room.w - 10 - columns.length * LABEL - (columns.length - 1) * 8) / (columns.length * 10))), wide = LABEL + cw * 10;
   // najpierw to, co musi być, a potem po kolei: przycisk pod kartą, tytuły części i wyższe wiersze
   let spare = room.h - (8 + HEAD + TOP + (portrait ? FOOT : 0)) - (columns[0].length - 1) * GAP - lines * 9;
@@ -68,8 +68,8 @@ export class Sheet {
   /** Pole dla ręki, która właśnie czeka na ruch. Zapamiętane, bo chowająca się ściąga jest jeszcze widoczna, gdy gra już idzie dalej. */
   hand() {
     if (this.phase !== 'play') return null;
-    const { seat } = this.table, { hand: { cards }, up } = seat.round, { best, book } = seat.advice;
-    return { ...locate(cards, up, seat.options()), sum: total(cards).sum, better: best === book ? null : best };
+    const { seat } = this.table, { hand: { cards }, up } = seat.round;
+    return { ...locate(cards, up, seat.options()), sum: total(cards).sum };
   }
 
   close() {
@@ -116,9 +116,7 @@ export class Sheet {
     if (!focus) return this.phase === 'insurance' ? [[t('sheet.insurance')], [t('sheet.never')]] : [[t('sheet.how')], [t('sheet.strip')]];
     const { row, column } = focus, code = SHEET[row].codes[column], here = focus === now;
     const you = rowName(SHEET[row], here && SHEET[row].kind !== 'pair' ? now.sum : null), lines = [[t('sheet.cell', { you, up: DEALER[column] }), decode(code)]];
-    // przy ręce na stole tabela czasem przegrywa z dokładnym rachunkiem i wtedy trzeba to powiedzieć
-    if (here && now.better) lines.push([t('sheet.exact'), now.better]);
-    else if (FALLBACK[code]) lines.push([t('sheet.or'), FALLBACK[code]]);
+    if (FALLBACK[code]) lines.push([t('sheet.or'), FALLBACK[code]]);
     else if (here) lines.push([t('sheet.here')]);
     return lines;
   }

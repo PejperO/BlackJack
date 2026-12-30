@@ -25,7 +25,7 @@ test('pole ściągi to zawsze ruch z tabeli, którą zna Bolec', () => {
     assert.equal(decode(SHEET[row].codes[column], double), chart(cards, card(u), can), `${a}+${b}+${c} na ${u}`);
   }
   assert.equal(seen.size, SHEET.length * DEALER.length, 'każde pole ma swoją rękę');
-  assert.deepEqual(SHEET.map((row) => rowName(row)), ['17+', '13-16', '12', '11', '10', '9', '8', '5-7', 'A+9', 'A+8', 'A+7', 'A+6', 'A+2-5', 'A+A', '10+10', '9+9', '8+8', '7+7', '6+6', '5+5', '4+4', '3+3', '2+2']);
+  assert.deepEqual(SHEET.map((row) => rowName(row)), ['17+', '13-16', '12', '11', '10', '9', '5-8', 'A+8-9', 'A+7', 'A+6', 'A+4-5', 'A+2-3', 'A+A', '10+10', '9+9', '8+8', '7+7', '6+6', '5+5', '4+4', '3+3', '2+2']);
 });
 
 test('ściąga mieści się w całości na każdym ekranie', () => {
@@ -39,7 +39,7 @@ test('ściąga mieści się w całości na każdym ekranie', () => {
     assert.ok(legend[1] + 29 <= ch - 3, `${note}: zdania pod tabelą`);
     for (const [lang, { sheet, moves }] of Object.entries(BOOKS)) {
       const names = Object.values(moves).slice(0, 4).map(([name]) => name), widest = (text) => Math.max(...names.map((name) => small7.measure(text.replace('{move}', name))));
-      for (const key of ['here', 'or', 'exact', 'how', 'strip', 'insurance', 'never']) assert.ok(widest(sheet[key]) <= legend[2], `${note}, ${lang}: ${key}`);
+      for (const key of ['here', 'or', 'how', 'strip', 'insurance', 'never']) assert.ok(widest(sheet[key]) <= legend[2], `${note}, ${lang}: ${key}`);
       for (const row of SHEET) assert.ok(widest(sheet.cell.replace('{you}', rowName(row)).replace('{up}', '10')) <= legend[2], `${note}, ${lang}: ${rowName(row)}`);
       assert.ok(names.reduce((sum, name) => sum + 15 + small7.measure(name), -4) <= legend[2], `${note}, ${lang}: legenda`);
       for (const { kind } of titles) assert.ok(small7.measure(sheet[kind]) < 80, `${note}, ${lang}: ${kind}`);
@@ -94,15 +94,14 @@ test('ściąga od razu pokazuje pole dla ręki na stole i słucha palca', async 
   await play(stage, 'hit');
   stage.press('sheet');
   await stage.run(1);
-  // Bolec liczy dokładnie i tu radzi co innego niż tabela, więc ściąga musi to wytłumaczyć
-  assert.match(read(), /Masz 16, krupier 10: HIT.*Z tymi kartami lepiej STAND/);
+  assert.match(read(), /Masz 16, krupier 10: HIT.*To twoja ręka/);
   const { sheet } = stage.scene, { card: [x, y, w, h], rows, cw, rh, label } = sheet.at;
-  const spot = (row, column) => [x + rows[row].x + label + cw * (column + 0.5), y + rows[row].y + rh / 2];
-  stage.scene.tap(...spot(10, 3));
+  const spot = (name, column) => { const row = rows.find((it) => rowName(it) === name); return [x + row.x + label + cw * (column + 0.5), y + row.y + rh / 2]; };
+  stage.scene.tap(...spot('A+7', 3));
   assert.match(read(), /Masz A\+7, krupier 5: DOUBLE.*Wtedy STAND/);
-  stage.scene.drag(...spot(16, 8));
+  stage.scene.drag(...spot('8+8', 8));
   assert.match(read(), /Masz 8\+8, krupier 10: SPLIT/);
-  stage.scene.hover(...spot(22, 9));
+  stage.scene.hover(...spot('2+2', 9));
   assert.match(read(), /Masz 2\+2, krupier A: HIT/);
   stage.scene.tap(x + w / 2, y + 8);
   assert.ok(sheet.open, 'stuknięcie w tytuł niczego nie zamyka');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { stackedDeck, total } from '../js/game/deck.js';
+import { DECKS, stackedDeck, total } from '../js/game/deck.js';
 import { RULES, Round } from '../js/game/round.js';
 
 /** Kolejność kart: gracz, krupier, gracz, krupier (zakryta), potem dobierane. */
@@ -169,7 +169,7 @@ test('runda przerwana w połowie wczytuje się z zapisu i gra dalej tak samo', (
   assert.deepEqual(JSON.parse(JSON.stringify(copy)), JSON.parse(JSON.stringify(round)));
 });
 
-test('losowe rozdania: karty się nie powtarzają, a rachunek się zgadza', () => {
+test('losowe rozdania: żadna karta nie ginie ani się nie mnoży, a rachunek się zgadza', () => {
   for (let i = 0; i < 4000; i++) {
     const round = new Round({ bet: 100, deck: stackedDeck('') });
     round.start();
@@ -180,7 +180,9 @@ test('losowe rozdania: karty się nie powtarzają, a rachunek się zgadza', () =
       round.act(moves[Math.floor(Math.random() * moves.length)]);
     }
     const table = [...round.dealer, ...round.hands.flatMap((hand) => hand.cards)];
-    assert.equal(new Set([...table, ...round.deck].map((card) => card.rank + card.suit)).size, 52);
+    const seen = {};
+    for (const { rank, suit } of [...table, ...round.deck]) seen[rank + suit] = (seen[rank + suit] || 0) + 1;
+    assert.ok(Object.values(seen).every((n) => n === DECKS) && Object.keys(seen).length === 52);
     assert.ok(round.hands.every((hand) => hand.result && Number.isInteger(hand.pay)));
     assert.equal(round.net, round.pay - round.stake);
     if (round.hands.some((hand) => hand.result !== 'bust') && !round.dealerNatural && round.hands[0].result !== 'blackjack') assert.ok(total(round.dealer).sum >= 17);

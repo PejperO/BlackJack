@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { small7 } from '../js/art/font.js';
+import { rowName } from '../js/art/sheet.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
 import { BADGES, EXTRA, GOALS, Ledger, today } from '../js/game/ledger.js';
 import { PRIZES, Seat } from '../js/game/seat.js';
+import { DEALER, SHEET } from '../js/game/strategy.js';
 import { BOOKS, find } from '../js/i18n/index.js';
 import { Folder } from '../js/scenes/folder.js';
 import { Menu } from '../js/scenes/menu.js';
@@ -76,13 +78,21 @@ test('odbicie od dna: najpierw zdrapka ratunkowa, potem 2000 monet', () => {
 });
 
 test('błąd trafia na listę do poćwiczenia, a dwa dobre ruchy go skreślają', () => {
-  const at = seat(), hard16 = '10♠ 10♥ 6♦ 7♦ 2♣ 9♣';
-  hand(at, hard16, 'stand');
+  const at = seat(), hard14 = '10♠ 10♥ 4♦ 7♦ 5♣ 9♣';
+  hand(at, hard14, 'stand');
   assert.equal(at.ledger.weak.length, 1);
-  hand(at, hard16, 'hit', 'stand');
+  hand(at, hard14, 'hit', 'stand');
   assert.equal(at.ledger.weak.length, 1);
-  hand(at, hard16, 'hit', 'stand');
+  hand(at, hard14, 'hit', 'stand');
   assert.deepEqual(at.ledger.weak, []);
+});
+
+test('zaległości z czasów jednej talii trafiają na te same pola dzisiejszej ściągi', () => {
+  const spots = ({ ledger }) => ledger.weak.map((field) => `${rowName(SHEET[Math.floor(field / 10)])}/${DEALER[field % 10]}`).sort();
+  const at = seat({ ledger: { hands: 9, debts: { 18: 2, 107: 2, 168: 1, 229: 3 } } }), same = ['13-16/10', '2+2/A', '8+8/10', 'A+7/9'];
+  assert.deepEqual(spots(at), same);
+  at.ledger.save();
+  assert.deepEqual(spots(new Seat(at.store)), same, 'po zapisaniu numery są już nowe i nic ich drugi raz nie przesuwa');
 });
 
 test('kto grał, zanim pojawiła się teczka, nie zaczyna od pustej', () => {

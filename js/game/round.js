@@ -1,7 +1,7 @@
 /*
  * Jedno rozdanie: czysta logika bez grafiki. Każde działanie zwraca listę zdarzeń, które scena po kolei pokazuje.
  *
- * Zasady stołu: jedna talia tasowana co rękę, krupier stoi na każdym 17 i sprawdza blackjacka, blackjack płaci 3 do 2,
+ * Zasady stołu: sześć talii tasowanych co rękę, krupier stoi na każdym 17 i sprawdza blackjacka, blackjack płaci 3 do 2,
  * podwajać można dowolne dwie karty, także po rozdzieleniu. Najwyżej cztery ręce, a rozdzielone asy dostają po jednej karcie.
  */
 import { isCard, total, worth } from './deck.js';

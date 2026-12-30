@@ -12,7 +12,7 @@ import { HELP, ticket } from '../js/game/ticket.js';
 import { SHELVES } from '../js/game/wardrobe.js';
 
 const luck = random(21), dice = (n) => Math.floor(luck() * n);
-const HANDS = 400000, PEOPLE = 2000;
+const HANDS = 1000000, PEOPLE = 2000;
 
 const PLAYERS = {
   'z tabeli': ({ cards }, up, can) => chart(cards, up, can),
@@ -28,10 +28,17 @@ const PLAYERS = {
   'na czuja': ({ cards }) => (total(cards).sum > 14 ? 'stand' : 'hit'),
 };
 
+/** Na rozdanie schodzi najwyżej kilkanaście kart, więc tasuje się sam wierzch: szanse są te same, a liczy się kilka razy szybciej. */
+const shoe = freshDeck(dice), TOP = 60;
+function topCards() {
+  for (let i = shoe.length - 1; i >= shoe.length - TOP; i--) { const j = dice(i + 1); [shoe[i], shoe[j]] = [shoe[j], shoe[i]]; }
+  return shoe.slice(-TOP);
+}
+
 /** Wyniki wielu rąk w stawkach. poor: gdy w portfelu nie ma już na double ani split. */
 function deal(play, poor) {
   return Float32Array.from({ length: HANDS }, () => {
-    const round = new Round({ bet: 2, deck: freshDeck(dice) });
+    const round = new Round({ bet: 2, deck: topCards() });
     round.start();
     if (round.phase === 'insurance') round.insure(false);
     while (round.phase === 'play') round.act(play(round.hand, round.up, round.options(poor ? 0 : Infinity)));

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cards, freshDeck, stackedDeck, total, worth } from '../js/game/deck.js';
+import { DECKS, cards, freshDeck, stackedDeck, total, worth } from '../js/game/deck.js';
 import { insuranceOdds, odds } from '../js/game/odds.js';
 import { Round } from '../js/game/round.js';
+import { EDGE } from '../js/game/session.js';
 import { BLUNDER, CLOSE, advise, chart, judge } from '../js/game/strategy.js';
 
 const ALL = { hit: true, stand: true, double: true, split: true };
@@ -25,8 +26,8 @@ function seeded(seed) {
  * Gracz nie zna zakrytej karty, więc decyzje bierze z odds(), a prawdopodobieństwa liczą się tu całkiem inną drogą.
  */
 function naive(player, dealer, move) {
-  const pack = Array(11).fill(4);
-  pack[0] = 0; pack[10] = 16;
+  const pack = Array(11).fill(4 * DECKS);
+  pack[0] = 0; pack[10] = 16 * DECKS;
   for (const card of [...player, dealer]) pack[worth(card)]--;
   const size = () => pack.reduce((a, b) => a + b, 0), sample = (c) => ({ rank: c === 1 ? 'A' : String(c), suit: 'spade' });
   const barred = worth(dealer) === 1 ? 10 : worth(dealer) === 10 ? 1 : 0, result = { win: 0, push: 0, lose: 0 };
@@ -55,10 +56,10 @@ function naive(player, dealer, move) {
       pack[c]++;
     }
   };
-  const total52 = size() - (barred ? pack[barred] : 0);
+  const holes = size() - (barred ? pack[barred] : 0);
   for (let h = 1; h <= 10; h++) {
     if (!pack[h] || h === barred) continue;
-    const p = pack[h] / total52;
+    const p = pack[h] / holes;
     pack[h]--;
     go(player, move, h, p);
     pack[h]++;
@@ -100,13 +101,13 @@ test('prawdopodobieństwa sumują się do 1 w każdym rozdaniu', () => {
 test('znane liczby', () => {
   // zakryta karta zmienia szanse także na karty gracza: krupier z dziesiątką nie ma asa pod spodem
   const { moves, bust, dealerBust } = odds({ cards: hand('10♠ 6♥'), dealer: up('10♦') });
-  near(moves.hit.ev, -0.5069, 0.0001, 'hit na 16');
-  near(moves.stand.ev, -0.543, 0.0001, 'stand na 16');
-  assert.ok(bust > 0.58 && bust < 0.6);
-  near(dealerBust, 0.2285, 0.0001, 'bust krupiera z dziesiątką');
-  near(odds({ cards: hand('5♠ 6♥'), dealer: up('6♦') }).moves.double.ev, 0.7614, 0.0001, 'double na 11');
+  near(moves.hit.ev, -0.5347, 0.0001, 'hit na 16');
+  near(moves.stand.ev, -0.541, 0.0001, 'stand na 16');
+  assert.ok(bust > 0.6 && bust < 0.62);
+  near(dealerBust, 0.2295, 0.0001, 'bust krupiera z dziesiątką');
+  near(odds({ cards: hand('5♠ 6♥'), dealer: up('6♦') }).moves.double.ev, 0.6827, 0.0001, 'double na 11');
   assert.equal(odds({ cards: hand('5♠ 6♥'), dealer: up('6♦') }).bust, 0);
-  near(insuranceOdds(hand('9♠ 8♥')).win, 16 / 49, 1e-12, 'ubezpieczenie');
+  near(insuranceOdds(hand('9♠ 8♥')).win, 96 / 309, 1e-12, 'ubezpieczenie');
   assert.ok(insuranceOdds(hand('9♠ 8♥')).ev < 0, 'ubezpieczenie zawsze jest na minus');
 });
 
@@ -140,22 +141,33 @@ test('split: przeliczenie zgadza się z symulacją obu rąk', () => {
   }
 });
 
-test('tabela strategii zgadza się z dokładnym rachunkiem dla wszystkich 550 układów', () => {
+test('tabela strategii zgadza się z dokładnym rachunkiem dla każdej pary kart i dla rąk trzykartowych', () => {
   const card = (v, suit) => ({ rank: v === 1 ? 'A' : String(v), suit }), odd = [];
+  const left = (v, ...gone) => (v === 10 ? 16 : 4) * DECKS - gone.filter((other) => other === v).length, all = 52 * DECKS;
+  let result = 0;
   for (let a = 1; a <= 10; a++) {
     for (let b = a; b <= 10; b++) {
       for (let u = 1; u <= 10; u++) {
         const mine = [card(a, 'spade'), card(b, 'heart')], his = card(u, 'club'), can = { ...ALL, split: a === b };
-        if (a === 1 && b === 10) continue;
+        // szansa na taki początek i na to, że krupier od razu ma blackjacka
+        const hole = { 1: 10, 10: 1 }[u], beaten = hole ? left(hole, a, b) / (all - 3) : 0;
+        const share = ((a === b ? 1 : 2) * left(a) * left(b, a) * left(u, a, b)) / (all * (all - 1) * (all - 2));
+        if (a === 1 && b === 10) { result += share * 1.5 * (1 - beaten); continue; }
         const { moves } = odds({ cards: mine, dealer: his, split: a === b });
         const top = Object.keys(moves).reduce((x, y) => (moves[y].ev > moves[x].ev ? y : x)), book = chart(mine, his, can);
         const gap = moves[top].ev - moves[book].ev;
-        assert.ok(gap < CLOSE, `${a},${b} na ${u}: tabela ${book}, rachunek ${top}, różnica ${gap}`);
-        if (gap > 0.01) odd.push(`${a},${b}/${u}`);
+        result += share * (moves[book].ev * (1 - beaten) - beaten);
+        assert.ok(gap < 0.001, `${a},${b} na ${u}: tabela ${book}, rachunek ${top}, różnica ${gap}`);
+        if (gap > 1e-9) odd.push(`${a},${b}/${u}`);
+        for (let c = b; c <= 10 && a + b + c <= 20; c++) {
+          const three = [...mine, card(c, 'diamond')], { hit, stand } = odds({ cards: three, dealer: his, double: false }).moves, move = chart(three, his, { double: false });
+          assert.ok(Math.abs(hit.ev - stand.ev) < CLOSE || move === (hit.ev > stand.ev ? 'hit' : 'stand') || total(three).sum === 21, `${a},${b},${c} na ${u}: ${move}`);
+        }
       }
     }
   }
-  assert.deepEqual(odd, ['2,10/4'], 'jedyny wyraźny wyjątek jednej talii: 10+2 na czwórkę');
+  assert.deepEqual(odd, ['2,10/4'], 'jedyny wyjątek, i to o włos: 10+2 na czwórkę');
+  near(result, EDGE, 0.0001, 'średni wynik gry z tabeli, policzony ze wszystkich rozdań');
 });
 
 test('klasyczne decyzje z tabeli', () => {
@@ -163,12 +175,15 @@ test('klasyczne decyzje z tabeli', () => {
   assert.equal(says('10♠ 6♥', '10♦'), 'hit');
   assert.equal(says('10♠ 6♥', '6♦'), 'stand');
   assert.equal(says('10♠ 2♥', '3♦'), 'hit');
-  assert.equal(says('6♠ 5♥', 'A♦'), 'double');
-  assert.equal(says('6♠ 5♥', 'A♦', { double: false }), 'hit');
+  assert.equal(says('6♠ 5♥', '10♦'), 'double');
+  assert.equal(says('6♠ 5♥', '10♦', { double: false }), 'hit');
+  assert.equal(says('6♠ 5♥', 'A♦'), 'hit');
   assert.equal(says('A♠ 7♥', '5♦'), 'double');
   assert.equal(says('A♠ 7♥', '5♦', { double: false }), 'stand');
   assert.equal(says('A♠ 7♥', '9♦'), 'hit');
   assert.equal(says('A♠ 7♥', '8♦'), 'stand');
+  assert.equal(says('A♠ 7♥', 'A♦'), 'hit');
+  assert.equal(says('5♠ 3♥', '6♦'), 'hit');
   assert.equal(says('8♠ 8♥', '10♦', { split: true }), 'split');
   assert.equal(says('10♠ K♥', '6♦', { split: true }), 'stand');
   assert.equal(says('5♠ 5♥', '6♦', { split: true }), 'double');
@@ -191,26 +206,24 @@ test('rada i ocena ruchu', () => {
   const tens = advise({ cards: hand('10♠ K♥'), dealer: up('6♦'), can: ALL });
   assert.equal(tens.best, 'stand');
   assert.equal(judge(tens, 'split').grade, 'blunder');
-  const stiff = advise({ cards: hand('10♠ 6♥'), dealer: up('10♦'), can: { ...ALL, split: false } });
+  const stiff = advise({ cards: hand('10♠ 5♥'), dealer: up('10♦'), can: { ...ALL, split: false } });
   assert.equal(judge(stiff, 'stand').grade, 'slip');
+  const coin = advise({ cards: hand('10♠ 6♥'), dealer: up('10♦'), can: { ...ALL, split: false } });
+  assert.equal(coin.best, 'hit');
+  assert.equal(judge(coin, 'stand').grade, 'good', '16 na dziesiątkę to prawie rzut monetą');
 });
 
-test('gra według rad daje wynik zgodny z teorią', () => {
-  const random = seeded(11), pick = (n) => Math.floor(random() * n), cache = new Map(), runs = 60000;
+test('rozdania grane z tabeli wychodzą tak, jak mówi rachunek', () => {
+  const random = seeded(11), pick = (n) => Math.floor(random() * n), runs = 60000;
   let net = 0, squares = 0;
   for (let i = 0; i < runs; i++) {
     const round = new Round({ bet: 1, deck: freshDeck(pick) });
     round.start();
     if (round.phase === 'insurance') round.insure(false);
-    while (round.phase === 'play') {
-      const others = round.hands.flatMap((h, at) => (at === round.active ? [] : h.cards)), can = round.options();
-      const key = `${round.hand.cards.map(worth).sort()}|${others.map(worth).sort()}|${worth(round.up)}|${can.split}`;
-      if (!cache.has(key)) cache.set(key, advise({ cards: round.hand.cards, dealer: round.up, others, can, splits: 4 - round.hands.length }).best);
-      round.act(cache.get(key));
-    }
+    while (round.phase === 'play') round.act(chart(round.hand.cards, round.up, round.options()));
     net += round.net;
     squares += round.net ** 2;
   }
   const mean = net / runs, error = Math.sqrt(squares / runs) / Math.sqrt(runs);
-  near(mean, 0.0018, 4 * error, 'średni wynik na stawkę');
+  near(mean, EDGE, 4 * error, 'średni wynik na stawkę');
 });

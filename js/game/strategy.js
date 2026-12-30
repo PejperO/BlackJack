@@ -1,6 +1,7 @@
 /*
- * Strategia podstawowa dla naszego stołu (jedna talia, krupier stoi na każdym 17, podwajanie po rozdzieleniu)
- * i ocena ruchów. Tabela to ta, której się uczy w kasynach, a dokładne szanse rozstrzygają ręce trzykartowe i dłuższe.
+ * Strategia podstawowa dla naszego stołu (sześć talii, krupier stoi na każdym 17, podwajanie po rozdzieleniu) i ocena ruchów.
+ * To ta sama tabela, której uczy się przed wizytą w kasynie. Z dokładnym rachunkiem zgadza się w każdej ręce, także długiej:
+ * jeśli inny ruch bywa lepszy, to o mniej niż dwie setne stawki.
  */
 import { total, worth } from './deck.js';
 import { odds } from './odds.js';
@@ -10,10 +11,9 @@ import { odds } from './odds.js';
  * h: hit, s: stand, d: double albo hit, D: double albo stand, p: split, '-': graj jak zwykłą sumę.
  */
 const HARD = {
-  8: 'hhhddhhhhh',
-  9: 'dddddhhhhh',
+  9: 'hddddhhhhh',
   10: 'ddddddddhh',
-  11: 'dddddddddd',
+  11: 'dddddddddh',
   12: 'hhssshhhhh',
   13: 'ssssshhhhh',
   14: 'ssssshhhhh',
@@ -21,21 +21,20 @@ const HARD = {
   16: 'ssssshhhhh',
 };
 const SOFT = {
-  13: 'hhdddhhhhh',
-  14: 'hhdddhhhhh',
+  13: 'hhhddhhhhh',
+  14: 'hhhddhhhhh',
   15: 'hhdddhhhhh',
   16: 'hhdddhhhhh',
-  17: 'dddddhhhhh',
-  18: 'sDDDDsshhs',
-  19: 'ssssDsssss',
+  17: 'hddddhhhhh',
+  18: 'sDDDDsshhh',
 };
 const PAIRS = {
   1: 'pppppppppp',
   2: 'pppppphhhh',
-  3: 'ppppppphhh',
-  4: '--ppp-----',
-  6: 'pppppp----',
-  7: 'ppppppp-s-',
+  3: 'pppppphhhh',
+  4: '---pp-----',
+  6: 'ppppp-----',
+  7: 'pppppp----',
   8: 'pppppppppp',
   9: 'ppppp-pp--',
 };
@@ -51,7 +50,7 @@ function cell(kind, value, column) {
     return code === '-' ? cell('hard', value * 2, column) : code;
   }
   if (kind === 'soft') return value < 13 ? 'h' : SOFT[value]?.[column] || 's';
-  return value < 8 ? 'h' : HARD[value]?.[column] || 's';
+  return value < 9 ? 'h' : HARD[value]?.[column] || 's';
 }
 
 const MOVE = { h: 'hit', s: 'stand', d: 'double', D: 'double', p: 'split' };
@@ -66,12 +65,12 @@ export function chart(cards, dealer, can) {
   return decode(can.split ? cell('pair', worth(cards[0]), column) : cell(soft ? 'soft' : 'hard', sum, column), can.double);
 }
 
-/** Cała tabela do pokazania graczowi: [{ kind, values, codes }]. Sąsiednie wiersze grane tak samo są sklejone. */
+/** Cała tabela do pokazania graczowi: [{ kind, values, codes }]. Sąsiednie sumy grane tak samo są sklejone, a każda para ma swój wiersz. */
 export const SHEET = [];
 for (const [kind, values] of [['hard', [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5]], ['soft', [20, 19, 18, 17, 16, 15, 14, 13]], ['pair', [1, 10, 9, 8, 7, 6, 5, 4, 3, 2]]]) {
   for (const value of values) {
     const codes = DEALER.map((_, column) => cell(kind, value, column)).join(''), last = SHEET.at(-1);
-    if (last?.kind === kind && last.codes === codes) last.values.push(value); else SHEET.push({ kind, values: [value], codes });
+    if (kind !== 'pair' && last?.kind === kind && last.codes === codes) last.values.push(value); else SHEET.push({ kind, values: [value], codes });
   }
 }
 
@@ -89,19 +88,13 @@ export const BLUNDER = 0.08;
 /** A od tej Bolcowi brakuje słów: dobieranie na 17 i więcej, double na 16. */
 export const DISGRACE = 0.4;
 
-/**
- * Pełny obraz decyzji: szanse na każdy dozwolony ruch i ten, który radzi strategia.
- * Przy wyborze tabela wygrywa, chyba że dokładny rachunek dla tych konkretnych kart wyraźnie mówi co innego.
- */
+/** Pełny obraz decyzji: szanse na każdy dozwolony ruch i ten, który radzi strategia. */
 export function advise({ cards, dealer, others = [], can, splits = 3 }) {
-  const { moves, bust, dealerBust } = odds({ cards, dealer, others, double: can.double, split: can.split, splits });
-  const top = Object.keys(moves).reduce((a, b) => (moves[b].ev > moves[a].ev ? b : a));
-  const book = chart(cards, dealer, can);
-  return { moves, bust, dealerBust, best: moves[top].ev - moves[book].ev < CLOSE ? book : top, book, top };
+  return { ...odds({ cards, dealer, others, double: can.double, split: can.split, splits }), best: chart(cards, dealer, can) };
 }
 
-/** Ocena zagranego ruchu. loss: ile stawki średnio kosztował względem najlepszego. Granie z tabeli nigdy nie jest błędem. */
-export function judge(advice, move) {
-  const loss = move === advice.best || move === advice.book ? 0 : Math.max(0, advice.moves[advice.top].ev - advice.moves[move].ev);
+/** Ocena zagranego ruchu. loss: ile stawki średnio kosztował względem tego z tabeli. */
+export function judge({ moves, best }, move) {
+  const loss = moves[best].ev - moves[move].ev;
   return { loss: loss < CLOSE ? 0 : loss, grade: loss < CLOSE ? 'good' : loss < BLUNDER ? 'slip' : 'blunder' };
 }

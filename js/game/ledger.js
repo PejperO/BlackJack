@@ -13,14 +13,19 @@ export const EXTRA = 'cellar';
 const KNOWN = [...BADGES, EXTRA];
 /** Progi odznak. guest to zarazem liczba pól na karcie stałego gościa. */
 export const GOALS = { cat: 21, streak: 5, book: 21, miracle: 0.2, regular: 100, guest: 7, comeback: 2000, rich: 10000 };
-/** Blackjack z dwóch pierwszych kart: 2 · (4/52) · (16/51). */
-const NATURAL = 128 / 2652;
+/** Blackjack z dwóch pierwszych kart: 2 · (24/312) · (96/311). */
+const NATURAL = 4608 / 97032;
 /** Od tylu rozdań porównanie z teorią ma sens. */
 export const SAMPLE = 50;
 /** Tyle odchyleń od średniej jeszcze nikogo nie powinno dziwić. Dalej trafia raz na sto teczek. */
 const ODD = 3;
 /** Najwyższy dług pola. Jeden błąd to dwa, dobry ruch spłaca jeden. */
 const DEBT = 3;
+/**
+ * Do wersji 1.3 stół miał jedną talię i trochę inną tabelę, a zaległości z tamtych gier leżą w zapisie pod nazwą debts.
+ * Kolejne liczby mówią, w którym wierszu dzisiejszej ściągi jest każdy z jej ówczesnych wierszy.
+ */
+const MOVED = [0, 1, 2, 3, 4, 5, 6, 6, 7, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
 /** Tyle punktów wykresu wystarczy na całe życie. Gdy się zapełni, zostaje co drugi. */
 const POINTS = 120;
 
@@ -51,7 +56,8 @@ export class Ledger {
     Object.assign(this, drawn ? { curve: saved.curve, every: saved.every } : { curve: [0], every: 1 });
     this.badges = Object.fromEntries(KNOWN.filter((id) => isDay(saved.badges?.[id])).map((id) => [id, saved.badges[id]]));
     this.unseen = KNOWN.filter((id) => this.badges[id] && [saved.unseen].flat().includes(id));
-    this.debts = Object.fromEntries(Object.entries(saved.debts || {}).filter(([field, debt]) => /^\d+$/.test(field) && debt > 0 && debt <= DEBT));
+    const old = Object.entries(saved.debts || {}).map(([field, debt]) => [MOVED[Math.floor(field / 10)] * 10 + (field % 10), debt]);
+    this.owed = Object.fromEntries((saved.owed ? Object.entries(saved.owed) : old).filter(([field, debt]) => /^\d+$/.test(field) && debt > 0 && debt <= DEBT));
     this.news = []; // odznaki, których stół jeszcze nie ogłosił
   }
 
@@ -121,12 +127,12 @@ export class Ledger {
 
   /** Błąd zaznacza pole na ściądze, a dwa dobre ruchy w tej samej sytuacji zdejmują znak. */
   owe(field, good) {
-    const debt = Math.min(DEBT, (this.debts[field] || 0) + (good ? -1 : 2));
-    if (debt > 0) this.debts[field] = debt; else delete this.debts[field];
+    const debt = Math.min(DEBT, (this.owed[field] || 0) + (good ? -1 : 2));
+    if (debt > 0) this.owed[field] = debt; else delete this.owed[field];
   }
 
   /** Pola, na których najczęściej coś nie wychodzi. */
-  get weak() { return Object.entries(this.debts).sort((a, b) => b[1] - a[1]).map(([field]) => Number(field)); }
+  get weak() { return Object.entries(this.owed).sort((a, b) => b[1] - a[1]).map(([field]) => Number(field)); }
 
   /** Kotka pogłaskana. */
   pet() { this.pets++; this.save(); if (this.pets >= GOALS.cat) this.earn('cat'); }

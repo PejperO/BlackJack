@@ -183,10 +183,6 @@ export const pl = {
         '*{rival}* to dwa razy tyle do stracenia. *{best}*.', 'Dokładać monety, gdy on jest górą? Nie. *{best}*.', 'Kusi *{rival}*? Płacisz dwa razy. *{best}*.',
         'Dwie stawki na słabą rękę? *{best}*.', 'Procent ładny, rachunek brzydki. *{best}*.', '*{rival}* to drogi sposób na smutek. *{best}*.',
       ],
-      cards: [
-        'Tabela mówi *{book}*, ale nie przy tych kartach. *{best}*.', 'Wyjątek od tabeli, lubię takie. *{best}*.', 'Wbrew tabeli, ale policzone: *{best}*.',
-        'Tabela swoje, karty swoje. *{best}*.', 'Przy tych kartach *{best}* wychodzi lepiej.',
-      ],
     },
     close: [
       'Rzut monetą. Tabela mówi *{best}*, to i ja.', 'W sumie wszystko jedno. Ja bym dał *{best}*.', 'Tu nawet zawodowcy się kłócą. *{best}*.',
@@ -599,7 +595,7 @@ export const pl = {
         'Krupier o ciebie pytał. *Znaczy, spojrzał.*', 'Scrollowanie poczeka. *Siadaj.*', 'Pięć minut? *Jasne. Wszyscy tak mówią.*',
         'Kot tasuje, świece płoną. *Gramy?*', 'Kolejka stoi? *My siedzimy.*', 'Karty gotowe, *krupier jak zwykle*.', 'Wybierz kafelek. *Ja wybiorę minę.*',
         'Internet poczeka. *As nie będzie.*', 'Jedna ręka? *Nikt nigdy nie zagrał jednej.*', 'Palec i tak się nudzi. *Zatrudnijmy go.*',
-        'Czuję dziś *dobre karty*. Wczoraj też czułem.', 'Tu nie ma reklam. *Są tylko moje żarty.*', 'Wstęp wolny. *Z wyjściem trudniej.*', 'Nowa fryzura. *Ani słowa.*',
+        'Czuję dziś *dobre karty*. Wczoraj też czułem.', 'Tu nie ma reklam. *Są tylko moje żarty.*', 'Wstęp wolny. *Z wyjściem trudniej.*', 'Nowa fryzura. *Ani słowa.*', 'Sześć talii w szuflerze. *Licz na szczęście, nie karty.*',
       ],
       night: [
         'Nie śpisz? *My też nie.*', 'O tej porze karty *szepczą*.', 'Po północy stół jest *najcichszy*.', 'Cały dom śpi, *a stół nie*.',
@@ -619,7 +615,7 @@ export const pl = {
         newyear: ['Szczęśliwego *nowego rozdania!*', 'Postanowienie na ten rok? *Stać na 17.*'],
         valentine: ['Walentynki. *Kier dziś w cenie.*', 'Krupier dostał kartkę. *Dwójkę trefl.*'],
         blackjack: ['Dziś *Dzień Blackjacka!* Serio, jest taki.', 'W USA piszą dziś 3/2. *Tyle płaci blackjack!*'],
-        fools: ['Dziś krupier dobiera do 30. *Prima aprilis.*', 'W talii są same asy. *Żartuję. Uczciwe 52.*'],
+        fools: ['Dziś krupier dobiera do 30. *Prima aprilis.*', 'W szuflerze same asy. *Żartuję. Sześć uczciwych talii.*'],
         halloween: ['Krupier dziś *bez przebrania*.', 'Buu! *To tylko ja. I gość bez twarzy.*'],
         xmas: ['Wesołych! *Wolne krzesło dla gościa czeka.*', 'Uszka zjedzone? *To do stołu. Tego drugiego.*'],
         eve: ['Do północy zdążymy *parę rąk*.', 'Trzy, dwa, jeden... *rozdajemy!*'],
@@ -761,16 +757,16 @@ export const pl = {
     clean: 'Pusto. Żadnych błędów do poprawki!', unknown: 'Błędy z gry trafią tutaj, żeby było wiadomo, co ćwiczyć.',
     fair: 'CZY KASYNO OSZUKUJE?', was: 'było', due: 'powinno', mine: 'twoje BJ', house: 'BJ krupiera', broken: 'krupier: za dużo', landed: 'udane STAND',
     few: 'Policzymy po {n} rozdaniach, jeszcze {left}.', calm: 'Wszystko w normie. Różnice robi przypadek.', odd: 'Mocno odstaje, ale to nadal przypadek. Taki trafia się raz na sto teczek.',
-    why: 'Talię przed każdym rozdaniem tasuje generator, którego przeglądarki używają do szyfrów.',
+    why: 'Karty przed każdym rozdaniem tasuje generator, którego przeglądarki używają do szyfrów.',
     rules: 'ZASADY STOŁU',
     table: [
-      'Jedna talia, tasowana przed każdym rozdaniem. Liczenie kart nic tu nie da.', 'Krupier dobiera do 17 i staje na każdym 17.', 'Blackjack płaci 3 do 2, a remis oddaje stawkę.',
+      'Sześć talii, tasowanych przed każdym rozdaniem. Liczenie kart nic tu nie da.', 'Krupier dobiera do 17 i staje na każdym 17.', 'Blackjack płaci 3 do 2, a remis oddaje stawkę.',
       'DOUBLE na dowolnych dwóch kartach, także po SPLIT.', 'SPLIT najwyżej do czterech rąk. Rozdzielone asy dostają po jednej karcie.', 'Ubezpieczenie kosztuje pół stawki. Surrendera nie ma, bo jest dla słabych.',
     ],
     about: 'O GRZE',
     facts: [
       'Monety są na niby. Nie da się ich kupić ani wypłacić, a u Bolca wydaje się je tylko na ozdoby. Szans nie zmieniają.', 'Bez reklam, kont i ciasteczek. Gra niczego nie wysyła, a zapis leży tylko w tej przeglądarce.',
-      'W prawdziwym kasynie zasady są gorsze i na dłuższą metę zarabia ono. Tu gramy dla zabawy.',
+      'Zasady i szanse są jak w prawdziwym kasynie, więc na dłuższą metę zarabia stół. Dlatego gramy tu tylko dla zabawy.',
     ],
     contact: 'NAPISZ DO AUTORA', reset: 'ZACZNIJ OD ZERA', sure: 'SKASOWAĆ WSZYSTKO?', version: 'wersja {version}',
   },
@@ -793,7 +789,7 @@ export const pl = {
   sheet: {
     title: 'ŚCIĄGA', openLabel: 'Ściąga: co kiedy zagrać', closeLabel: 'Schowaj ściągę i wróć do gry', back: 'WRACAM DO GRY',
     hard: 'SUMA', soft: 'Z ASEM', pair: 'PARA',
-    cell: 'Masz {you}, krupier {up}: {move}', here: 'To twoja ręka na stole.', or: 'Nie da się podwoić? Wtedy {move}.', exact: 'Z tymi kartami lepiej {move}.',
+    cell: 'Masz {you}, krupier {up}: {move}', here: 'To twoja ręka na stole.', or: 'Nie da się podwoić? Wtedy {move}.',
     how: 'Wiersz to ty, kolumna to krupier.', strip: 'Nie da się podwoić? Graj kolor paska.',
     insurance: 'Ubezpieczenie? Nigdy.', never: 'Na dłuższą metę zawsze się traci.',
   },

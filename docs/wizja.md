@@ -24,8 +24,8 @@ działać i dobrze wyglądać, ale to nie on dyktuje układ.
 
 ## Uczciwość
 
-Prawdziwe losowanie kart z talii. Zakładamy automatyczny szufler: talia jest świeżo potasowana co rękę, więc żadnych
-siedmiu talii i liczenia kart.
+Prawdziwe losowanie kart. Gramy **sześcioma taliami**, jak w kasynach, i mamy automatyczny szufler: wszystkie karty są tasowane
+od nowa przed każdą ręką, więc liczenia kart nie ma.
 
 Szanse przy stole mają być takie jak w legalnym kasynie, bez ulg i bez podkręcania. Pomoc dla gracza przychodzi tylko spoza stołu:
 ze zdrapek i z karty gościa.

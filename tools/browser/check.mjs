@@ -124,7 +124,7 @@ async function cheat({ page, url, ok, shot }) {
   await page.until(`${TABLE}.sheet && !${TABLE}.sheet.moving`);
   await shot('ściąga');
   ok('ściąga pokazuje rękę ze stołu', /Masz 16, krupier 10: HIT/.test(await read()), await read());
-  await page.swipe(...await field(page, 2, 2), ...await field(page, 16, 5));
+  await page.swipe(...await field(page, 2, 2), ...await field(page, 15, 5));
   ok('ściąga czyta pole pod palcem', /Masz 8\+8, krupier 7: SPLIT/.test(await read()), await read());
   await page.back();
   await page.until(`!${TABLE}.sheet`);
@@ -285,7 +285,7 @@ async function keyboard({ page, url, ok, shot }) {
   await page.until(`${TABLE}.sheet && !${TABLE}.sheet.moving`);
   await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: (await field(page, 3, 9))[0], y: (await field(page, 3, 9))[1], button: 'none' });
   await sleep(150);
-  ok('mysz czyta ściągę bez klikania', /Masz 11, krupier A: DOUBLE/.test(await page.eval(`${TABLE}.sheet.spoken`)));
+  ok('mysz czyta ściągę bez klikania', /Masz 11, krupier A: HIT/.test(await page.eval(`${TABLE}.sheet.spoken`)));
   await shot('ściąga na laptopie');
   await page.key('Escape');
   await page.until(`!${TABLE}.sheet`);

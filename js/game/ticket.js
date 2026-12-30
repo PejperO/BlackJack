@@ -10,10 +10,10 @@ const RESCUE = {
   100: [[10, 10, 5], [15, 5, 5], [30, 20, 2], [40, 10, 2], [25, 25, 2], [5, 5, 10]],
 };
 /**
- * [wartość, waga]. Zwykła zdrapka daje od 200 do 6000 monet, średnio 533. Tyle przez 21 rozdań zabiera stół komuś, kto gra na
+ * [wartość, waga]. Zwykła zdrapka daje od 200 do 6000 monet, średnio 561. Tyle przez 21 rozdań zabiera stół komuś, kto gra na
  * czuja i zawsze za 500, więc przy każdej niższej stawce portfel z czasem rośnie, a karty mogą zostać uczciwe (tools/economy.mjs).
  */
-const COINS = [[50, 40], [80, 30], [100, 16], [150, 8], [300, 6]];
+const COINS = [[50, 35], [80, 29], [100, 18], [150, 12], [300, 6]];
 const TIMES = [[2, 56], [3, 28], [5, 12], [10, 4]];
 
 function pick(table, random) {

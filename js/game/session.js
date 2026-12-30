@@ -1,7 +1,7 @@
 /* Sesja przy stole: historia rąk, ocena gry i rachunek, ile było w tym umiejętności, a ile szczęścia. */
 
-/** Przewaga gracza przy bezbłędnej grze według naszych zasad, w stawkach na rozdanie. */
-const EDGE = 0.0018;
+/** Średni wynik bezbłędnej gry według naszych zasad, w stawkach na rozdanie. Na minusie, bo przewagę ma stół. */
+export const EDGE = -0.004;
 const KEEP = 120; // tyle ostatnich rąk da się przejrzeć
 
 const EMPTY = { count: 0, decisions: 0, right: 0, slips: 0, blunders: 0, cost: 0, wagered: 0, net: 0, streak: 0, best: 0, wins: 0, losses: 0, pushes: 0, naturals: 0 };
