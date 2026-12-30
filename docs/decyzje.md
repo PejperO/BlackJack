@@ -9,6 +9,14 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   powtarza najdawniejszą bez imienia. Wykrył to test, który przechodził trzy razy na cztery, bo losował za mało kwestii.
 - **Test, który czasem pada, to błąd do znalezienia, a nie do powtórzenia.** Ten akurat miał rację.
 
+## 2026-12-30, ustawienia strony
+
+- **Gra jest dostępna tylko przez HTTPS.** Kto wpisał adres z samym `http://`, zostawał na nieszyfrowanej stronie, a tam przeglądarki
+  nie uruchamiają `sw.js`, więc granie bez sieci nie działało. Autor poprosił o „Enforce HTTPS" w ustawieniach Pages tego repo. W plikach
+  tego nie widać.
+- **Zapis spod `http://` nie przechodzi na HTTPS.** Dla przeglądarki to dwie różne strony, więc kto grał pod starym adresem, zaczyna od
+  zera. Nie przenosimy go, bo wszystkie nasze linki prowadzą przez HTTPS i dotyczy to najwyżej kogoś, kto wpisał adres ręcznie.
+
 ## 2026-12-30, wersja 1.5.1
 
 - **Dzień w grze zaczyna się o 5 rano, a nie o północy.** Kto zagrał po północy, zużywał w nocy pieczątkę nowego dnia i rano nic
