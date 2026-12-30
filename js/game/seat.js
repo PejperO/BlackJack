@@ -3,7 +3,7 @@
  * grają całe rozdania bez przeglądarki. Każda zmiana od razu trafia do zapisu, także ręka przerwana w połowie.
  */
 import { freshDeck, spell } from './deck.js';
-import { GOALS, Ledger, today } from './ledger.js';
+import { GOALS, Ledger, gameDay } from './ledger.js';
 import { insuranceOdds } from './odds.js';
 import { RULES, Round } from './round.js';
 import { Session } from './session.js';
@@ -167,7 +167,7 @@ export class Seat {
   get worst() { return ['blunder', 'slip'].find((grade) => this.notes.some((note) => note.grade === grade)) || 'good'; }
 
   /** Czy należy się dzisiejsza pieczątka. Ktoś, kto siada tu pierwszy raz w życiu, najpierw niech zagra. */
-  get due() { return this.played > 0 && !this.playing && this.ledger.visit !== today(); }
+  get due() { return this.played > 0 && !this.playing && this.ledger.visit !== gameDay(); }
 
   /** Podbija kartę stałego gościa i daje monety. Zwraca numer pola, od zera. */
   sign() {

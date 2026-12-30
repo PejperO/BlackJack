@@ -4,6 +4,12 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 
 ## 2026-12-30, wersja 1.5.1
 
+- **Dzień w grze zaczyna się o 5 rano, a nie o północy.** Kto zagrał po północy, zużywał w nocy pieczątkę nowego dnia i rano nic
+  na niego nie czekało. Autor zapytał, dlaczego jej nie ma, skoro jest nowy dzień. Teraz noc należy jeszcze do wczoraj. Piąta to też
+  godzina, o której Bolec kończy z nocnymi tekstami (`daytime` w `coach.js`). Tym samym dniem (`gameDay` w `ledger.js`) liczą się
+  zdrapki ratunkowe, a daty w teczce zostają z kalendarza, bo mają się zgadzać z tym, co ktoś widzi na telefonie.
+- **Na karcie gościa stoi, od której czeka nowa pieczątka.** W wersji 1.5 imię zajęło miejsce zasady i nie było jej gdzie przeczytać.
+  Napis razem z najdłuższym imieniem ma 131 px, a na najwęższym telefonie mieści się 138.
 - **Po przerwanej ręce karta gościa przychodzi przed następnym rozdaniem.** Przerwana ręka ma pierwszeństwo, ale karta czekała
   wtedy aż do następnego siadania. Na telefonie przerywa się co chwilę, więc pieczątki brakowało akurat tym, którzy wracają. Karta
   nie wyskakuje sama zaraz po ręce, bo zabierałaby przycisk spod palca i ucinała Bolca w pół zdania. Swoją pierwszą dalej poznaje
@@ -99,8 +105,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   trzech tygodniach po pięć minut dziennie, a nie po sześciu, ośmiu. Kto od tysiąca monet wali po 500, dalej kończy z niczym
   w ośmiu posiedzeniach na dziesięć, więc cena za maksa bez opamiętania została.
 - **Zdrapka nie zależy od stawki.** Wtedy najbardziej opłacałoby się grać za maksa.
-- **Bolec mówi „jutro", a nie „następnym razem".** Autor zrozumiał z tego, że pieczątek może być kilka dziennie. Jest jedna na dzień
-  z zegara gracza, a na karcie stoi teraz „jedna pieczątka dziennie".
+- **Bolec mówi „jutro", a nie „następnym razem".** Autor zrozumiał z tego, że pieczątek może być kilka dziennie. Jest jedna na dzień,
+  a zasada stoi na karcie.
 
 ## 2026-12-29, wersja 1.1
 

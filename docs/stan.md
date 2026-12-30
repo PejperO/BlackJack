@@ -21,7 +21,7 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - [x] recepcja: Bolec pyta o imię, a potem używa go w każdym temacie; imię jest w teczce, na suknie, na karcie gościa i na paragonie
 - [x] zdrapki: za 21 rozdań, odkładane w stos, i ratunkowe, każda następna tego samego dnia mniejsza
 - [x] ekonomia: portfel rośnie przy każdej stawce i tym szybciej, im więcej odznak, a karty zostają uczciwe (`tools/economy.mjs`)
-- [x] karta stałego gościa: bonus przy pierwszym siadaniu każdego dnia, bez kary za przerwę
+- [x] karta stałego gościa: bonus przy pierwszym siadaniu każdego dnia, bez kary za przerwę; dzień zaczyna się o 5 rano
 - [x] ściąga ze strategią podstawową w Szkółce, otwierana w każdej chwili
 - [x] podsumowanie z oceną, wykresem i przeglądem rąk
 - [x] sklepik Bolca: sukna, rewersy, futra kotki i stroje za monety, przymierzane na prawdziwym stole

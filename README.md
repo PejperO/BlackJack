@@ -31,7 +31,7 @@ luck, and every hand you played.
 - **Your file** keeps the lifetime balance, 24 badges and the spots on the cheat sheet you still get wrong. It also answers
   the question every casino hears: it compares your hands with what an honest deck should have given you.
 - **The guest card** gets a stamp and some coins when you first sit down each day. The days need not be in a row, so a
-  break costs nothing.
+  break costs nothing. A day starts at 5 am, so a late night still counts as the evening before.
 - **Scratch cards** come every 21 hands and stack up until you feel like scratching. On average they give back more than the
   table takes, and every badge pays 500 coins and makes them 5% bigger. The wallet grows faster the longer you play, and
   the odds stay untouched.

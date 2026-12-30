@@ -9,7 +9,7 @@ import { fullLogo } from '../js/art/brand.js';
 import { drawJoker } from '../js/art/joker.js';
 import { glow, random, wallpaper } from '../js/art/room.js';
 import { freshDeck } from '../js/game/deck.js';
-import { today } from '../js/game/ledger.js';
+import { gameDay, today } from '../js/game/ledger.js';
 import { Surface } from '../js/gfx/surface.js';
 import { address } from '../js/i18n/index.js';
 import { Folder } from '../js/scenes/folder.js';
@@ -68,7 +68,7 @@ const PHONE = ['iPhone 14', 390, 664, 3];
 const GUESTS = { en: 'Alex', pl: 'Ola' };
 
 async function table(deck, moves, seconds, { school = false, device = PHONE, lang = 'en', ...save } = {}) {
-  const ledger = { name: GUESTS[lang], visit: today(), badges: { natural: today() }, paid: 1 }; // bez karty gościa i bez plakietki nad krupierem
+  const ledger = { name: GUESTS[lang], visit: gameDay(), badges: { natural: today() }, paid: 1 }; // bez karty gościa i bez plakietki nad krupierem
   const stage = new Stage(device, { lang, met: true, asked: true, ledger, ...save });
   stage.decks.push(deck);
   stage.open(Table, { school });

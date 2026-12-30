@@ -28,7 +28,7 @@ wygląd), scena, wejście z menu i teksty w obu językach.
  */
 import { Store, memory } from '../core/store.js';
 import { freshDeck } from './deck.js';
-import { Ledger, today } from './ledger.js';
+import { Ledger, gameDay } from './ledger.js';
 import { Seat } from './seat.js';
 
 export const FIVE = 5;
@@ -57,13 +57,13 @@ export const deckOf = (day, n) => freshDeck(seeded(`${day}/${n}`));
 
 export class Daily extends Seat {
   /** home: główny portfel. Tam idzie nagroda i wpis w teczce. */
-  constructor(store, home, day = today()) {
+  constructor(store, home, day = gameDay()) {
     super(store, { now: day, ledger: home.ledger });
     this.home = home;
   }
 
   /** Nowy dzień to nowa piątka. Zaczęta wczoraj przepada, ale dopiero wtedy, gdy ktoś wróci do menu. */
-  load(day = today()) {
+  load(day = gameDay()) {
     const { store } = this;
     if (store.get('day') !== day) store.set({ day, balance: PURSE, bet: BET, played: 0, tickets: 0, notes: null, round: null, session: null, rival: null });
     super.load(0); // przerwa w ciągu dnia niczego tu nie kończy

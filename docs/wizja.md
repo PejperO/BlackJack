@@ -98,7 +98,8 @@ prezenty: zdrapki, karta gościa i premie za odznaki.
 **Odznaki** leżą w teczce w czterech pełnych rzędach, razem z ukrytą.
 
 Ma być powód, żeby wracać (bonus za każdy dzień, ogólny bilans, coś do kupienia za monety), i cena za walenie maksa bez
-opamiętania. Ale **nikt nigdy nie dostaje blokady**: kto gra w kolejce, już na coś czeka i ma móc grać dalej.
+opamiętania. Dzień zaczyna się o 5 rano, żeby po nocnym graniu rano czekała nowa pieczątka. Ale **nikt nigdy nie dostaje blokady**:
+kto gra w kolejce, już na coś czeka i ma móc grać dalej.
 
 Monety wydaje się w **sklepiku Bolca**, i to wyłącznie na wygląd: sukno, rewers kart, futro kotki, strój Bolca. Szans i kart nie
 da się kupić.

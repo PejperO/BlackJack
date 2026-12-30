@@ -7,7 +7,7 @@ import { dress } from '../js/art/look.js';
 import { Font } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
-import { ALL, today } from '../js/game/ledger.js';
+import { ALL, gameDay, today } from '../js/game/ledger.js';
 import { Seat } from '../js/game/seat.js';
 import { Surface } from '../js/gfx/surface.js';
 import { address, fill, find, setLanguage } from '../js/i18n/index.js';
@@ -145,7 +145,7 @@ export function print({ scene, game: { seat: { store, view, wardrobe, ...seat } 
  */
 export async function sit(decks = [], { school = false, device, ...save } = {}) {
   const badges = Object.fromEntries(ALL.map((id) => [id, today()]));
-  const stage = new Stage(device, { met: true, asked: true, ledger: { visit: today(), badges, paid: ALL.length }, ...save });
+  const stage = new Stage(device, { met: true, asked: true, ledger: { visit: gameDay(), badges, paid: ALL.length }, ...save });
   stage.decks.push(...[decks].flat());
   stage.open(Table, { school });
   await stage.run(0.6);

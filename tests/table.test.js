@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { restack, worth } from '../js/art/chips.js';
 import { TICKET_ICON, ticketStack } from '../js/art/ticket.js';
 import { Store } from '../js/core/store.js';
-import { ALL, today } from '../js/game/ledger.js';
+import { ALL, gameDay } from '../js/game/ledger.js';
 import { PREMIUM, PRIZES, Seat } from '../js/game/seat.js';
 import { HELP } from '../js/game/ticket.js';
 import { fill, find } from '../js/i18n/index.js';
@@ -406,7 +406,7 @@ test('karta stałego gościa: raz dziennie, bez kary za przerwę, a po siedmiu d
 });
 
 test('premia za odznakę wpada raz, także za te, które ktoś miał, zanim premie się pojawiły', async () => {
-  const stage = await sit('A♠ 6♥ K♦ 10♦', { ledger: { visit: today() } }), { seat } = stage.game;
+  const stage = await sit('A♠ 6♥ K♦ 10♦', { ledger: { visit: gameDay() } }), { seat } = stage.game;
   await play(stage, 'deal');
   assert.equal(stage.scene.shown, 1075, 'najpierw wygrana, premia dopiero po plakietce');
   for (let last = 0; stage.scene.shown < 1075 + PREMIUM || !calm(stage.scene); last = stage.scene.shown) { await stage.run(0.05); assert.ok(stage.scene.shown >= last, 'licznik się nie cofa'); }
@@ -415,7 +415,7 @@ test('premia za odznakę wpada raz, także za te, które ktoś miał, zanim prem
   assert.equal(seat.session.net, 75, 'premia to nie wygrana');
 
   const badges = Object.fromEntries(ALL.slice(0, 5).map((id) => [id, '2026-12-01'])), sum = 1000 + 5 * PREMIUM;
-  const old = await sit([], { ledger: { visit: today(), badges } });
+  const old = await sit([], { ledger: { visit: gameDay(), badges } });
   await old.until((scene) => scene.shown === sum && calm(scene));
   assert.ok(old.says('premium', { total: 5 * PREMIUM }));
   tidy(old);

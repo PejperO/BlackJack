@@ -5,7 +5,7 @@ import { small7 } from '../js/art/font.js';
 import { rowName } from '../js/art/sheet.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
-import { ALL, BADGES, EXTRA, GOALS, Ledger, today } from '../js/game/ledger.js';
+import { ALL, BADGES, EXTRA, GOALS, Ledger, gameDay, today } from '../js/game/ledger.js';
 import { PRIZES, Seat } from '../js/game/seat.js';
 import { DEALER, SHEET } from '../js/game/strategy.js';
 import { SHELVES } from '../js/game/wardrobe.js';
@@ -219,7 +219,7 @@ test('od zera zaczyna dopiero drugie stuknięcie, a język zostaje', async () =>
 });
 
 test('nową odznakę ogłasza stół, a w menu świeci kropka', async () => {
-  const stage = await sit('A♠ 6♥ K♦ 10♦', { ledger: { visit: today() } });
+  const stage = await sit('A♠ 6♥ K♦ 10♦', { ledger: { visit: gameDay() } });
   await play(stage, 'deal');
   await stage.until(({ game }) => !game.seat.ledger.news.length);
   assert.ok(stage.shows(find('badges.natural')[0]) || stage.scene.prize, 'plakietka nad stołem');

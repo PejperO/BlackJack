@@ -161,6 +161,22 @@ test('zdrapki: ratunkowa jest tego samego dnia coraz mniejsza, a zwykła zawsze 
   }
 });
 
+test('nowy dzień, a z nim pieczątka i pełna zdrapka ratunkowa, zaczyna się o piątej rano', (t) => {
+  const at = (...when) => t.mock.timers.setTime(new Date(2026, 11, ...when).getTime());
+  t.mock.timers.enable({ apis: ['Date'] });
+  at(32, 0, 36); // sylwestrowa noc, w kalendarzu już 1 stycznia
+  const seat = sit({ played: 5 }), { ledger } = seat, state = () => [seat.due, ledger.fallen];
+  seat.sign();
+  ledger.fall();
+  at(32, 4, 59);
+  assert.deepEqual(state(), [false, 1], 'noc należy jeszcze do wczoraj');
+  at(32, 5);
+  assert.deepEqual(state(), [true, 0], 'a rano czeka nowa pieczątka');
+  seat.sign();
+  at(33, 4, 59);
+  assert.equal(seat.due, false, 'jedna na dobę');
+});
+
 test('zwykła zdrapka oddaje średnio więcej, niż przez 21 rozdań za maksa traci ktoś, kto gra na czuja', () => {
   // każda waga raz, więc to dokładna średnia, a nie losowanie; pola są od siebie niezależne
   const average = (badges) => {

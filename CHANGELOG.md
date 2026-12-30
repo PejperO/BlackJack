@@ -5,6 +5,11 @@ fetches a new version in the background and switches to it on the way back to th
 
 ## 1.5.1 (30 December 2026)
 
+### Changed
+
+- A new day now starts at 5 am instead of midnight, for the guest card and for rescue cards. A late night still counts as
+  the evening before, so there is a fresh stamp waiting in the morning. The card itself says so too.
+
 ### Fixed
 
 - Coming back to a hand you had left on the table no longer costs you that day's stamp. The guest card now turns up once

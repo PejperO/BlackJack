@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { small7 } from '../js/art/font.js';
 import { STEPS } from '../js/core/trail.js';
 import { cards, stackedDeck, total } from '../js/game/deck.js';
-import { today } from '../js/game/ledger.js';
+import { gameDay } from '../js/game/ledger.js';
 import { BOOKS, find, language, t } from '../js/i18n/index.js';
 import { Cellar } from '../js/scenes/cellar.js';
 import { Folder } from '../js/scenes/folder.js';
@@ -116,7 +116,7 @@ test('imię: można go nie podać, dopisać w teczce i się rozmyślić', async 
 });
 
 test('Wstecz: w historii leży tyle wpisów, ile kroków naprawdę dzieli scenę od menu', async () => {
-  const stage = new Stage(undefined, { ledger: { visit: today() } });
+  const stage = new Stage(undefined, { ledger: { visit: gameDay() } });
   stage.start(SCENES, 'menu');
   for (const [name, Scene] of Object.entries(SCENES)) {
     assert.equal(name in STEPS, 'exit' in Scene.prototype, `${name}: każda scena z wyjściem musi być w STEPS`);

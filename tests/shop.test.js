@@ -7,7 +7,7 @@ import { BACKS, CLOTHS, COATS, SUITS } from '../js/art/styles.js';
 import { layoutSpeech } from '../js/art/ui.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
-import { today } from '../js/game/ledger.js';
+import { gameDay } from '../js/game/ledger.js';
 import { Seat } from '../js/game/seat.js';
 import { PLAIN, RESERVE, SHELVES } from '../js/game/wardrobe.js';
 import { C, RAMPS } from '../js/gfx/palette.js';
@@ -71,7 +71,7 @@ test('z uszkodzonego zapisu zostaje to, co ma sens', () => {
 
 /** Gra z menu, sklepikiem i stołem. */
 async function visit(save = {}, device = DEVICES[3]) {
-  const stage = new Stage(device, { balance: 1500, played: 30, met: true, asked: true, ledger: { visit: today() }, ...save });
+  const stage = new Stage(device, { balance: 1500, played: 30, met: true, asked: true, ledger: { visit: gameDay() }, ...save });
   stage.start({ menu: Menu, shop: Shop, table: Table, folder: Folder }, 'menu');
   await stage.run(0.4);
   stage.press('shop');

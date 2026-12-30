@@ -6,7 +6,7 @@ import { Store, memory } from '../js/core/store.js';
 import { CellarSeat, admits } from '../js/game/cellar.js';
 import { brief, money } from '../js/game/coach.js';
 import { stackedDeck } from '../js/game/deck.js';
-import { EXTRA, today } from '../js/game/ledger.js';
+import { EXTRA, gameDay, today } from '../js/game/ledger.js';
 import { Seat, TICKET_EVERY } from '../js/game/seat.js';
 import { find, setLanguage } from '../js/i18n/index.js';
 import { Cellar } from '../js/scenes/cellar.js';
@@ -28,7 +28,7 @@ const seats = (save = {}) => {
 };
 /** Gra od menu. */
 const start = (device, save = {}) => {
-  const stage = new Stage(device, { met: true, seen: true, asked: true, played: 5, ledger: { visit: today() }, ...save });
+  const stage = new Stage(device, { met: true, seen: true, asked: true, played: 5, ledger: { visit: gameDay() }, ...save });
   stage.start(SCENES, 'menu');
   return stage;
 };
@@ -135,7 +135,7 @@ test('kto odejdzie z wygraną, ma ją też na górze, a zapis z drugiej karty je
 
 test('zawrotne kwoty mieszczą się na ekranie, w obu językach', async () => {
   for (const lang of ['pl', 'en']) for (const device of [DEVICES[0], DEVICES[7], DEVICES[12], WIDE[0], WIDE[1]]) for (const balance of [1000, 999990, 45678900, Number.MAX_SAFE_INTEGER]) {
-    const stage = new Stage(device, { lang, balance, ledger: { visit: today(), badges: { [EXTRA]: today() } } }), note = `${device[0]} ${lang} ${balance}`;
+    const stage = new Stage(device, { lang, balance, ledger: { visit: gameDay(), badges: { [EXTRA]: today() } } }), note = `${device[0]} ${lang} ${balance}`;
     stage.open(Cellar);
     await stage.run(3, { draw: 30 });
     const { shown, at: { portrait, hud: [x], icons: [right] } } = stage.scene, wallet = (shown < (portrait ? 1e6 : 1e9) ? money : brief)(shown);

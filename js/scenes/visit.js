@@ -1,6 +1,6 @@
 /*
  * Karta stałego gościa: jedno pole za każdy dzień, w którym ktoś tu zagląda. Kładzie się na stole przy pierwszym siadaniu
- * danego dnia, a jedno stuknięcie przybija pieczątkę, daje monety i chowa kartę.
+ * danego dnia albo po ręce przerwanej wcześniej, a jedno stuknięcie przybija pieczątkę, daje monety i chowa kartę.
  */
 import { royal10, small7, tiny5 } from '../art/font.js';
 import { TICKET_ICON, paper, seal } from '../art/ticket.js';
