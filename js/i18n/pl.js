@@ -909,6 +909,10 @@ export const pl = {
         'Pusto jak w portfelu po weekendzie. *Zagraj coś.*', 'Czysta kartoteka. *Zaraz to zmienimy.*', 'Biała kartka. *Zapiszmy ją kartami.*',
         '{name}, na razie mamy tylko *imię*. Zagraj coś.',
       ],
+      stamps: [
+        'Jedna pieczątka *na dzień*, od piątej rano. Czeka przy stole.', 'Siedem pieczątek to *zdrapka ekstra*. Dni nie muszą być z rzędu.',
+        'Przerwa *nic nie kasuje*. Karta poczeka.', '{name}, jedna *na dzień*. Komplet to też zdrapka.',
+      ],
       sure: ['Monety, odznaki, *wszystko zniknie*. Na pewno?', '{name}, *imię też przepadnie*. Na pewno?'],
     },
     summary: {
@@ -1002,6 +1006,8 @@ export const pl = {
     title: 'TWOJA TECZKA', openLabel: 'Twoja teczka: odznaki, liczby i zasady', lockedLabel: 'Jeszcze nie zdobyta',
     naturals: 'blackjacki', best: 'największy zysk', streak: 'najdłuższa passa', net: 'BILANS', now: 'dziś',
     nameless: 'bez imienia', nameLabel: 'Zmień imię',
+    /** Karta gościa w teczce: co z dzisiejszą pieczątką. */
+    stamps: { in: 'Na dziś już jest, kolejna od 5:00.', wait: 'Dzisiejsza czeka przy stole.', full: 'Karta pełna! Nowa od 5:00.', none: 'Zagraj choć raz, a pierwsza pieczątka będzie czekać przy stole.' },
     badges: 'ODZNAKI', earned: 'NOWA ODZNAKA', secret: ['???', 'Sekret. Tyle wolno powiedzieć.'],
     premium: 'Każda daje {sum} monet i o {extra}% większe zdrapki za rozdania. Teraz: +{now}%.',
     homework: 'DO POĆWICZENIA', spot: '{you} przeciw {up}:', drill: 'Dwa dobre ruchy w tej samej sytuacji skreślają pole z listy.',

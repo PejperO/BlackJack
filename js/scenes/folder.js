@@ -1,19 +1,20 @@
 /*
- * Teczka gracza: imię, liczby od pierwszej ręki, odznaki, rzeczy do poćwiczenia, sprawdzian z uczciwości kasyna, zasady stołu
- * i kilka zdań o grze.
+ * Teczka gracza: imię, liczby od pierwszej ręki, pieczątki za kolejne dni, odznaki, rzeczy do poćwiczenia, sprawdzian z uczciwości
+ * kasyna, zasady stołu i kilka zdań o grze.
  */
 import { medal } from '../art/badges.js';
-import { royal10, small7 } from '../art/font.js';
+import { royal10, small7, tiny5 } from '../art/font.js';
 import { sticker } from '../art/nametag.js';
-import { curve, entry, score, strip } from '../art/receipt.js';
+import { INFO, curve, entry, score, strip } from '../art/receipt.js';
 import { field, rowName } from '../art/sheet.js';
 import { pip } from '../art/suits.js';
+import { seal } from '../art/ticket.js';
 import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { VERSION } from '../core/version.js';
 import { brief, money, signed } from '../game/coach.js';
-import { ALL, BADGES, EXTRA, GOALS, SAMPLE } from '../game/ledger.js';
-import { PREMIUM } from '../game/seat.js';
+import { ALL, BADGES, EXTRA, GOALS, SAMPLE, gameDay } from '../game/ledger.js';
+import { PREMIUM, PRIZES } from '../game/seat.js';
 import { DEALER, SHEET, decode } from '../game/strategy.js';
 import { BOOST } from '../game/ticket.js';
 import { dayName, fill, find, forgetLines, t } from '../i18n/index.js';
@@ -39,7 +40,7 @@ export class Folder extends Papers {
 
   enter() {
     const { seat } = this.game, { ledger } = seat;
-    Object.assign(this, { ledger, fresh: [...ledger.unseen], doubt: 0, patience: 4 });
+    Object.assign(this, { ledger, fresh: [...ledger.unseen], doubt: 0, patience: 4, told: false });
     this.chosen = this.fresh.at(-1) || this.next;
     ledger.see();
     audio.scene('summary');
@@ -71,6 +72,13 @@ export class Folder extends Papers {
 
   explain() { this.joker.enter(); this.joker.quip({ topic: 'folder.hello', mood: 'smug' }); }
 
+  /** Jak działają pieczątki. Najważniejsze zdanie idzie jako pierwsze. */
+  tell() {
+    this.joker.enter();
+    this.joker.quip({ topic: 'folder.stamps', mood: 'smug', first: !this.told });
+    this.told = true;
+  }
+
   /* ---------- papier ---------- */
 
   /** Papier maluje się raz. Każda część podaje rysunek i miejsca do stuknięcia: { id, box, label, act, href, paint }. */
@@ -79,7 +87,7 @@ export class Folder extends Papers {
     this.front = this.numbers(sheet.w, list ? Math.max(HEAD + 6, sheet.h + 6) : HEAD);
     this.spots = [];
     let y = 6;
-    const parts = [this.badges, this.homework, this.fairness, this.rules, this.about].map((part) => {
+    const parts = [this.stamps, this.badges, this.homework, this.fairness, this.rules, this.about].map((part) => {
       const { art, spots = [] } = part.call(this, w), at = y;
       this.spots.push(...spots.map((spot) => ({ ...spot, box: [spot.box[0], spot.box[1] + at, spot.box[2], spot.box[3]] })));
       y += art.h + 9;
@@ -115,9 +123,11 @@ export class Folder extends Papers {
 
   nameTag(w, state) { return sticker(this.ledger.name, w, t('folder.nameless'), state); }
 
-  /** Nagłówek części z linią do końca wiersza. */
-  header(s, name, more = '') {
-    const from = small7.draw(s, t(name), 9, 8, 'r2') + 3, to = s.w - 9 - (more ? small7.measure(more) + 4 : 0);
+  /** Nagłówek części z linią do końca wiersza. mark: znaczek zaraz za nazwą. */
+  header(s, name, more = '', mark = null) {
+    let from = small7.draw(s, t(name), 9, 8, 'r2') + 3;
+    if (mark) { s.blit(mark, from, 7); from += mark.w + 3; }
+    const to = s.w - 9 - (more ? small7.measure(more) + 4 : 0);
     s.rect(from, 11, to - from, 1, 'i1');
     if (more) small7.draw(s, more, s.w - 9 - small7.measure(more), 8, 'n3');
   }
@@ -126,6 +136,22 @@ export class Folder extends Papers {
   text(s, lines, x, y, ink) {
     for (const line of lines) { small7.draw(s, line, x, y, ink); y += 10; }
     return y;
+  }
+
+  /** Karta stałego gościa: ile pieczątek już jest i co z dzisiejszą, żeby nikt nie musiał pamiętać, czy ją odebrał. */
+  stamps(w) {
+    const { ledger: { visits, visit }, game: { seat: { played } } } = this, all = PRIZES.length, today = visit === gameDay(), done = visits % all || (today ? all : 0);
+    const state = today ? (done === all ? 'full' : 'in') : played ? 'wait' : 'none', text = t(`folder.stamps.${state}`), lines = small7.wrap(text, w - 18);
+    const s = new Surface(w, 49 + lines.length * 10), count = `${done}/${all}`, pitch = Math.min(28, Math.floor((w - 16) / all)), left = Math.round((w - pitch * all + 1) / 2), font = pitch < 24 ? tiny5 : small7;
+    this.header(s, 'visit.title', count, INFO[0]);
+    PRIZES.forEach((prize, i) => {
+      const x = left + i * pitch, mid = x + (pitch - 1) / 2, next = !today && i === done;
+      s.panel(x, 20, pitch - 1, 24, next ? 'r3' : today && i === done - 1 ? 'e3' : 'i1', 1).rect(x + 1, 21, pitch - 3, 22, 'i4');
+      if (i < done) { const art = seal(i); s.blit(art, Math.round(mid - art.w / 2), Math.round(32 - art.h / 2)); } else font.center(s, String(prize), mid, font === small7 ? 29 : 30, next ? 'r3' : 'i0');
+    });
+    this.text(s, lines, 9, 49, { in: 'e3', full: 'e3', wait: 'r3', none: 'n2' }[state]);
+    const paint = (to, [x, y], { hot }) => { if (hot) to.blit(INFO[1], x + 6 + small7.measure(t('visit.title')), y + 3); };
+    return { art: s, spots: [{ id: 'stamps', box: [6, 4, w - 12, 42], label: `${t('visit.title')}: ${count}. ${text}`, act: () => this.tell(), paint }] };
   }
 
   badges(w) {

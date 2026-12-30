@@ -922,6 +922,10 @@ export const en = {
         'Empty as a wallet on Monday. *Go play something.*', 'A clean record. *We\'ll soon fix that.*', 'A blank page. *Let\'s write it in cards.*',
         '{name}, all we have is *a name*. Go play something.',
       ],
+      stamps: [
+        'One stamp *a day*, from 5 am. It waits at the table.', 'Seven stamps get you *a bonus scratch card*. No streak needed.',
+        'Take a break, *lose nothing*. The card will wait.', '{name}, one *a day*. A full card means a scratch card too.',
+      ],
       sure: ['Coins, badges, *everything will be gone*. Sure?', '{name}, *your name goes too*. Sure?'],
     },
     summary: {
@@ -1018,6 +1022,7 @@ export const en = {
     title: 'YOUR FILE', openLabel: 'Your file: badges, numbers and rules', lockedLabel: 'Not earned yet',
     naturals: 'blackjacks', best: 'biggest win', streak: 'longest streak', net: 'BALANCE', now: 'today',
     nameless: 'no name', nameLabel: 'Change your name',
+    stamps: { in: 'Today\'s is in, next one from 5 am.', wait: 'Today\'s is waiting at the table.', full: 'Card full! A new one from 5 am.', none: 'Play once and your first stamp will be waiting at the table.' },
     badges: 'BADGES', earned: 'NEW BADGE', secret: ['???', 'A secret. That\'s all I can say.'],
     premium: 'Each one gives {sum} coins and {extra}% bigger scratch cards for hands. Now: +{now}%.',
     homework: 'TO PRACTISE', spot: '{you} against {up}:', drill: 'Two right moves in the same spot take it off the list.',

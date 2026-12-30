@@ -7,6 +7,9 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Wrażenie 30 klatek nie brało się z wydajności.** W ruchu gra rysuje 60 klatek, a na sześć razy wolniejszym procesorze 59. Celowo
   zwalniała do 20, gdy nic się nie działo, a Bolec ruszał się 15 razy na sekundę, jak w kreskówce. Razem dawało to nierówny ruch.
   Do tego na ekranie 120 Hz rysowała co drugą klatkę, a na 100 Hz gubiła co szóstą. Oszczędzanie zostaje, ale dopiero po 30 s ciszy.
+- **Karta gościa leży też w teczce, zaraz pod liczbami.** Autor nie pamiętał, czy odebrał dzisiejszą pieczątkę, a karta pokazuje się
+  przy stole tylko raz dziennie. Teczka to miejsce na wszystko, co jest „o mnie”, a pierwszą część widać po otwarciu na każdym
+  telefonie, bez przewijania. Tu się ją tylko ogląda: pieczątkę przybija się dalej przy stole, żeby nie było dwóch miejsc na to samo.
 - **Licznik do zdrapki zostaje pod tą, która już czeka.** Wcześniej zdrapka zajmowała jego miejsce i wyglądało to, jakby rozdania
   przestały się liczyć. W pionie to ona podjeżdża w górę, a nie licznik w dół, bo niżej w Szkółce zaczyna się czapka Bolca.
 - **Fala w teczce wchodziła pod panel.** W poziomie kartka z liczbami się nie przewija, a na niskim oknie (np. 1366×657 z paskami

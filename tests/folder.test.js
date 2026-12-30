@@ -192,6 +192,23 @@ test('teczka od pustej do pełnej, w obu językach i w obu układach', async () 
   }
 });
 
+test('w teczce widać, czy dzisiejsza pieczątka już jest', async () => {
+  const stage = new Stage(DEVICES[3], { played: 5, ledger: { visits: 5, visit: '2026-01-02' } }), { seat: at } = stage.game;
+  /** Co mówi karta po otwarciu teczki: ile pieczątek i co z dzisiejszą. */
+  const card = async () => { stage.open(Folder); await stage.run(1); stage.draw(); return stage.spots.get('stamps').label; };
+  const says = (count, state) => `${find('visit.title')}: ${count}. ${find(`folder.stamps.${state}`)}`;
+  assert.equal(await card(), says('5/7', 'wait'));
+  at.sign();
+  assert.equal(await card(), says('6/7', 'in'));
+  at.ledger.visit = '2026-01-03';
+  at.sign();
+  assert.equal(await card(), says('7/7', 'full'), 'pełna leży do końca dnia');
+  at.ledger.visit = '2026-01-04';
+  assert.equal(await card(), says('0/7', 'wait'));
+  stage.press('stamps');
+  assert.equal(stage.scene.joker.text, find('say.folder.stamps')[0], 'Bolec tłumaczy, jak to działa');
+});
+
 test('na niskim oknie wykres i daty kończą się nad panelem', () => {
   for (const device of WIDE) {
     const { front, sheet } = new Stage(device, { ledger: { hands: 9, since: '2026-12-01', net: -50, curve: [0, 300, -250, 400, -50] } }).open(Folder), paper = front.get(6, front.h - 1);

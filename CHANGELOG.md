@@ -5,6 +5,12 @@ fetches a new version in the background and switches to it on the way back to th
 
 ## 1.7.0 (not released yet)
 
+### New
+
+- Your guest card can be looked at any time. It is the first thing under the numbers in your file: the stamps you have, the
+  prizes still ahead and one line saying whether today's stamp is in or still waiting at the table. Tap it and Bolec explains
+  how it works.
+
 ### Changed
 
 - A scratch card you are saving no longer hides the way to the next one. The small counter stays right under it and lights up
