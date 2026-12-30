@@ -32,6 +32,7 @@ nimi. Karty zawsze na środku ekranu.
 
 - **Bolec**: rozczochrany blondyn w czapce z trzema rogami, ze złotą opaską i karem na policzku. Dzwonki bujają się na sprężynach. Miny:
   idle, smug, happy, wink, shock, angry, sad, a ze środkowym palcem rude i cheeky. W pionie wychyla się z lewej, w menu z prawej.
+  Rysunek sięga dużo niżej niż krawędź, za którą stoi, żeby nigdzie nie było widać, gdzie się kończy.
 - **Krupier**: cień w cylindrze, widać tylko oczy. Nigdy nie mówi, czasem mruga.
 - **Talia**: kotka na szuflerze, z natury ruda. Śpi, tasuje, mruczy po dotknięciu.
 

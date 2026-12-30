@@ -18,6 +18,11 @@ fetches a new version in the background and switches to it on the way back to th
   computers and unfolded foldables can still be turned.
 - On an almost square screen, like that of some unfolded phones, everything is bigger.
 
+### Fixed
+
+- Bolec no longer ends in mid-air. In the menu you could see where the drawing stopped, and on a computer the edge of the
+  screen cut off his arm in the summary and in the player's file.
+
 ## 1.3.0 (30 December 2026)
 
 ### Changed

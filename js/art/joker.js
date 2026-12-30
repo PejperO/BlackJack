@@ -9,7 +9,8 @@ import { look } from './look.js';
 import { SUITS } from './styles.js';
 
 const JOKER_W = 104;
-const JOKER_H = 110;
+/** Tułów i rękawy ciągną się głęboko pod krawędź, za którą stoi Bolec, więc nie widać ich końca, gdy się przechyla i podskakuje. */
+const JOKER_H = 132;
 /** Środek twarzy na płótnie Jokera. */
 const CX = 52, CY = 62;
 
@@ -132,7 +133,30 @@ k22222222222222222211111222k
 k22222212222222222221112222k
 k22222111222222222222122222W
 k22221111122222222222222222Y
-k22222111222222222222222222k`;
+k22222111222222222222222222k
+k22222212222222222222222222k
+k22222222222222222222212222W
+k22222222222222222222111222Y
+k22222222222222222221111122k
+k22221222222222222222111222k
+k22211122222222222222212222W
+k22111112222222222222222222Y
+k22211122222222222222222222k
+k22221222222222222222222222k
+k22222222222222222221222222W
+k22222222222222222211122222Y
+k22222222222222222111112222k
+k22222221222222222211122222k
+k22222211122222222221222222W
+k22222111112222222222222222Y
+k22222211122222222222222222k
+k22222221222222222222222222k
+k22222222222222222222212222W
+k22222222222222222222111222Y
+k22222222222222222221111122k
+k22222122222222222222111222k
+k22221112222222222222212222W
+k22211111222222222222222222Y`;
 
 /** Rękawiczki, wszystkie dla dłoni po prawej stronie rysunku. */
 const HANDS = {
@@ -425,7 +449,7 @@ export function drawJoker({ mood = 'idle', blink = false, mouth = null, sway = n
     const [name, gap, down] = hand, glove = hands[name], x = CX + (side < 0 ? -gap - glove.w : gap), y = CY + down;
     // łokieć zawsze jest pod krawędzią, więc widać samo przedramię
     const wrist = x + glove.w / 2;
-    flat([[wrist + side * 3, JOKER_H + 4, 7], [wrist, y + glove.h - 1, 4.6]], side < 0 ? RED : BLUE, 1);
+    flat([[wrist, JOKER_H + 4, 7], [wrist, y + glove.h - 1, 4.6]], side < 0 ? RED : BLUE, 1);
     s.blit(glove, x, y, { flipX: side < 0 });
   };
 

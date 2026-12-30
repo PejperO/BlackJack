@@ -62,7 +62,8 @@ export class Menu {
       s.blit(nightWindow(this.window[2], this.window[3], { moon: [Math.round(this.window[2] * 0.5), at.logo[1] - this.window[1] + 14, 30] }), this.window[0], this.window[1]);
       wainscot(s, 0, sill, w, h - sill);
       at.tiles = TILES.map((_, i) => [Math.round((w - tw) / 2), y0 + i * (tileH + gap), tw, tileH]);
-      at.joker = [Math.round(w / 2 + tw / 2) - 39, y0 - 24];
+      at.joker = [Math.round(w / 2 + tw / 2) - 40, y0 - 24];
+      at.floor = y0 + 2; // Bolec stoi za pierwszym kafelkiem
       at.bubble = { x: Math.round((w - tw) / 2) + 2, bottom: y0 - 4, width: Math.min(130, tw - 88 - 16), tail: 'right' };
       lights.push({ x: w / 2, y: at.logo[1] + 40, rx: w * 0.66, ry: 96, power: 0.82 }, { x: w / 2, y: y0 + 60, rx: w * 0.8, ry: 110, power: 0.4 });
       const side = curtain(Math.max(Math.round(w * 0.2), this.window[0] + 20), h, 0.4);
@@ -78,6 +79,7 @@ export class Menu {
       at.tiles = TILES.map((_, i) => [x0, y0 + i * (tileH + gap), tileW, tileH]);
       const mid = Math.round((left + safe.left) / 2);
       at.joker = [mid + 46, h - 47];
+      at.floor = h;
       at.bubble = { x: Math.max(8 + safe.left, mid - 88), bottom: h - 30, width: 82, tail: 'right' };
       lights.push({ x: mid, y: 66, rx: left * 0.62, ry: 100, power: 0.8 }, { x: x0 + tileW / 2, y: h / 2, rx: tileW * 0.9, ry: h * 0.7, power: 0.5 });
       const side = curtain(46 + safe.left, h, 0.58), [wx, , ww] = this.window;
@@ -144,7 +146,7 @@ export class Menu {
     this.stalker(s);
     this.drawTitle(s, time);
     this.candles.draw(s, at.candles, this.dark ? DARKER : null);
-    this.joker.draw(s, ...at.joker, [40, 70]);
+    this.joker.draw(s, ...at.joker, [40, 70], { clip: [0, 0, s.w, at.floor] });
     TILES.forEach(([id, ramp, icon], i) => {
       const [x, y, w, h] = at.tiles[i], [title, sub] = find(`menu.${id}`);
       const state = ui.button(`tile-${id}`, at.tiles[i], `${title[0]}: ${sub}`, () => this.pick(id), { keys: [String(i + 1)] });

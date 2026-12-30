@@ -10,11 +10,11 @@ const FRAME = 1 / 15; // klatki jak w ręcznie rysowanej animacji
 const HANDS = {
   idle: {},
   smug: { front: ['aim', 21, 6] },
-  happy: { right: ['thumb', 24, 5] },
+  happy: { right: ['thumb', 22, 5] },
   wink: { front: ['aim', 21, 6] },
-  shock: { left: ['open', 24, 8], right: ['open', 24, 8] },
+  shock: { left: ['open', 22, 8], right: ['open', 22, 8] },
   angry: {},
-  sad: { left: ['open', 24, 14], right: ['open', 24, 14] },
+  sad: { left: ['open', 22, 14], right: ['open', 22, 14] },
   rude: { right: ['finger', 19, -2] },
   cheeky: { right: ['finger', 19, -2] },
 };

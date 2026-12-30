@@ -28,6 +28,9 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Składaki mają swoje ekrany w `tests/devices.js`.** Rozmiary iPhone'a Duo podaje WebKit (382x580 złożony, 669x867 i 951x585
   rozłożony), a Foldów są przeliczone z pikseli. Poprawki wymagał tylko prawie kwadratowy Fold: dostawał układ poziomy, mały i pusty,
   a teraz bierze pionowy, w którym wszystko jest większe.
+- **Bolec ma ciało głęboko poniżej krawędzi.** Autor zobaczył w menu na komputerze, gdzie kończy się rysunek. Teraz jest o 22 px
+  dłuższy, a w menu na telefonie stoi za kafelkiem. W podsumowaniu i teczce na komputerze przesunął się w głąb ekranu, bo krawędź
+  ucinała mu rękę. Pilnuje tego test we `flow.test.js`.
 - **Zaległości z teczki są przenumerowane.** Pole to numer wiersza ściągi, a wiersze się przesunęły. Stare leżą w zapisie pod nazwą
   `debts` i przy wczytaniu przechodzą przez `MOVED` w `ledger.js`. Następna zmiana wierszy będzie wymagała tego samego.
 

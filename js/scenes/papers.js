@@ -66,9 +66,9 @@ export class Papers {
     this.back = panel(illuminate(s, lights, { ambient: 0.2, clip: [0, 0, w, this.panelY] }), this.panelY, h - this.panelY);
     this.board = this.back.crop(0, this.panelY - 4, w, h - this.panelY + 4);
     this.at = {
-      // w poziomie Bolec wychyla się zza rogu ekranu przed panel, żeby nie zasłaniać listy
-      joker: portrait ? [25, this.panelY - 27] : [w - safe.right - 33, h - this.floor - 30], from: portrait ? [-76, 14] : [76, 30],
-      bubble: portrait ? { x: 78, bottom: this.panelY - 4, width: Math.min(120, w - 102), tail: 'left' } : { x: w - safe.right - 196, bottom: this.panelY + 6, width: 104, tail: 'right' },
+      // w poziomie Bolec stoi w rogu przed panelem, cały na ekranie
+      joker: portrait ? [25, this.panelY - 27] : [w - safe.right - 47, h - this.floor - 30], from: portrait ? [-76, 14] : [90, 30],
+      bubble: portrait ? { x: 78, bottom: this.panelY - 4, width: Math.min(120, w - 102), tail: 'left' } : { x: w - safe.right - 210, bottom: this.panelY + 6, width: 104, tail: 'right' },
       mid: portrait ? Math.round(w / 2) : Math.round((w - safe.right - 84 + safe.left) / 2),
       icons: [w - 4 - safe.right, safe.top + 4], title: [left, safe.top + 8],
     };
@@ -95,8 +95,11 @@ export class Papers {
     if ((next > 24 || to > next) && this.joker.here) this.joker.leave();
   }
 
-  /** Czy Bolec siedzi na tekście. W poziomie ma swój róg. */
-  get covers() { return this.portrait && this.sheet.y + this.head + this.paper.h - 14 - this.scroll > this.at.joker[1] - 44; }
+  /** Czy Bolec siedzi na tekście. */
+  get covers() {
+    const { sheet, list, head, paper, scroll, at: { joker: [, y] } } = this, top = list ? list.y : sheet.y + head;
+    return top + paper.h - 14 - scroll > y - 44;
+  }
 
   what() { return null; }
 

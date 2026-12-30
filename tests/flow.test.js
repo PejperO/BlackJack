@@ -168,6 +168,25 @@ test('w menu Bolec nie zasłania logo na żadnym telefonie', async () => {
   }
 });
 
+test('nie widać, gdzie kończy się rysunek Bolca, a w poziomie cały mieści się na ekranie', async () => {
+  for (const [device, name] of [[DEVICES[0], 'menu'], [DEVICES[3], 'menu'], [DEVICES[19], 'menu'], [WIDE[0], 'menu'], [WIDE[5], 'menu'], [WIDE[0], 'folder'], [WIDE[5], 'folder']]) {
+    const stage = new Stage(device);
+    stage.start(SCENES, name);
+    await stage.run(1.6);
+    const { scene: { joker, at }, screen: { w, h, portrait } } = stage, [jx, jy] = at.joker, floor = at.floor ?? h;
+    for (const mood of ['idle', 'happy', 'shock', 'wink', 'cheeky']) {
+      joker.say('Hej.', mood);
+      await stage.run(0.8);
+      const { frame } = joker, note = `${device[0]}, ${name}, ${mood}`;
+      const inked = (y) => Array.from({ length: frame.w }, (_, x) => x).filter((x) => frame.get(x, y - jy + 62)).map((x) => x + jx - 52);
+      const last = inked(floor - 1), deeper = inked(floor + 6); // podskakuje o parę pikseli, więc musi go starczyć głębiej niż do krawędzi
+      assert.ok(last.length > 40 && deeper.length > last.length * 0.85, `${note}: widać dolny brzeg`);
+      if (portrait) assert.ok(last.at(-1) < at.tiles[0][0] + at.tiles[0][2], `${note}: rękaw wystaje obok kafelka`);
+      for (let y = jy - 62; y < floor; y++) for (const x of inked(y)) assert.ok(x >= 0 && x < w, `${note}: poza ekranem`);
+    }
+  }
+});
+
 test('podsumowanie: przewijanie, same błędy, powrót i brak wyjścia poza paragon', async () => {
   for (const device of [DEVICES[0], DEVICES[6], WIDE[0], WIDE[5]]) {
     const stage = new Stage(device, { balance: 5000 }), { seat } = stage.game;
