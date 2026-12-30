@@ -1,11 +1,14 @@
-/* Menu: noc za oknem, logo przy świecach, Bolec z pytaniem i trzy kafelki. W stopce znak autora. */
+/* Menu: noc za oknem i pogoda na dziś, logo przy świecach, Bolec z pytaniem i trzy kafelki. W stopce znak autora. */
 import { Candles } from '../actors/candles.js';
 import { JokerActor } from '../actors/joker.js';
+import { Weather } from '../actors/weather.js';
 import { fullLogo } from '../art/brand.js';
 import { watch } from '../art/cellar.js';
 import { drawEyes } from '../art/dealer.js';
 import { logo } from '../art/logo.js';
-import { curtain, illuminate, nightWindow, random, valance, wainscot, wallpaper } from '../art/room.js';
+import { feast } from '../art/look.js';
+import { GLASS, arch, curtain, illuminate, nightWindow, random, valance, wainscot, wallpaper } from '../art/room.js';
+import { bulbs, drawBulbs, snowed } from '../art/seasons.js';
 import { drawWhisper, iconButton, tile } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Clock } from '../core/anim.js';
@@ -25,12 +28,13 @@ export class Menu {
     this.clock = new Clock();
     this.joker = new JokerActor({ tilt: -7 });
     this.candles = new Candles(2, { single: true });
+    this.weather = new Weather();
     this.watch = 7; // za ile sekund ktoś zerknie z ciemności
     this.side = 0;
     this.refused = 0; // przez ile sekund jeszcze odmawiają
   }
 
-  get busy() { return this.clock.busy || this.joker.busy || this.candles.busy; }
+  get busy() { return this.clock.busy || this.joker.busy || this.candles.busy || this.weather.busy; }
 
   enter() {
     const { seat } = this.game, first = !seat.store.get('seen');
@@ -47,8 +51,8 @@ export class Menu {
 
   resize(screen) {
     const { w, h, portrait, safe } = this.screen = screen, s = new Surface(w, h);
-    const usable = h - safe.top - safe.bottom, scale = portrait && (usable < 316 || w < 184) ? 2 : 3, title = logo(scale), at = this.at = { title };
-    const lights = [], foot = h - safe.bottom - 17;
+    const usable = h - safe.top - safe.bottom, scale = portrait && (usable < 316 || w < 184) ? 2 : 3, title = feast.xmas ? snowed(logo(scale)) : logo(scale), at = this.at = { title };
+    const lights = [], foot = h - safe.bottom - 17, drop = portrait ? 14 : 13, view = (moon) => nightWindow(this.window[2], this.window[3], { moon, snow: feast.season === 'winter' });
     this.front = new Surface(w, h);
     if (portrait) {
       // wąski ekran z dużym logo potrzebuje niższych kafelków, bo inaczej czapka Bolca wchodzi na literę K
@@ -59,7 +63,7 @@ export class Menu {
       this.window[2] = w - this.window[0] * 2;
       this.window[3] = sill - this.window[1] - 2;
       wallpaper(s, 0, 0, w, h);
-      s.blit(nightWindow(this.window[2], this.window[3], { moon: [Math.round(this.window[2] * 0.5), at.logo[1] - this.window[1] + 14, 30] }), this.window[0], this.window[1]);
+      s.blit(view([Math.round(this.window[2] * 0.5), at.logo[1] - this.window[1] + 14, 30]), this.window[0], this.window[1]);
       wainscot(s, 0, sill, w, h - sill);
       at.tiles = TILES.map((_, i) => [Math.round((w - tw) / 2), y0 + i * (tileH + gap), tw, tileH]);
       at.joker = [Math.round(w / 2 + tw / 2) - 40, y0 - 24];
@@ -75,7 +79,7 @@ export class Menu {
       wainscot(s, 0, h - 46, w, 46);
       this.window = [16 + safe.left, 8, left - 32 - safe.left, h - 50];
       at.logo = [Math.round((left + safe.left - title.w) / 2), 20];
-      s.blit(nightWindow(this.window[2], this.window[3], { moon: [Math.round(this.window[2] / 2), 34, 30] }), this.window[0], this.window[1]);
+      s.blit(view([Math.round(this.window[2] / 2), 34, 30]), this.window[0], this.window[1]);
       at.tiles = TILES.map((_, i) => [x0, y0 + i * (tileH + gap), tileW, tileH]);
       const mid = Math.round((left + safe.left) / 2);
       at.joker = [mid + 46, h - 47];
@@ -85,12 +89,15 @@ export class Menu {
       const side = curtain(46 + safe.left, h, 0.58), [wx, , ww] = this.window;
       this.front.blit(side, 0, 0).blit(side, wx + ww + 14 - side.w + safe.left, 0, { flipX: true });
     }
-    this.front.blit(valance(w, portrait ? 14 : 13), 0, 0);
+    this.front.blit(valance(w, drop), 0, 0);
+    at.bulbs = bulbs(w, drop);
     // świece stoją w wolnych miejscach po bokach słowa JACK
     const [lx, ly] = at.logo, side = scale === 3 ? 2 : 0, base = ly + title.h - 15;
     at.candles = [[lx + side, base], [lx + title.w - 10 - side, base]];
     lights.push(...at.candles.map(([x, y]) => ({ x: x + 5, y, rx: 44, ry: 44, power: 0.55 })));
-    const [wx, wy, ww, wh] = this.window, rnd = random(9);
+    const [wx, wy, ww, wh] = this.window, rnd = random(9), pane = arch(ww, wh);
+    // niebo widać nad logo i między logo a Bolcem
+    this.weather.resize(this.window, (x, y) => pane(x, y, GLASS), [[16, Math.max(24, ly - wy + 12)], [ly - wy + title.h + 4, Math.min(wh - 40, ly - wy + title.h + 44)]]);
     this.unlit = [s.copy(), this.front.copy()];
     this.back = illuminate(s, lights, { ambient: 0.2 });
     illuminate(this.front, lights, { ambient: 0.34 });
@@ -109,6 +116,7 @@ export class Menu {
     this.clock.update(dt);
     this.joker.update(dt);
     this.candles.update(dt);
+    if (!this.game.calm) this.weather.update(dt);
     this.watch -= dt;
     this.refused = Math.max(0, this.refused - dt);
     const dark = !this.candles.lit.some(Boolean);
@@ -142,7 +150,9 @@ export class Menu {
     const { at, game: { time } } = this, [back, front] = this.backdrop;
     s.px.set(back.px);
     this.sky(s, time);
+    if (!this.game.calm) this.weather.draw(s);
     s.blit(front, 0, 0);
+    if (feast.xmas) drawBulbs(s, at.bulbs, time, this.dark);
     this.stalker(s);
     this.drawTitle(s, time);
     this.candles.draw(s, at.candles, this.dark ? DARKER : null);

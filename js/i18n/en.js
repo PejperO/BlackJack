@@ -767,6 +767,12 @@ export const en = {
         friday13: ['Friday the 13th. *Cards don\'t own a calendar.*', 'Friday the 13th. *A hard 13 is scarier.*', '{name}, *no bad luck here*. Just variance.'],
         twentyone: ['Today is the *21st*. Dates don\'t get better.', 'The 21st. *It\'s a sign. Or a calendar.*', '{name}, it\'s the *21st*. We have to play.'],
       },
+      seasons: {
+        winter: ['It\'s snowing. *Cards don\'t freeze.*', 'Winter? *Warm by the candles.*', 'Snowman outside. *Another one plays cards.*', '{name}, come in. *It\'s cold out.*'],
+        spring: ['Spring! *Even the clubs bloom.*', 'Petals outside, *aces inside*.', '{name}, spring! *Sneezes and aces.*'],
+        summer: ['Fireflies outside, *candles inside*.', 'Too hot? *The dealer lives in the shade.*', '{name}, summer! *The cat sleeps on.*'],
+        autumn: ['Leaves fall. *So do cards.*', 'Autumn. *Perfect for a few hands.*', '{name}, rain? *Stay for a hand.*'],
+      },
       won: [
         'Last time: *+{net}*. The dealer sleeps badly.', 'I remember that *+{net}*. So does the casino.', '*+{net}* last time. Seconds?',
         '{name}, *+{net}*, and now? Seconds?',

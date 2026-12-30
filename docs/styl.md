@@ -44,6 +44,14 @@ nimi. Karty zawsze na środku ekranu.
 - Na każdym rewersie zostaje znak PejperO. Zmienia się tylko wzór wokół niego.
 - Futro kotki maluje się według części ciała (pręga, futro, ucho, brzuszek), więc nowe umaszczenie to kilka kolorów, a nie nowy rysunek.
 
+## Święta i pory roku
+
+- Rysunki są w `js/art/seasons.js`, ruch za oknem w `js/actors/weather.js`, a daty w `js/game/calendar.js`.
+- Czerwień, zieleń i złoto obok siebie wolno zestawiać właśnie tutaj, przez te dwa tygodnie w roku.
+- Buzia dyni ma ciemne obrzeże wycięć. Bez niego świecący środek zlewa się ze skórką w tym samym złocie.
+- Śnieg na dachach przykrywa cały dach. Sama biała krawędź na ciemnym niebie wygląda jak przypadkowa kreska.
+- Fajerwerki wybuchają tam, gdzie widać niebo: nad logo i między logo a Bolcem. Gdzie indziej zasłaniają je litery.
+
 ## Wzory: czucie tak, wygląd nie
 
 | Bierzemy | Nie bierzemy |

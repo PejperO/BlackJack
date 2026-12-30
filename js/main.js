@@ -1,5 +1,5 @@
 /* Start gry: pętla, przejścia za kurtyną i wejście. */
-import { dress } from './art/look.js';
+import { decorate, dress } from './art/look.js';
 import { curtain, illuminate } from './art/room.js';
 import { audio } from './core/audio.js';
 import { ease } from './core/anim.js';
@@ -35,10 +35,12 @@ const game = {
   quake: null,
   seat: new Seat(store()),
   get hover() { return mouse.matches; },
-  /** Wstrząs ekranu; wyłączony, gdy ktoś prosi system o mniej ruchu. */
-  shake(force, seconds) { if (!calm.matches) this.quake = { force, left: seconds, all: seconds }; },
+  /** Czy ktoś prosi system o mniej ruchu. */
+  get calm() { return calm.matches; },
+  /** Wstrząs ekranu. */
+  shake(force, seconds) { if (!this.calm) this.quake = { force, left: seconds, all: seconds }; },
   /** Wibracja telefonu. Milczy razem z dźwiękiem, a przed pierwszym dotknięciem przeglądarka jej nie pozwala. */
-  buzz(pattern) { if (audio.on && !calm.matches && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern); },
+  buzz(pattern) { if (audio.on && !this.calm && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern); },
   /** Przejście za kurtyną: zasłania, podmienia scenę, odsłania. closed: kurtyna już zasłania. */
   go(next, options, { closed = false } = {}) {
     if (this.change) return;
@@ -71,6 +73,7 @@ function show(next, options) {
   name = next;
   current = scenes[next];
   dress(game.seat.wardrobe.worn);
+  decorate();
   address(game.seat.ledger.name);
   prepare(current);
   current.enter(options);

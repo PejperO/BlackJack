@@ -37,6 +37,8 @@ luck, and every hand you played.
   the odds stay untouched.
 - **Bolec's shop** takes coins for table cloths, card backs, cat coats and new outfits. They change the look and never the
   odds.
+- **The seasons.** Snow, petals, fireflies or leaves behind the menu window, whichever is due, and a room dressed up for
+  Halloween, Christmas and New Year's Eve.
 - **Bolec** has over a thousand lines in each language and remembers which ones you have heard.
 - **A secret.** There is one. That is all you get.
 

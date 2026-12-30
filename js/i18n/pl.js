@@ -762,6 +762,13 @@ export const pl = {
         friday13: ['Piątek 13. *Karty nie znają kalendarza.*', 'Piątek 13. *Ręka z 13 jest gorsza.*', '{name}, *pecha nie ma*. Jest wariancja.'],
         twentyone: ['Dziś *21*. Lepszej daty nie będzie.', '21. dzień miesiąca. *To znak. Albo kalendarz.*', '{name}, dziś *21*. Wypada zagrać.'],
       },
+      // to, co akurat leci za oknem, z almanac() w game/calendar.js
+      seasons: {
+        winter: ['Pada śnieg. *Karty nie marzną.*', 'Zima? *Przy świecach ciepło.*', 'Bałwan za oknem. *Drugi przy kartach.*', '{name}, wchodź. *Tam zimno.*'],
+        spring: ['Wiosna! *Nawet trefle kwitną.*', 'Płatki za oknem, *asy w talii*.', '{name}, wiosna! *Katar i karty.*'],
+        summer: ['Świetliki za oknem, *świece u nas*.', 'Upał? *Krupier od lat siedzi w cieniu.*', '{name}, lato! *Kotka śpi jak spała.*'],
+        autumn: ['Liście lecą. *Karty też.*', 'Jesień. *Idealna na parę rąk.*', '{name}, plucha. *Zostań na rękę.*'],
+      },
       won: [
         'Ostatnio *+{net}*. Krupier źle sypia.', 'Pamiętam to *+{net}*. Kasyno też.', '*+{net}* ostatnim razem. Dokładka?', '{name}, *+{net}* i co? Dokładka?',
       ],

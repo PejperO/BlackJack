@@ -3,7 +3,7 @@
  */
 import assert from 'node:assert/strict';
 import { worth } from '../js/art/chips.js';
-import { dress } from '../js/art/look.js';
+import { decorate, dress } from '../js/art/look.js';
 import { Font } from '../js/art/font.js';
 import { Store, memory } from '../js/core/store.js';
 import { stackedDeck } from '../js/game/deck.js';
@@ -28,8 +28,10 @@ Font.prototype.draw = function (target, text, ...rest) {
 };
 
 export class Stage {
-  constructor(device = ['iPhone 14 Safari', 390, 664, 3], { lang = 'pl', ...save } = {}) {
+  /** date: dzień, na który stroi się sala; bez niego zwykły dzień jesieni, żeby testy szły tak samo cały rok. */
+  constructor(device = ['iPhone 14 Safari', 390, 664, 3], { lang = 'pl', date = new Date(2026, 8, 15, 20), ...save } = {}) {
     setLanguage(lang);
+    this.date = date;
     this.store = new Store(memory());
     this.store.set({ balance: 1000, bet: 50, ...save });
     this.decks = [];
@@ -55,6 +57,7 @@ export class Stage {
   /** Stawia scenę na ekranie. */
   open(Scene, options) {
     dress(this.game.seat.wardrobe.worn);
+    decorate(this.date);
     address(this.game.seat.ledger.name);
     this.scene = new Scene(this.game);
     this.scene.resize(this.screen);
@@ -71,6 +74,7 @@ export class Stage {
       this.name = next;
       this.scene = made[next];
       dress(this.game.seat.wardrobe.worn);
+      decorate(this.date);
       address(this.game.seat.ledger.name);
       this.scene.resize(this.screen);
       this.scene.enter(more);

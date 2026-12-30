@@ -2,6 +2,17 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## Wersja 1.6 (jeszcze niewysłana)
+
+- **Święta i pory roku to same ozdoby.** Bolec miał teksty na święta, a sala cały rok wyglądała tak samo. Nie doszedł żaden przycisk,
+  żadna nagroda ani nic, co można przegapić, bo gra ma być przerwą, a nie kalendarzem obowiązków.
+- **Ozdoby wiszą dłużej niż samo święto**: od 20 grudnia do Trzech Króli i przez ostatni tydzień października. Kto zagląda raz
+  w tygodniu, też ma je zobaczyć. Fajerwerki są tylko w sylwestra i Nowy Rok, a dzień zaczyna się tu o 5 rano, więc trwają całą noc.
+- **Ozdoby wchodzą na rzeczy, które już stoją w sali.** Świece dostają stroik albo dynię, kotka czapkę, a okno pogodę. Dzięki temu
+  nic nie zasłania kart ani przycisków i działa na każdym ekranie. Korona ze sklepiku zostaje na głowie, bo ktoś za nią zapłacił.
+- **Pogodę widać tylko w menu.** Przy stole nie ma okna, a coś, co się tam rusza, odciągałoby wzrok od kart.
+- **Kto prosi system o mniej ruchu, ma niebo bez płatków i fajerwerków.** Ozdoby, które stoją, zostają.
+
 ## 2026-12-30, wersja 1.5.2
 
 - **Przerwa między imionami jest ważniejsza niż to, żeby kwestia nie wracała.** Gdy w temacie zostały same kwestie z imieniem, Bolec

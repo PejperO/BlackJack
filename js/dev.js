@@ -3,7 +3,7 @@
  *   dev.next('A♠ 10♥ K♦ 7♣')  następne rozdanie z tych kart: gracz, krupier, gracz, krupier zakryta, dobierane
  *   dev.go('table', { school: true }), dev.set({ balance: 5 }), dev.reset()
  *   dev.offline(true) włącza pracę bez internetu, a dev.offline(false) ją sprząta
- * To samo z adresu: ?go=school&deck=A♠,10♥,K♦,7♣&balance=1000&bet=50&lang=en&name=Ola
+ * To samo z adresu: ?go=school&deck=A♠,10♥,K♦,7♣&balance=1000&bet=50&lang=en&name=Ola, a ?date=2026-12-31T23:50 przestawia zegar gry
  */
 import { stackedDeck } from './game/deck.js';
 import { setLanguage } from './i18n/index.js';
@@ -33,6 +33,10 @@ export function dev({ game, scenes, screen, ui, show, now }) {
   game.rig = () => { const hand = queue.shift(); return hand ? stackedDeck(hand) : undefined; };
   window.dev = api;
   const query = new URLSearchParams(location.search);
+  if (query.has('date')) {
+    const Real = Date, late = Real.now() - new Real(query.get('date').includes('T') ? query.get('date') : `${query.get('date')}T21:00`);
+    globalThis.Date = class extends Real { constructor(...args) { super(...(args.length ? args : [Real.now() - late])); } static now() { return Real.now() - late; } };
+  }
   if (query.has('lang')) setLanguage(query.get('lang'));
   if (query.has('deck')) for (const hand of query.getAll('deck')) api.next(hand.replaceAll(',', ' '));
   const number = (key) => (query.has(key) ? Number(query.get(key)) : undefined);

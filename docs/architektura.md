@@ -4,9 +4,9 @@
 | --- | --- |
 | `js/gfx/` | paleta i `Surface`, czyli obraz z indeksów palety, bez dostępu do strony |
 | `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, odznaki, naklejka z imieniem, logo |
-| `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece |
+| `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece, pogoda za oknem |
 | `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis |
-| `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), szafa z ozdobami (`wardrobe.js`), zdrapki i głowa Bolca (`coach.js`) |
+| `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), szafa z ozdobami (`wardrobe.js`), kalendarz świąt (`calendar.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
 | `js/scenes/` | kurtyna, recepcja (`hello.js`, pytanie o imię), menu, stół, samouczek, podsumowanie, teczka i sklepik, a nad stołem zdrapka, karta gościa i ściąga |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
@@ -44,6 +44,9 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   Rysunki pytają o `look` w chwili malowania, więc wszystko, co trzymają na później, musi mieć wystrój w kluczu. `show()` w `main.js`
   zakłada wystrój z zapisu przed każdą sceną, dlatego przymiarka bez zakupu znika sama. Sala maluje się raz, a inne sukno to
   podmiana kolorów na gotowym obrazie (`roomsWith` w `felt.js`).
+- Święta i pory roku: `almanac()` z `game/calendar.js` mówi, co jest dziś, a `decorate()` z `art/look.js` wpisuje to do `feast` przed
+  każdą sceną. Świece, kotka i menu pytają o `feast` w chwili malowania. Tło menu maluje się raz na rozmiar ekranu, więc kto zostawi
+  grę otwartą na noc, w której zmienia się pora roku, zobaczy nowe dachy dopiero po odświeżeniu.
 - `Shop` dziedziczy po `Felt`, czyli stoi na prawdziwym stole. Wybraną rzecz trzyma w `tried`, a wygląd dogania ją w animacji.
 - Co Bolec powie, wybiera `game/coach.js` (temat i mina), a którą kwestię, `quip` w `js/i18n`: żadna nie wraca, póki nie padną wszystkie
   z tematu, a imię pada najwyżej co trzeci raz (gdy te zasady się kłócą, wygrywa druga). Numery tych, które już padły, leżą pod kluczem `blackjack-said`, osobno od zapisu gry (`blackjack-save`) i dźwięku
@@ -84,6 +87,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   W rzędzie jest ich sześć, a rzędy mają być pełne, więc nowe dochodzą szóstkami. Potem `node tools/economy.mjs`, bo każda to monety.
 - **Rzecz do sklepiku**: wzór w `art/styles.js`, cena w `SHELVES` (`game/wardrobe.js`), a nazwa w `shop.items` i kwestia Bolca
   w `say.shop` w obu językach, wszędzie pod tym samym kluczem i w kolejności od najtańszej. Braki złapie `tests/shop.test.js`.
+- **Święto**: dni w `FEASTS` (`game/calendar.js`), rysunek w `art/seasons.js`, a miejsce tam, gdzie rysuje się rzecz, która je nosi
+  (`actors/candles.js`, `actors/cat.js`, `scenes/menu.js`). Podgląd: `?date=2026-12-24`.
 - **Przycisk**: pole dotyku ma mieć co najmniej 26 CSS px i nie zachodzić na sąsiadów, także gdy rysunek jest mniejszy.
   Na papierze, który da się przesuwać, dostaje `slide: true`. Pilnuje tego `tests/buttons.test.js` na wszystkich ekranach z `tests/devices.js`. Znak, którego czcionka nie ma, wywraca testy scen.
 
@@ -94,6 +99,7 @@ Na localhoście w konsoli jest `dev`, a to samo działa z adresu:
 - `dev.next('A♠ 10♥ K♦ 7♣')`: następne rozdanie z tych kart w kolejności gracz, krupier, gracz, krupier zakryta, a dalej dobierane.
 - `?go=school&deck=8♠,6♥,8♦,10♣&balance=1000&bet=50&lang=en&name=Ola`, a `go` to `wild`, `school`, `lesson`, `summary`, `folder`,
   `shop`, `hello` albo `menu`. Puste `&name=` to gość, który nie chciał się przedstawić, więc gra go już o to nie pyta.
+- `?date=2026-12-31T23:50` przestawia zegar gry, więc widać ozdoby, powitania i pieczątkę z tego dnia. Sama data to godzina 21.
 - `dev.set({ balance: 5 })`, `dev.set({ tickets: 1 })`, `dev.reset()`.
 - `dev.offline(true)` włącza na localhoście pracę bez sieci, a `dev.offline(false)` ją sprząta. Normalnie jest tu wyłączona,
   żeby przy zmianach nie wracały stare pliki.

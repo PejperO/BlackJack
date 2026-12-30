@@ -3,6 +3,15 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.6.0 (not released yet)
+
+### New
+
+- The room keeps up with the calendar. Behind the menu window it snows in winter, petals drift by in spring, fireflies come
+  out in summer and leaves fall in autumn. For Christmas the candles get a wreath, the logo gets snow and Shuffles the cat gets
+  a hat, on New Year's Eve there are fireworks over the town, and in the last week of October something grins next to the
+  word JACK. Bolec has noticed too.
+
 ## 1.5.2 (30 December 2026)
 
 ### Fixed
