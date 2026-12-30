@@ -16,7 +16,9 @@ export class Hotspots {
   constructor(root, screen, voice, on = {}) {
     Object.assign(this, { root, screen, voice, on, spots: new Map(), enabled: true, tapped: -ECHO });
     addEventListener('keydown', (event) => {
-      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      // ą i inne litery z prawym Altem to zwykłe pisanie, a nie skrót przeglądarki
+      const letter = event.key.length === 1 && event.key > '~';
+      if (event.repeat || (!letter && (event.ctrlKey || event.metaKey || event.altKey))) return;
       const key = event.key.toLowerCase(), focused = root.contains(document.activeElement);
       // Enter i spacja na wybranym tabulatorem przycisku mają zadziałać na nim
       if (focused && (key === 'enter' || key === ' ')) return;

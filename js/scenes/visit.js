@@ -58,7 +58,7 @@ export class Visit extends Slip {
   get buttons() { return this.signed ? [] : [{ id: 'visit', ramp: 'g', label: t('ticket.take', { total: PRIZES[this.field] }), act: () => this.sign() }]; }
 
   paint(s, left, top) {
-    const { field, signed, fields } = this, card = paper(this.w, this.h, t('visit.title'), t('visit.sub'), fields, 'b');
+    const { field, signed, fields, table: { seat: { ledger: { name } } } } = this, card = paper(this.w, this.h, t('visit.title'), name ? t('visit.holder', { name }) : t('visit.sub'), fields, 'b');
     s.shadow(card, left + 3, top + 5).blit(card, left, top);
     fields.forEach(([fx, fy, w, h], i) => {
       const x = left + fx, y = top + fy, now = i === field, done = i < field || (now && signed > 0), last = i === LAST, wide = last && w > 60, mid = x + (wide ? 16 : w / 2), art = seal(i), sum = String(PRIZES[i]);

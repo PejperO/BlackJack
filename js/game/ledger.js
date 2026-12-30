@@ -1,5 +1,5 @@
 /*
- * Teczka gracza: co się wydarzyło od pierwszej ręki, odznaki i pola ściągi, na których trafiają się błędy.
+ * Teczka gracza: imię, co się wydarzyło od pierwszej ręki, odznaki i pola ściągi, na których trafiają się błędy.
  * Obok tego, co wypadło, liczy też, co powinno wypaść przy uczciwej talii, więc każdy może sprawdzić kasyno.
  */
 import { cards, total } from './deck.js';
@@ -41,6 +41,14 @@ const COUNTS = [
   'hands', 'wins', 'pushes', 'losses', 'naturals', 'houses', 'decisions', 'right', 'blunders', 'best', 'run', 'streak', 'clean', 'pets',
   'broken', 'brokenDue', 'brokenVar', 'landed', 'landedDue', 'landedVar', 'visits', 'falls', 'scratched', 'refused', 'doubled', 'paid',
 ];
+/** Najdłuższe imię w teczce. */
+export const LONGEST = 12;
+
+/** Imię po ludzku: same litery z naszej klawiatury, pierwsza wielka, reszta małe. */
+export function neat(text) {
+  const letters = (String(text).toLowerCase().match(/[a-ząćęłńóśźż]/g) || []).slice(0, LONGEST).join('');
+  return letters.charAt(0).toUpperCase() + letters.slice(1);
+}
 
 /** Dzień z zegara gracza, np. '2026-12-29'. */
 export const today = (date = new Date()) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
@@ -58,6 +66,8 @@ export class Ledger {
     // since: pierwsza ręka, visit: ostatnia pieczątka stałego gościa, fallAt: ostatnie bankructwo
     for (const name of ['since', 'visit', 'fallAt']) this[name] = isDay(saved[name]) ? saved[name] : null;
     this.fell = Boolean(saved.fell);
+    // null: nikt jeszcze nie pytał, pusty tekst: gość bez imienia
+    this.name = typeof saved.name === 'string' ? neat(saved.name) : null;
     this.net = Number.isFinite(saved.net) ? saved.net : 0;
     // wykres zysku: punkt co tyle rozdań, ile mówi every
     const drawn = Array.isArray(saved.curve) && saved.curve.length && saved.curve.every(Number.isFinite) && saved.every >= 1;
@@ -90,6 +100,9 @@ export class Ledger {
 
   /** Za ile z nich kasyno nie dało jeszcze premii. */
   get unpaid() { return this.earned - this.paid; }
+
+  /** Wpisuje imię do teczki. Pusty tekst znaczy, że gość woli zostać bez imienia. */
+  rename(name) { this.name = neat(name); this.save(); }
 
   /** Dopisuje zakończone rozdanie w postaci z game/seat.js. wealth: ile monet jest teraz w portfelu, watched: czy Bolec patrzył. */
   add({ net, dealer, hands, notes }, wealth = 0, watched = true) {

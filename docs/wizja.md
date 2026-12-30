@@ -46,9 +46,13 @@ trochę przeszkadza i trashtalkuje, a przy okazji uczy. Miły dla oka, wychyla s
 
 Jest **blondynem** i ma wyglądać jak czysty pixel art, a nie jak próba pokazania czegoś realnie z pikseli.
 
+Zna **imię gracza** i ma kwestie z imieniem w każdym temacie. Kto się nie przedstawi, słyszy wszystkie pozostałe.
+
 ## Ekran powitalny
 
-Gra wita pytaniem, co właściwie chcemy robić. W rogu przełącznik języka na angielski. Trzy kafelki od góry:
+Na dzień dobry, tylko za pierwszym razem, Bolec pyta o **imię**. Trafia ono do teczki, a gra używa go wszędzie, gdzie pasuje.
+
+Potem gra wita pytaniem, co właściwie chcemy robić. W rogu przełącznik języka na angielski. Trzy kafelki od góry:
 
 ### 1. Graj na żywioł
 

@@ -24,6 +24,13 @@ export class Splash {
 
   enter() { this.age = 0; this.leaving = false; this.arm.jump(0); audio.scene('splash'); }
 
+  /** Kto jest tu pierwszy raz, najpierw się przedstawia. */
+  go() {
+    this.leaving = true;
+    audio.play('puff');
+    this.game.go(this.game.seat.ledger.name === null ? 'hello' : 'menu', {}, { closed: true });
+  }
+
   leave() {}
 
   resize({ w, h, safe }) {
@@ -56,13 +63,14 @@ export class Splash {
         for (let i = Math.max(0, Math.floor(sweep - j)); i < Math.min(wide, sweep - j + 9); i++) if (logo.px[j * logo.w + i] > C.n5) s.set(x + i, y + j, LIGHTER[LIGHTER[s.get(x + i, y + j)]]);
       }
     }
-    if (age > 0.7) small7.center(s, t('ui.presents'), cx, y + logo.h + 6, 'g3');
+    const { name } = this.game.seat.ledger;
+    if (age > 0.7) small7.center(s, name ? t('ui.ready', { name }) : t('ui.presents'), cx, y + logo.h + 6, name ? 'g4' : 'g3');
     if (age > 0.9) s.blit(suitsRow(), cx - 21, y - 16);
     if (age > 1.1 && time % 1.5 < 1) {
       small7.center(s, t('ui.enter'), cx, this.low + 1, 'n0');
       small7.center(s, t('ui.enter'), cx, this.low, 'i3');
     }
-    ui.button('enter', [0, 0, w, h], t('ui.enter'), () => { this.leaving = true; audio.play('puff'); this.game.go('menu', {}, { closed: true }); }, { keys: ['enter', ' ', 'escape'] });
+    ui.button('enter', [0, 0, w, h], t('ui.enter'), () => this.go(), { keys: ['enter', ' ', 'escape'] });
   }
 
   tap() {}

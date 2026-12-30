@@ -11,6 +11,7 @@ import { DEALER, SHEET } from '../js/game/strategy.js';
 import { SHELVES } from '../js/game/wardrobe.js';
 import { BOOKS, find } from '../js/i18n/index.js';
 import { Folder } from '../js/scenes/folder.js';
+import { Hello } from '../js/scenes/hello.js';
 import { Menu } from '../js/scenes/menu.js';
 import { DEVICES, WIDE } from './devices.js';
 import { Stage, play, sit } from './stage.js';
@@ -193,7 +194,7 @@ test('teczka od pustej do pełnej, w obu językach i w obu układach', async () 
 
 test('od zera zaczyna dopiero drugie stuknięcie, a język zostaje', async () => {
   const stage = new Stage(DEVICES[3], { lang: 'pl', met: true, played: 9 });
-  stage.start({ menu: Menu, folder: Folder }, 'folder');
+  stage.start({ hello: Hello, menu: Menu, folder: Folder }, 'folder');
   const { seat: at } = stage.game;
   hand(at, '10♠ 7♥ 10♥ 10♦', 'stand');
   await stage.run(2);
@@ -204,7 +205,7 @@ test('od zera zaczyna dopiero drugie stuknięcie, a język zostaje', async () =>
   assert.equal(at.balance, 1050, 'podwójne stuknięcie to jeszcze nie decyzja');
   await stage.run(1);
   stage.press('reset');
-  assert.deepEqual([at.balance, at.played, at.ledger.hands, stage.name], [1000, 0, 0, 'menu']);
+  assert.deepEqual([at.balance, at.played, at.ledger.hands, stage.name], [1000, 0, 0, 'hello'], 'nowy gość jeszcze raz mówi, jak się nazywa');
   assert.equal(at.store.get('met'), undefined);
 
   stage.game.go('folder');

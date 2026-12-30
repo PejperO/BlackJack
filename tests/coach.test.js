@@ -5,7 +5,7 @@ import { cameo, daytime, hint, insuranceQuip, menuQuip, money, occasion, summary
 import { cards, stackedDeck, worth } from '../js/game/deck.js';
 import { Seat } from '../js/game/seat.js';
 import { advise } from '../js/game/strategy.js';
-import { find, forgetLines, opener, quip } from '../js/i18n/index.js';
+import { address, fill, find, forgetLines, opener, quip } from '../js/i18n/index.js';
 
 const always = () => 0, never = () => 0.999;
 const sit = (data = {}) => { const store = new Store(memory()); store.set({ balance: 5000, bet: 100, ...data }); return new Seat(store); };
@@ -168,21 +168,37 @@ test('na żywioł Bolec wychodzi tylko w wyjątkowych sytuacjach', () => {
 });
 
 test('kwestie się nie powtarzają, póki nie padną wszystkie', () => {
-  const lines = find('say.idle'), heard = lines.map(() => quip('idle'));
-  assert.equal(new Set(heard).size, lines.length);
-  let last = heard.at(-1);
-  for (let i = 0; i < 200; i++) { const next = quip('idle'); assert.notEqual(next, last); last = next; }
+  const lines = find('say.idle'), plain = lines.filter((line) => !line.includes('{name}'));
+  for (const [name, count] of [['Ola', lines.length], ['', plain.length]]) {
+    address(name);
+    forgetLines();
+    const heard = Array.from({ length: count }, () => quip('idle'));
+    assert.equal(new Set(heard).size, count);
+    assert.ok(heard.every((line) => !/[{}]/.test(line)), 'bez imienia kwestie z imieniem nie padają');
+    let last = heard.at(-1);
+    for (let i = 0; i < 200; i++) { const next = quip('idle'); assert.notEqual(next, last); last = next; }
+  }
+});
+
+test('imię pada na powitanie, a potem nie częściej niż co trzecią kwestię', () => {
+  address('Ola');
+  forgetLines();
+  assert.equal(opener('menu.first'), fill(find('say.menu.first').find((line) => line.includes('{name}')), { name: 'Ola' }));
+  const named = Array.from({ length: 30 }, () => quip('idle').includes('Ola'));
+  for (let i = 0; i < 28; i++) assert.ok(named.slice(i, i + 3).filter(Boolean).length < 2, `kwestia ${i}`);
+  assert.ok(named.some(Boolean));
+  address('');
 });
 
 test('Bolec pamięta między wizytami, co już mówił', () => {
-  const said = shared('blackjack-said'), lines = find('say.cat');
+  const said = shared('blackjack-said'), plain = (topic) => find(`say.${topic}`).filter((line) => !line.includes('{name}')), lines = plain('cat');
   forgetLines();
   assert.equal(opener('cat'), lines[0]);
   const heard = lines.slice(1).map(() => { said.read(); return quip('cat'); }); // read to jak otwarcie strony od nowa
   assert.equal(new Set([lines[0], ...heard]).size, lines.length);
   assert.equal(shared().get('pl.cat'), undefined, 'leży osobno, więc nie rusza zapisu gry');
   for (const junk of ['oj', { a: 1 }, [99, -1, 'x', null], [0, 0, 0], 7]) { said.set({ 'pl.cat': junk }); assert.ok(lines.includes(quip('cat')), JSON.stringify(junk)); }
-  const single = find('say.lesson.goal');
+  const single = plain('lesson.goal');
   assert.equal(single.length, 1);
   assert.deepEqual([quip('lesson.goal'), quip('lesson.goal')], [single[0], single[0]]);
 });

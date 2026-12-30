@@ -4,6 +4,15 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 
 ## 2026-12-30, wersja 1.5
 
+- **Bolec pyta o imię raz, przed pierwszym wejściem do menu.** Autor chciał, żeby imię podawało się na dzień dobry i szło do teczki.
+  Kto nie chce, naciska „Bez imienia" i nikt już o to nie pyta, a zmienić zdanie można ołówkiem w teczce. Ci, którzy grali wcześniej,
+  też dostają to pytanie, ale Bolec mówi wtedy, że powinien był spytać dawno. Imię leży w przeglądarce, jak cała reszta zapisu.
+- **Klawiatura do imienia jest nasza.** Systemowa zasłania pół ekranu, przesuwa stronę, poprawia imiona po swojemu i nie pasuje do
+  pikseli. Nasza ma rząd polskich liter tylko po polsku. Na komputerze działa też zwykła, razem z prawym Altem.
+- **Imię ma najwyżej 12 liter i 54 px.** Tyle zajmuje „Przemysława", najszersze prawdziwe imię, na jakie trafiliśmy. Przy szerszych
+  kilkadziesiąt kwestii robiło dymek na cztery wiersze, który zasłaniał sumę ręki.
+- **Bolec woła po imieniu najwyżej co trzeci raz.** Kwestie z imieniem są w każdym temacie, ale w każdym zdaniu brzmiałby jak
+  telemarketer. Imię stoi zawsze w mianowniku i bez rodzaju, bo odmiany i płci nie da się zgadnąć.
 - **Odznak jest razem z ukrytą dokładnie cztery rzędy po sześć.** Rzędy mają temat: na początek, z kart, za głowę, za wytrwałość.
   Ostatnie miejsce leży zakryte, dopóki ktoś go nie odkryje. Żadna nie wymaga grania dzień po dniu ani w określonej porze, a odznaka
   za trzy siódemki odpadła, bo trafia się raz na kilka tysięcy rozdań.

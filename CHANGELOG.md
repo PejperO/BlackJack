@@ -7,6 +7,9 @@ fetches a new version in the background and switches to it on the way back to th
 
 ### New
 
+- Bolec asks for your name at the door. It goes on your file, on the felt in front of your chair, on the guest card and
+  on the receipt, and he uses it in 277 new lines in each language. You can keep it to yourself, or change it later in the
+  file. Like everything else, it never leaves your browser.
 - Four full rows of badges, 24 in all: for hands won after a double, for a hundred right moves in a row, for a thousand and
   one hands and more. One of them keeps quiet about what it is for.
 

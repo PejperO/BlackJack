@@ -6,6 +6,7 @@ import { CARD_H } from '../art/cards.js';
 import { CHIPS, COIN, change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { award } from '../art/badges.js';
+import { pip } from '../art/suits.js';
 import { TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
 import { button, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
@@ -603,6 +604,16 @@ export class Table extends Felt {
     royal10.center(s, t('felt.title'), at.cx, y - 6, ink);
     small7.center(s, t('felt.pays'), at.cx, y + 10, ink);
     small7.center(s, t('felt.stands'), at.cx, y + 21, ink);
+    this.drawPlace(s, y + 37, ink);
+  }
+
+  /** Imię gracza wyszyte na suknie przed jego krzesłem, między dwoma znakami kart. Długie na wąskim stole ustępuje miejsca zdrapce. */
+  drawPlace(s, y, ink) {
+    const { seat: { ledger: { name } }, at: { cx }, ticketBox: [x, , w] } = this, room = 2 * (cx - x - w - 1);
+    if (!name) return;
+    const text = name.toUpperCase(), font = royal10.measure(text) <= room ? royal10 : small7, half = font.measure(text) / 2;
+    font.center(s, text, cx, y + (font === royal10 ? 0 : 2), ink);
+    if (half * 2 + 26 <= room) s.blit(pip('spade', ink), Math.round(cx - half - 13), y + 2).blit(pip('heart', ink), Math.round(cx + half + 6), y + 2);
   }
 
   /** Ostatnie wyniki jako paciorki: widać passę, a nie trzeba nic czytać. */

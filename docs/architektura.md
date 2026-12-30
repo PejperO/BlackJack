@@ -3,12 +3,12 @@
 | Katalog | Co robi |
 | --- | --- |
 | `js/gfx/` | paleta i `Surface`, czyli obraz z indeksów palety, bez dostępu do strony |
-| `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, odznaki, logo |
+| `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, odznaki, naklejka z imieniem, logo |
 | `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece |
 | `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis |
 | `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), szafa z ozdobami (`wardrobe.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
-| `js/scenes/` | kurtyna, menu, stół, samouczek, podsumowanie, teczka i sklepik, a nad stołem zdrapka, karta gościa i ściąga |
+| `js/scenes/` | kurtyna, recepcja (`hello.js`, pytanie o imię), menu, stół, samouczek, podsumowanie, teczka i sklepik, a nad stołem zdrapka, karta gościa i ściąga |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
 | `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
 | `sw.js` | praca bez internetu |
@@ -38,13 +38,15 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - `Ledger` (teczka) ma własny wpis w zapisie i dostaje każde skończone rozdanie od `Seat`. Odznakę daje `earn(id)`: trafia do
   `news`, skąd ogłasza ją stół (`honour` w `table.js`), i do `unseen`, od którego świeci kropka w menu. `paid` mówi, za ile odznak
   kasyno już zapłaciło, więc premię dostaje się raz, także za odznaki zdobyte gdzie indziej niż przy stole.
+- Imię leży w `ledger.name`: `null` znaczy, że nikt jeszcze nie pytał, a pusty tekst, że gość woli zostać bez imienia. `address()`
+  w `js/i18n` mówi Bolcowi, jak wołać gracza, i odzywa się przed każdą sceną w `show()`.
 - Ozdoby ze sklepiku: `Wardrobe` pamięta, co kupione i założone, `art/styles.js` ma wzory, a `art/look.js` mówi, co widać teraz.
   Rysunki pytają o `look` w chwili malowania, więc wszystko, co trzymają na później, musi mieć wystrój w kluczu. `show()` w `main.js`
   zakłada wystrój z zapisu przed każdą sceną, dlatego przymiarka bez zakupu znika sama. Sala maluje się raz, a inne sukno to
   podmiana kolorów na gotowym obrazie (`roomsWith` w `felt.js`).
 - `Shop` dziedziczy po `Felt`, czyli stoi na prawdziwym stole. Wybraną rzecz trzyma w `tried`, a wygląd dogania ją w animacji.
 - Co Bolec powie, wybiera `game/coach.js` (temat i mina), a którą kwestię, `quip` w `js/i18n`: żadna nie wraca, póki nie padną wszystkie
-  z tematu. Numery tych, które już padły, leżą pod kluczem `blackjack-said`, osobno od zapisu gry (`blackjack-save`) i dźwięku
+  z tematu, a imię pada najwyżej co trzeci raz. Numery tych, które już padły, leżą pod kluczem `blackjack-said`, osobno od zapisu gry (`blackjack-save`) i dźwięku
   (`blackjack-sound`).
 - Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan
   `{ hot, down }`, a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu.
@@ -71,6 +73,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 
 - **Kwestia Bolca**: dopisz ją do tematu w `i18n/pl.js` i odpowiednik w `en.js`. Testy pilnują kluczy, znaków i długości: przy stole
   na najmniejszym telefonie dymek ma 82 px, czyli najlepiej trzy wiersze, a w menu tylko 64. Nowy temat wybiera `coach.js`.
+  `{name}` to imię gracza, zawsze w mianowniku. Każdy temat ma mieć kwestie z imieniem i bez, bo tych pierwszych nie słyszy ten,
+  kto się nie przedstawił.
 - **Dźwięk**: funkcja w `SOUNDS` (`core/audio.js`), potem `audio.play('nazwa', wartość)`.
 - **Scena**: klasa w `js/scenes/`, wpis w `scenes` w `main.js`, przejście przez `game.go('nazwa', opcje)`. Metoda `exit()`, jeśli
   jest, odpowiada za Escape i Wstecz, a liczbę kroków do menu trzeba wtedy dopisać do `STEPS` w `core/trail.js`.
@@ -88,7 +92,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 Na localhoście w konsoli jest `dev`, a to samo działa z adresu:
 
 - `dev.next('A♠ 10♥ K♦ 7♣')`: następne rozdanie z tych kart w kolejności gracz, krupier, gracz, krupier zakryta, a dalej dobierane.
-- `?go=school&deck=8♠,6♥,8♦,10♣&balance=1000&bet=50&lang=en`, a `go` to `wild`, `school`, `lesson`, `summary`, `folder`, `shop` albo `menu`.
+- `?go=school&deck=8♠,6♥,8♦,10♣&balance=1000&bet=50&lang=en&name=Ola`, a `go` to `wild`, `school`, `lesson`, `summary`, `folder`,
+  `shop`, `hello` albo `menu`. Puste `&name=` to gość, który nie chciał się przedstawić, więc gra go już o to nie pyta.
 - `dev.set({ balance: 5 })`, `dev.set({ tickets: 1 })`, `dev.reset()`.
 - `dev.offline(true)` włącza na localhoście pracę bez sieci, a `dev.offline(false)` ją sprząta. Normalnie jest tu wyłączona,
   żeby przy zmianach nie wracały stare pliki.

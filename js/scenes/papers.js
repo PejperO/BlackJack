@@ -149,12 +149,12 @@ export class Papers {
     s.px.set(this.back.px);
     const rise = Math.max(0, 1 - this.age * 2.4) ** 2 * sheet.h, y = sheet.y + rise; // papier wysuwa się od dołu
     if (list) {
-      this.drawHead(s, sheet.x, y, [0, sheet.y, w, sheet.h]);
+      this.drawHead(s, sheet.x, y, [0, sheet.y, w, sheet.h], ui);
       this.drawPaper(s, ui, list.x, y - this.scroll, [0, list.y, w, list.h]);
     } else {
       const clip = [0, sheet.y, w, sheet.h];
       this.drawPaper(s, ui, sheet.x, y - this.scroll + this.head, clip);
-      this.drawHead(s, sheet.x, y - this.scroll, clip);
+      this.drawHead(s, sheet.x, y - this.scroll, clip, ui);
     }
     this.fx.draw(s);
     s.blit(this.board, 0, panelY - 4);

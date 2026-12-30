@@ -11,6 +11,7 @@ import { glow, random, wallpaper } from '../js/art/room.js';
 import { freshDeck } from '../js/game/deck.js';
 import { today } from '../js/game/ledger.js';
 import { Surface } from '../js/gfx/surface.js';
+import { address } from '../js/i18n/index.js';
 import { Folder } from '../js/scenes/folder.js';
 import { Menu } from '../js/scenes/menu.js';
 import { Shop } from '../js/scenes/shop.js';
@@ -63,10 +64,12 @@ savePNG(file('icons/favicon.png'), Surface.from(TINY, { k: 'n0', r: 'r3', d: 'r2
 /* ---------- sceny ---------- */
 
 const PHONE = ['iPhone 14', 390, 664, 3];
+/** Zmyśleni goście na obrazki. */
+const GUESTS = { en: 'Alex', pl: 'Ola' };
 
-async function table(deck, moves, seconds, { school = false, device = PHONE, ...save } = {}) {
-  const ledger = { visit: today(), badges: { natural: today() }, paid: 1 }; // bez karty gościa i bez plakietki nad krupierem
-  const stage = new Stage(device, { lang: 'en', met: true, asked: true, ledger, ...save });
+async function table(deck, moves, seconds, { school = false, device = PHONE, lang = 'en', ...save } = {}) {
+  const ledger = { name: GUESTS[lang], visit: today(), badges: { natural: today() }, paid: 1 }; // bez karty gościa i bez plakietki nad krupierem
+  const stage = new Stage(device, { lang, met: true, asked: true, ledger, ...save });
   stage.decks.push(deck);
   stage.open(Table, { school });
   await stage.run(0.6);
@@ -116,7 +119,7 @@ function hands(seat, count, seed, slip) {
 }
 
 async function lobby(lang) {
-  const stage = new Stage(PHONE, { lang });
+  const stage = new Stage(PHONE, { lang, ledger: { name: GUESTS[lang] } });
   stage.open(Menu);
   await stage.run(3.2);
   return stage;
@@ -133,17 +136,19 @@ async function boutique(lang) {
 
 const shots = [(await lobby('en')).draw().copy()];
 
-const summary = new Stage(PHONE, { lang: 'en', balance: 1000, bet: 50 });
+const summary = new Stage(PHONE, { lang: 'en', balance: 1000, bet: 50, ledger: { name: GUESTS.en } });
 hands(summary.game.seat, 24, 78, 24);
 summary.open(Summary);
 await summary.run(6);
 shots.push(summary.draw().copy());
 
-const folder = new Stage(PHONE, { lang: 'en', balance: 4000, bet: 50 });
+const folder = new Stage(PHONE, { lang: 'en', balance: 4000, bet: 50, ledger: { name: GUESTS.en } });
 hands(folder.game.seat, 160, 20, 20);
 for (let i = 0; i < 21; i++) folder.game.seat.ledger.pet();
 folder.open(Folder);
 await folder.run(3);
+folder.scene.wheel(150); // do odznak, a Bolec schodzi wtedy z drogi
+await folder.run(2);
 shots.push(folder.draw().copy(), (await boutique('en')).draw().copy());
 
 savePNG(file('images/screens.png'), strip(shots, 10), 2);
@@ -161,6 +166,8 @@ const STEP = 0.1;
 /** Nagrywa partię. script: [przycisk, ile sekund przedtem poczekać]; 'rub' to zdrapywanie palcem. */
 async function film(decks, script, tail, options) {
   const stage = await sit(decks, { device: PHONE, lang: 'en', balance: 1000, ...options }), { scene } = stage, frames = [], floor = scene.drawFloor;
+  stage.game.seat.ledger.rename(GUESTS.en);
+  address(GUESTS.en);
   scene.drawFloor = (s) => floor.call(scene, s, 1); // świece świecą równo, bo ich migotanie podwaja plik
   const roll = async (seconds) => { for (let t = 0; t < seconds; t += STEP) { await stage.run(STEP); frames.push(stage.draw().copy()); } };
   for (const [id, wait] of script) {

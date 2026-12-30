@@ -135,6 +135,14 @@ export function occasion(date = new Date()) {
   return DAYS[`${day}.${date.getMonth() + 1}`] || (day === 13 && date.getDay() === 5 ? 'friday13' : day === 21 ? 'twentyone' : null);
 }
 
+/** Imiona, na które Bolec ma osobną odpowiedź: cała obsługa kasyna, dawny znajomy i właściciel. */
+const FAMOUS = { bolec: 'bolec', bolek: 'bolec', lolek: 'lolek', joker: 'joker', jocker: 'joker', talia: 'cat', shuffles: 'cat', krupier: 'dealer', dealer: 'dealer', pejpero: 'boss' };
+/** Pierwsze słowa po tym, jak ktoś się przedstawi. */
+export function greeting(name) {
+  const known = FAMOUS[name.toLowerCase()];
+  return known ? { topic: `hello.known.${known}`, mood: known === 'boss' ? 'shock' : 'smug' } : { topic: 'hello.nice', mood: 'happy' };
+}
+
 /** Tematy na powitanie, które pasują do dnia tygodnia i godziny. */
 function moments(date = new Date()) {
   const time = daytime(date), hour = date.getHours(), day = date.getDay();

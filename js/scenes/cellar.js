@@ -43,11 +43,13 @@ export class Cellar extends Table {
     const { store, ledger } = this.game.seat, { seat } = Object.assign(this, { own: new CellarSeat(store, { ledger }), out: null, barred: false });
     super.enter();
     if (seat.broke) return;
+    const { name, badges: { [EXTRA]: known } } = ledger;
     ledger.earn(EXTRA);
     if (seat.playing) return;
     this.show('cellar', { hold: 1.5, wide: 3 });
     audio.play('toll');
-    this.whisper = any(find('cellar.hello'));
+    // za pierwszym razem zna imię, którego nikt mu nie podał
+    this.whisper = name && (!known || Math.random() < 0.3) ? `${name}.` : any(find('cellar.hello'));
     this.clock.wait(2200).then(() => { this.whisper = ''; });
   }
 

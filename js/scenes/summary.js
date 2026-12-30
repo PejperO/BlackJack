@@ -109,7 +109,7 @@ export class Summary extends Papers {
   /** Górna część paragonu z liczbami. */
   drawHead(s, x, y, clip) {
     const { session, rows, age, sheet: { w, h } } = this, { net, decisions } = session, cost = Math.round(session.cost), luck = net + cost;
-    const p = letterhead(w, this.list ? Math.max(HEAD + 6, h + 6) : HEAD);
+    const { name } = this.game.seat.ledger, p = letterhead(w, this.list ? Math.max(HEAD + 6, h + 6) : HEAD, name ? t('summary.guest', { name }) : undefined);
     const line = (n, ...more) => { if (rows > n) entry(p, 24 + n * 12, ...more); };
     line(0, t('summary.hands'), session.count);
     if (rows > 1) score(p, 9, 35, session);

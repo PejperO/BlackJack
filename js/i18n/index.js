@@ -33,23 +33,36 @@ export const dayName = (day) => new Intl.DateTimeFormat(language() === 'pl' ? 'p
 /** Numery kwestii, które już padły, osobno dla tematu i języka. Pamiętane między wizytami, bo kto wpada na pięć minut, słyszałby w kółko te same. */
 const said = () => store('blackjack-said');
 
+/** Tyle kwestii mija, zanim Bolec znowu użyje imienia. Częściej brzmiałby jak telemarketer. */
+const PAUSE = 2;
+let player = '', since = PAUSE;
+const named = (line) => line.includes('{name}');
+
+/** Jak Bolec ma się zwracać do gracza. Bez imienia kwestie, które go potrzebują, po prostu nie padają. */
+export function address(name) { player = name || ''; }
+
 /** Kwestia Bolca na temat. Żadna nie wraca, póki nie padną wszystkie. pick wybiera z numerów, które zostały. */
 function tell(topic, params, pick) {
   const lines = find(`say.${topic}`), key = `${language()}.${topic}`;
   if (!Array.isArray(lines)) throw new Error(`Bolec nie ma tematu: ${topic}`);
-  let used = [said().get(key)].flat().filter((i) => i in lines);
-  const left = () => [...lines.keys()].filter((i) => !used.includes(i));
-  if (!left().length) used = lines.length > 1 ? used.slice(-1) : []; // nowa kolejka nie zaczyna się od tej, która padła przed chwilą
-  const i = pick(left());
+  const open = [...lines.keys()].filter((i) => player || !named(lines[i]));
+  let used = [said().get(key)].flat().filter((i) => open.includes(i));
+  const left = () => open.filter((i) => !used.includes(i));
+  if (!left().length) used = open.length > 1 ? used.slice(-1) : []; // nowa kolejka nie zaczyna się od tej, która padła przed chwilą
+  const i = pick(left(), (n) => named(lines[n]));
   said().set({ [key]: [...used.filter((n) => n !== i), i] });
-  return fill(lines[i], params);
+  since = named(lines[i]) ? 0 : since + 1;
+  return fill(lines[i], { name: player, ...params });
 }
 
 /** Losowa kwestia z tematu. */
-export const quip = (topic, params, random = Math.random) => tell(topic, params, (left) => left[Math.floor(random() * left.length)]);
+export const quip = (topic, params, random = Math.random) => tell(topic, params, (left, byName) => {
+  const plain = since < PAUSE ? left.filter((i) => !byName(i)) : [], list = plain.length ? plain : left;
+  return list[Math.floor(random() * list.length)];
+});
 
-/** Pierwsza kwestia z tematu, najlepsza na pierwszy raz. */
-export const opener = (topic, params) => tell(topic, params, () => 0);
+/** Kwestia na pierwszy raz: ta z imieniem, a gdy go nie znamy, pierwsza z tematu. */
+export const opener = (topic, params) => tell(topic, params, () => Math.max(0, player ? find(`say.${topic}`).findIndex(named) : 0));
 
 /** Nowa kartoteka: Bolec zaczyna od początku. */
-export function forgetLines() { said().data = {}; said().set({}); }
+export function forgetLines() { said().data = {}; said().set({}); since = PAUSE; }

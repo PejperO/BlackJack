@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Cellar } from '../js/scenes/cellar.js';
 import { Folder } from '../js/scenes/folder.js';
+import { Hello } from '../js/scenes/hello.js';
 import { Lesson } from '../js/scenes/lesson.js';
 import { Menu } from '../js/scenes/menu.js';
 import { Shop } from '../js/scenes/shop.js';
@@ -62,6 +63,7 @@ for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
       assert.ok(visit.can('visit'));
 
       const menu = new Stage(device);
+      for (const back of ['', 'folder']) { menu.open(Hello, { back }); await menu.run(1.5); check(menu, `${name}, imię${back && ' z teczki'}`); }
       menu.open(Menu);
       await menu.run(1);
       check(menu, `${name}, menu`);

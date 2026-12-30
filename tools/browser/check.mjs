@@ -40,7 +40,13 @@ async function visit({ page, url, ok, shot }) {
   await sleep(1200);
   await shot('kurtyna');
   await page.tap(195, 300);
+  await page.scene('hello');
+  await sleep(900);
+  for (const letter of ['o', 'l', 's', 'erase', 'a']) await page.press(`key-${letter}`);
+  await shot('imię');
+  await page.press('done');
   await page.scene('menu');
+  ok('imię z klawiatury na ekranie trafia do teczki', JSON.parse(await page.eval("localStorage.getItem('blackjack-save')")).ledger.name === 'Ola');
   await sleep(900);
   await shot('menu');
   ok('dźwięk rusza po pierwszym dotknięciu', await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.ctx?.state)") === 'running');
@@ -161,7 +167,7 @@ async function summary({ page, url, ok, shot }) {
   await page.back();
   await page.scene('menu');
   ok('Wstecz wraca do menu, a nie zamyka grę', !(await page.eval('history.state?.depth')));
-  await page.open(`${url}?lang=pl`);
+  await page.open(`${url}?lang=pl&name=`);
   await page.eval("dev.next('10♠ 6♥ 6♦ 10♦ K♣')");
   await page.tap(195, 300);
   await page.press('tile-wild');
@@ -224,7 +230,7 @@ async function cellar({ page, url, ok, shot }) {
  * a każde nasze zajrzenie na stronę zaciera ślad dotknięcia, więc strona zapisuje drogę sama i czytamy ją dopiero na końcu.
  */
 async function retreat({ page, url, ok }) {
-  await page.open(`${url}?lang=pl&balance=1000&bet=50`);
+  await page.open(`${url}?lang=pl&balance=1000&bet=50&name=`);
   await page.eval("dev.next('10♠ 10♥ 9♦ 7♣')");
   await page.tap(195, 300);
   await page.press('tile-school');
@@ -291,7 +297,12 @@ async function rotation({ page, url, ok, shot }) {
 async function keyboard({ page, url, ok, shot }) {
   await page.open(`${url}?lang=pl&balance=1000&bet=50`);
   await page.key('Enter');
+  await page.scene('hello');
+  await sleep(400);
+  for (const key of ['g', 'm', 'Backspace', 'a', 'l', 'a']) await page.key(key); // g, m i l gdzie indziej są skrótami
+  await page.key('Enter');
   await page.scene('menu');
+  ok('imię z prawdziwej klawiatury', await page.eval('dev.game.seat.ledger.name') === 'Gala');
   await page.key('2');
   await page.scene('table');
   ok('klawisz 2 to Szkółka', await page.eval(`${TABLE}.school`));
@@ -324,7 +335,7 @@ async function keyboard({ page, url, ok, shot }) {
 
 async function offline({ page, url, ok, port }) {
   let server = await serve(port);
-  await page.open(`${url}?lang=pl`);
+  await page.open(`${url}?lang=pl&name=`);
   ok('gra zapisuje się w przeglądarce', /activ/.test(await page.eval('dev.offline(true)')));
   await sleep(300);
   server.kill();
@@ -389,7 +400,7 @@ async function update({ page, ok, port }) {
   for (const path of ['js', 'icons', 'tools/serve.mjs', 'index.html', 'style.css', 'sw.js', 'manifest.webmanifest']) cpSync(join(ROOT, path), join(copy, path), { recursive: true });
   const server = await serve(port + 1, copy, '--live'), title = () => page.eval("import('./js/i18n/index.js').then(({ t }) => t('ui.deal'))");
   try {
-    await page.open(`${url}?lang=pl`);
+    await page.open(`${url}?lang=pl&name=`);
     await page.eval('dev.offline(true)');
     writeFileSync(words, readFileSync(words, 'utf8').replace("deal: 'ROZDAJ'", "deal: 'NOWOŚĆ'"));
     await page.again();

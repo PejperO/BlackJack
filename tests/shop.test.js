@@ -11,7 +11,7 @@ import { today } from '../js/game/ledger.js';
 import { Seat } from '../js/game/seat.js';
 import { PLAIN, RESERVE, SHELVES } from '../js/game/wardrobe.js';
 import { C, RAMPS } from '../js/gfx/palette.js';
-import { BOOKS } from '../js/i18n/index.js';
+import { BOOKS, fill } from '../js/i18n/index.js';
 import { Folder } from '../js/scenes/folder.js';
 import { Menu } from '../js/scenes/menu.js';
 import { Shop } from '../js/scenes/shop.js';
@@ -162,7 +162,7 @@ test('dymek nie zasłania nazwy rzeczy na żadnym telefonie', async () => {
     const stage = await visit({}, device), { at } = stage.scene, sign = at.dealerY + CARD_H + 9 + 21;
     for (const [lang, { say }] of Object.entries(BOOKS)) {
       for (const text of JSON.stringify(say.shop).match(/"[^"]*"(?=[,\]])/g)) {
-        const top = at.bubble.bottom - layoutSpeech(JSON.parse(text), at.bubble.width).height - 14;
+        const top = at.bubble.bottom - layoutSpeech(fill(JSON.parse(text), { name: 'Przemysława' }), at.bubble.width).height - 14;
         assert.ok(top > sign, `${device[0]}, ${lang}: dymek od ${top}, nazwa do ${sign}: ${text}`);
       }
     }

@@ -26,6 +26,8 @@ luck, and every hand you played.
 
 ## Something to come back for
 
+- **Your name.** Bolec asks for it at the door, writes it on your file, your guest card and the felt in front of your chair,
+  and then uses it against you. You can also keep it to yourself.
 - **Your file** keeps the lifetime balance, 24 badges and the spots on the cheat sheet you still get wrong. It also answers
   the question every casino hears: it compares your hands with what an honest deck should have given you.
 - **The guest card** gets a stamp and some coins when you first sit down each day. The days need not be in a row, so a
@@ -41,8 +43,8 @@ luck, and every hand you played.
 Nothing here makes you wait. When the coins run out, Bolec hands you a rescue card and you play on. It is smaller every
 time you go broke on the same day and full again tomorrow.
 
-It is play money only: coins cannot be bought and win nothing. There is no server either. Everything the game remembers
-stays in your browser.
+It is play money only: coins cannot be bought and win nothing. There is no server either. Everything the game remembers,
+your name included, stays in your browser.
 
 ## Table rules
 
@@ -102,7 +104,7 @@ Plain HTML, CSS and JavaScript modules with no dependencies. The game itself has
 | Folder | What is inside |
 | --- | --- |
 | `js/game` | rules, odds, strategy, session, and Bolec's head |
-| `js/scenes` | curtain, menu, table, tutorial, summary, player's file, shop |
+| `js/scenes` | curtain, reception, menu, table, tutorial, summary, player's file, shop |
 | `js/art`, `js/actors` | drawings and the things that move |
 | `js/core`, `js/gfx` | screen, input, animation, sound, renderer |
 | `js/i18n` | every line in Polish and English |

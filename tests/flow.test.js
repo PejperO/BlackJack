@@ -1,12 +1,14 @@
 /* Cała gra od kurtyny do podsumowania: przejścia między scenami, samouczek, język i przegląd rąk. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { small7 } from '../js/art/font.js';
 import { STEPS } from '../js/core/trail.js';
 import { cards, stackedDeck, total } from '../js/game/deck.js';
 import { today } from '../js/game/ledger.js';
 import { BOOKS, find, language, t } from '../js/i18n/index.js';
 import { Cellar } from '../js/scenes/cellar.js';
 import { Folder } from '../js/scenes/folder.js';
+import { Hello } from '../js/scenes/hello.js';
 import { Lesson } from '../js/scenes/lesson.js';
 import { Menu } from '../js/scenes/menu.js';
 import { Shop } from '../js/scenes/shop.js';
@@ -16,7 +18,7 @@ import { Table } from '../js/scenes/table.js';
 import { DEVICES, WIDE } from './devices.js';
 import { Stage, calm, play } from './stage.js';
 
-const SCENES = { splash: Splash, menu: Menu, table: Table, lesson: Lesson, summary: Summary, folder: Folder, shop: Shop, cellar: Cellar };
+const SCENES = { splash: Splash, hello: Hello, menu: Menu, table: Table, lesson: Lesson, summary: Summary, folder: Folder, shop: Shop, cellar: Cellar };
 
 /** Przechodzi samouczek: DALEJ, karty z wystawy i ruch pod koroną, co akurat jest. */
 async function study(stage) {
@@ -33,14 +35,20 @@ async function study(stage) {
   return pressed;
 }
 
-test('droga przez całą grę: kurtyna, menu, samouczek, Szkółka, podsumowanie, menu', async () => {
+test('droga przez całą grę: kurtyna, imię, menu, samouczek, Szkółka, podsumowanie, menu', async () => {
   const stage = new Stage(DEVICES[3]), { seat } = stage.game;
   stage.start(SCENES, 'splash');
   await stage.run(1.5, { draw: 6 });
   stage.press('enter');
-  assert.equal(stage.name, 'menu');
+  assert.equal(stage.name, 'hello');
+  await stage.run(1.5, { draw: 6 });
+  assert.ok(stage.says('hello.ask'), 'Bolec pyta o imię');
+  for (const letter of ['o', 'l', 'z', 'erase', 'a']) stage.press(`key-${letter}`);
+  stage.press('done');
+  await stage.until(() => stage.name === 'menu');
+  assert.equal(seat.ledger.name, 'Ola');
   await stage.run(2, { draw: 6 });
-  assert.ok(find('say.menu.first').includes(stage.scene.joker.text), 'pierwsze powitanie');
+  assert.ok(stage.says('menu.first'), 'pierwsze powitanie');
   stage.press('tile-lesson');
   assert.equal(stage.name, 'lesson');
   await study(stage);
@@ -49,7 +57,7 @@ test('droga przez całą grę: kurtyna, menu, samouczek, Szkółka, podsumowanie
   stage.press('school');
   assert.equal(stage.name, 'table');
   await stage.run(1.5);
-  assert.ok(stage.scene.school && find('say.welcome.graduate').includes(stage.scene.joker.text), 'Bolec wita absolwenta');
+  assert.ok(stage.scene.school && stage.says('welcome.graduate'), 'Bolec wita absolwenta');
   stage.decks.push('10♠ 6♥ 7♦ 10♦ K♣', '10♠ 9♥ 10♦ 8♦');
   await play(stage, 'deal', 'hit');
   await play(stage, 'deal', 'stand');
@@ -76,6 +84,35 @@ test('droga przez całą grę: kurtyna, menu, samouczek, Szkółka, podsumowanie
   assert.ok(!stage.scene.school);
   stage.press('exit');
   assert.equal(stage.name, 'menu', 'bez zagranej ręki nie ma czego podsumowywać');
+});
+
+test('imię: można go nie podać, dopisać w teczce i się rozmyślić', async () => {
+  for (const device of [DEVICES[0], DEVICES[6], WIDE[0]]) {
+    const stage = new Stage(device), { ledger } = stage.game.seat;
+    stage.start(SCENES, 'splash');
+    stage.press('enter');
+    await stage.run(1.5, { draw: 6 });
+    assert.ok(!stage.can('done'), 'puste imię to jeszcze nie imię');
+    stage.press('skip');
+    await stage.until(() => stage.name === 'menu');
+    assert.equal(ledger.name, '');
+    stage.game.go('splash');
+    stage.press('enter');
+    assert.equal(stage.name, 'menu', 'drugi raz nikt nie pyta');
+
+    const open = async () => { stage.game.go('folder'); await stage.run(1); stage.press('name'); assert.equal(stage.name, 'hello'); await stage.run(1.5, { draw: 6 }); };
+    await open();
+    assert.ok(stage.says('hello.change'));
+    for (const letter of 'żmmmmmmmmmmmmmm') stage.press(`key-${letter}`);
+    assert.ok(stage.scene.name.length < 12 && small7.measure(stage.scene.name) <= 54, 'szersze imię nie weszłoby do dymka');
+    stage.press('exit');
+    assert.deepEqual([stage.name, ledger.name], ['folder', ''], 'wyjście niczego nie zmienia');
+    await open();
+    for (const letter of 'żaneta') stage.press(`key-${letter}`);
+    stage.press('done');
+    stage.scene.exit(); // Wstecz zaraz po pieczątce
+    assert.deepEqual([stage.name, ledger.name], ['folder', 'Żaneta']);
+  }
 });
 
 test('Wstecz: w historii leży tyle wpisów, ile kroków naprawdę dzieli scenę od menu', async () => {

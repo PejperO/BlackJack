@@ -10,7 +10,7 @@ import { stackedDeck } from '../js/game/deck.js';
 import { ALL, today } from '../js/game/ledger.js';
 import { Seat } from '../js/game/seat.js';
 import { Surface } from '../js/gfx/surface.js';
-import { fill, find, setLanguage } from '../js/i18n/index.js';
+import { address, fill, find, setLanguage } from '../js/i18n/index.js';
 import { Table } from '../js/scenes/table.js';
 import { mouse, screenOf } from './devices.js';
 
@@ -55,6 +55,7 @@ export class Stage {
   /** Stawia scenę na ekranie. */
   open(Scene, options) {
     dress(this.game.seat.wardrobe.worn);
+    address(this.game.seat.ledger.name);
     this.scene = new Scene(this.game);
     this.scene.resize(this.screen);
     this.scene.enter(options);
@@ -70,7 +71,8 @@ export class Stage {
       this.name = next;
       this.scene = made[next];
       dress(this.game.seat.wardrobe.worn);
-        this.scene.resize(this.screen);
+      address(this.game.seat.ledger.name);
+      this.scene.resize(this.screen);
       this.scene.enter(more);
     };
     this.game.go(name, options);
@@ -92,7 +94,7 @@ export class Stage {
   }
 
   /** Czy Bolec mówi teraz coś z tego tematu. */
-  says(topic, params) { return find(`say.${topic}`).some((line) => fill(line, params) === this.scene.joker.text); }
+  says(topic, params) { return find(`say.${topic}`).some((line) => fill(line, { name: this.game.seat.ledger.name, ...params }) === this.scene.joker.text); }
 
   /** Czy ten napis widać teraz na ekranie. */
   shows(text) { this.draw(); return this.written.includes(String(text)); }

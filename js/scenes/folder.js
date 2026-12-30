@@ -1,10 +1,11 @@
 /*
- * Teczka gracza: liczby od pierwszej ręki, odznaki, rzeczy do poćwiczenia, sprawdzian z uczciwości kasyna, zasady stołu
+ * Teczka gracza: imię, liczby od pierwszej ręki, odznaki, rzeczy do poćwiczenia, sprawdzian z uczciwości kasyna, zasady stołu
  * i kilka zdań o grze.
  */
 import { medal } from '../art/badges.js';
 import { royal10, small7 } from '../art/font.js';
-import { curve, entry, letterhead, score, strip } from '../art/receipt.js';
+import { sticker } from '../art/nametag.js';
+import { curve, entry, score, strip } from '../art/receipt.js';
 import { field, rowName } from '../art/sheet.js';
 import { pip } from '../art/suits.js';
 import { plaque } from '../art/ui.js';
@@ -21,6 +22,7 @@ import { Surface } from '../gfx/surface.js';
 import { Papers } from './papers.js';
 
 const HEAD = 155; // wysokość części z liczbami
+const TAG = 7; // góra naklejki z imieniem
 const ROW = 6; // tyle odznak w rzędzie
 const SPOTS = 4; // tyle pól do poćwiczenia naraz
 const SUITS = ['spade', 'heart', 'club', 'diamond'];
@@ -87,22 +89,27 @@ export class Folder extends Papers {
     for (const [art, at] of parts) this.paper.blit(art, 0, at);
   }
 
-  /** Liczby od pierwszej ręki, a na dole ogólny bilans. */
+  /** Imię na naklejce, liczby od pierwszej ręki, a na dole ogólny bilans i jego wykres od pierwszego dnia do dziś. */
   numbers(w, h) {
-    const { ledger } = this, { hands, decisions, accuracy, naturals, best, streak, since, net } = ledger, s = letterhead(w, h, since ? t('folder.since', { day: dayName(since) }) : undefined);
-    entry(s, 24, t('summary.hands'), money(hands));
-    score(s, 9, 35, ledger);
-    entry(s, 48, t('summary.right'), decisions ? `${Math.round(accuracy * 100)}%` : '-', accuracy >= 0.8 ? 'e3' : 'r3');
-    entry(s, 60, t('folder.naturals'), money(naturals));
-    entry(s, 72, t('folder.best'), best ? signed(best, brief) : '-', best ? 'e3' : 'n2');
-    entry(s, 84, t('folder.streak'), streak || '-');
-    const sum = signed(net, brief);
-    s.rect(8, 96, 111, 1, 'n3');
-    small7.draw(s, t('folder.net'), 9, 102, 'n1');
-    royal10.draw(s, sum, 118 - royal10.measure(sum), 100, net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2');
-    curve(s, [...ledger.curve, net], 9, 118, w - 20, 26);
+    const { ledger } = this, { hands, decisions, accuracy, naturals, best, streak, since, net } = ledger, s = strip(w, h, { bottom: false });
+    s.blit(this.nameTag(w - 17), 8, TAG);
+    entry(s, 31, t('summary.hands'), money(hands));
+    score(s, 9, 41, ledger);
+    entry(s, 54, t('summary.right'), decisions ? `${Math.round(accuracy * 100)}%` : '-', accuracy >= 0.8 ? 'e3' : 'r3');
+    entry(s, 65, t('folder.naturals'), money(naturals));
+    entry(s, 76, t('folder.best'), best ? signed(best, brief) : '-', best ? 'e3' : 'n2');
+    entry(s, 87, t('folder.streak'), streak || '-');
+    const sum = signed(net, brief), now = t('folder.now');
+    s.rect(8, 98, 111, 1, 'n3');
+    small7.draw(s, t('folder.net'), 9, 103, 'n1');
+    royal10.draw(s, sum, 118 - royal10.measure(sum), 101, net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2');
+    curve(s, [...ledger.curve, net], 9, 116, w - 20, 26);
+    if (since) small7.draw(s, dayName(since), 9, 145, 'i0');
+    if (since) small7.draw(s, now, w - 11 - small7.measure(now), 145, 'i0');
     return s;
   }
+
+  nameTag(w, state) { return sticker(this.ledger.name, w, t('folder.nameless'), state); }
 
   /** Nagłówek części z linią do końca wiersza. */
   header(s, name, more = '') {
@@ -243,7 +250,7 @@ export class Folder extends Papers {
     this.game.seat.forget();
     forgetLines();
     audio.play('puff');
-    this.game.go('menu');
+    this.game.go('hello');
   }
 
   /* ---------- klatka ---------- */
@@ -257,14 +264,15 @@ export class Folder extends Papers {
 
   /** Dla czytnika ekranu. */
   get spoken() {
-    const { ledger: { hands, earned, grade }, chosen, joker } = this;
-    return [`${this.title}. ${t('summary.hands')}: ${hands}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('folder.badges')}: ${earned}/${ALL.length}. ${this.describe(chosen)}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
+    const { ledger: { name, hands, earned, grade }, chosen, joker } = this;
+    return [`${this.title}. ${name ? `${name}. ` : ''}${t('summary.hands')}: ${hands}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('folder.badges')}: ${earned}/${ALL.length}. ${this.describe(chosen)}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
   }
 
-  drawHead(s, x, y, clip) {
-    const { front, sheet: { w } } = this;
+  drawHead(s, x, y, clip, ui) {
+    const { front, sheet: { w } } = this, tag = [x + 8, Math.round(y) + TAG, w - 17, 20];
     s.shadow(front, x + 3, y + 3, { clip }).blit(front, x, y, { clip });
-    if (this.stamped) this.drawStamp(s, this.ledger.grade, x + 118 + Math.round((w - 170) / 2), y + 22, clip);
+    if (this.stamped) this.drawStamp(s, this.ledger.grade, x + 118 + Math.round((w - 170) / 2), y + 28, clip);
+    if (this.reachable(tag, clip)) s.blit(this.nameTag(tag[2], ui.button('name', tag, t('folder.nameLabel'), () => this.game.go('hello', { back: 'folder' }), { slide: true })), tag[0], tag[1]);
   }
 
   drawPaper(s, ui, x, y, clip) {
