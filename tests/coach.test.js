@@ -184,8 +184,8 @@ test('imię pada na powitanie, a potem nie częściej niż co trzecią kwestię'
   address('Ola');
   forgetLines();
   assert.equal(opener('menu.first'), fill(find('say.menu.first').find((line) => line.includes('{name}')), { name: 'Ola' }));
-  const named = Array.from({ length: 30 }, () => quip('idle').includes('Ola'));
-  for (let i = 0; i < 28; i++) assert.ok(named.slice(i, i + 3).filter(Boolean).length < 2, `kwestia ${i}`);
+  const named = Array.from({ length: 300 }, () => quip('idle').includes('Ola')); // kilkanaście razy cały temat, bo psuło się na jego końcu
+  for (let i = 0; i < 298; i++) assert.ok(named.slice(i, i + 3).filter(Boolean).length < 2, `kwestia ${i}`);
   assert.ok(named.some(Boolean));
   address('');
 });

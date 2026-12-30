@@ -41,7 +41,7 @@ const named = (line) => line.includes('{name}');
 /** Jak Bolec ma się zwracać do gracza. Bez imienia kwestie, które go potrzebują, po prostu nie padają. */
 export function address(name) { player = name || ''; }
 
-/** Kwestia Bolca na temat. Żadna nie wraca, póki nie padną wszystkie. pick wybiera z numerów, które zostały. */
+/** Kwestia Bolca na temat. Żadna nie wraca, póki nie padną wszystkie. pick wybiera z numerów, które zostały (used to te, które już padły). */
 function tell(topic, params, pick) {
   const lines = find(`say.${topic}`), key = `${language()}.${topic}`;
   if (!Array.isArray(lines)) throw new Error(`Bolec nie ma tematu: ${topic}`);
@@ -49,15 +49,20 @@ function tell(topic, params, pick) {
   let used = [said().get(key)].flat().filter((i) => open.includes(i));
   const left = () => open.filter((i) => !used.includes(i));
   if (!left().length) used = open.length > 1 ? used.slice(-1) : []; // nowa kolejka nie zaczyna się od tej, która padła przed chwilą
-  const i = pick(left(), (n) => named(lines[n]));
+  const i = pick(left(), (n) => named(lines[n]), used);
   said().set({ [key]: [...used.filter((n) => n !== i), i] });
   since = named(lines[i]) ? 0 : since + 1;
   return fill(lines[i], { name: player, ...params });
 }
 
-/** Losowa kwestia z tematu. */
-export const quip = (topic, params, random = Math.random) => tell(topic, params, (left, byName) => {
-  const plain = since < PAUSE ? left.filter((i) => !byName(i)) : [], list = plain.length ? plain : left;
+/**
+ * Losowa kwestia z tematu. Te z imieniem padają na tyle wcześnie, żeby nie zostały same na koniec. Gdy mimo to zostały, bo imię
+ * padło przed chwilą w innym temacie, wraca najdawniejsza bez imienia.
+ */
+export const quip = (topic, params, random = Math.random) => tell(topic, params, (left, byName, used) => {
+  const plain = left.filter((i) => !byName(i)), calls = left.filter(byName), old = used.slice(0, -1).find((i) => !byName(i));
+  if (since < PAUSE && !plain.length && old !== undefined) return old;
+  const list = since < PAUSE ? (plain.length ? plain : left) : plain.length <= PAUSE * (calls.length - 1) ? calls : left;
   return list[Math.floor(random() * list.length)];
 });
 

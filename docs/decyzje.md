@@ -2,6 +2,13 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-30, wersja 1.5.2
+
+- **Przerwa między imionami jest ważniejsza niż to, żeby kwestia nie wracała.** Gdy w temacie zostały same kwestie z imieniem, Bolec
+  mówił je jedną po drugiej, średnio raz na 46 rozdań w Szkółce. Teraz rozkłada je po całym temacie, a gdy mimo to zostaną na koniec,
+  powtarza najdawniejszą bez imienia. Wykrył to test, który przechodził trzy razy na cztery, bo losował za mało kwestii.
+- **Test, który czasem pada, to błąd do znalezienia, a nie do powtórzenia.** Ten akurat miał rację.
+
 ## 2026-12-30, wersja 1.5.1
 
 - **Dzień w grze zaczyna się o 5 rano, a nie o północy.** Kto zagrał po północy, zużywał w nocy pieczątkę nowego dnia i rano nic

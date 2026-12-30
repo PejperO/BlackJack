@@ -46,7 +46,7 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   podmiana kolorów na gotowym obrazie (`roomsWith` w `felt.js`).
 - `Shop` dziedziczy po `Felt`, czyli stoi na prawdziwym stole. Wybraną rzecz trzyma w `tried`, a wygląd dogania ją w animacji.
 - Co Bolec powie, wybiera `game/coach.js` (temat i mina), a którą kwestię, `quip` w `js/i18n`: żadna nie wraca, póki nie padną wszystkie
-  z tematu, a imię pada najwyżej co trzeci raz. Numery tych, które już padły, leżą pod kluczem `blackjack-said`, osobno od zapisu gry (`blackjack-save`) i dźwięku
+  z tematu, a imię pada najwyżej co trzeci raz (gdy te zasady się kłócą, wygrywa druga). Numery tych, które już padły, leżą pod kluczem `blackjack-said`, osobno od zapisu gry (`blackjack-save`) i dźwięku
   (`blackjack-sound`).
 - Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan
   `{ hot, down }`, a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu.

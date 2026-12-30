@@ -3,6 +3,13 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.5.2 (30 December 2026)
+
+### Fixed
+
+- Bolec no longer says your name in two lines out of three. It happened when a topic was running out of lines and only the
+  ones with a name in them were left.
+
 ## 1.5.1 (30 December 2026)
 
 ### Changed
