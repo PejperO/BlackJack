@@ -36,6 +36,7 @@ Szybki zabijacz czasu, przede wszystkim na telefon, docelowo pod `pejpero.com/Bl
 - Każdy tekst w obu językach (`js/i18n`). Kwestie Bolca bez rodzaju gramatycznego gracza.
 - Testy obejmują minimum: najczęstsze sytuacje i błędy, które mają realną szansę się zdarzyć. Żadnego wymyślania egzotycznych
   przypadków ani psucia gry na siłę. Do nowej rzeczy jeden test, a przed pushem raz `node --test` i `check.mjs`.
+- Po każdym skończonym etapie: testy, commit i `git push origin main` bez pytania, a potem sprawdzenie na żywej stronie.
 - Najpierw telefon w pionie, potem reszta. Układ sprawdza `tests/layout.test.js` na liście prawdziwych urządzeń.
 - Wszystko, co rysowane na płótnie, używa tylko kolorów z `js/gfx/palette.js` i jednej siatki pikseli.
 

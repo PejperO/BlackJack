@@ -9,8 +9,10 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   powtarza najdawniejszą bez imienia. Wykrył to test, który przechodził trzy razy na cztery, bo losował za mało kwestii.
 - **Test, który czasem pada, to błąd do znalezienia, a nie do powtórzenia.** Ten akurat miał rację.
 
-## 2026-12-30, ustawienia strony
+## 2026-12-30, ustawienia strony i wypychanie
 
+- **Push po każdym skończonym etapie, bez pytania.** Tak chce autor. Dotąd na stronę szły całe wersje naraz. Testy przed pushem zostają,
+  bo `main` to od razu żywa gra.
 - **Gra jest dostępna tylko przez HTTPS.** Kto wpisał adres z samym `http://`, zostawał na nieszyfrowanej stronie, a tam przeglądarki
   nie uruchamiają `sw.js`, więc granie bez sieci nie działało. Autor poprosił o „Enforce HTTPS" w ustawieniach Pages tego repo. W plikach
   tego nie widać.
