@@ -12,6 +12,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   na same błędy.
 - **„i” w kółku znaczy w grze jedno: stuknij, a Bolec wyjaśni.** Jest przy cenie błędów, przy pechu i przy karcie gościa. Wyjaśnienia
   już były, tylko nic ich nie zdradzało. Cały wiersz jest przyciskiem, bo w sam znaczek palec by nie trafił.
+- **Opis odznaki leży na karteczce, a zdanie o 500 monetach obok monety pod spodem.** Wcześniej były jednym blokiem tekstu i wyglądały,
+  jakby premia dotyczyła tylko klikniętej odznaki.
 - **Karta gościa leży też w teczce, zaraz pod liczbami.** Autor nie pamiętał, czy odebrał dzisiejszą pieczątkę, a karta pokazuje się
   przy stole tylko raz dziennie. Teczka to miejsce na wszystko, co jest „o mnie”, a pierwszą część widać po otwarciu na każdym
   telefonie, bez przewijania. Tu się ją tylko ogląda: pieczątkę przybija się dalej przy stole, żeby nie było dwóch miejsc na to samo.

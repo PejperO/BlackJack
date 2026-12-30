@@ -3,6 +3,7 @@
  * kasyna, zasady stołu i kilka zdań o grze.
  */
 import { medal } from '../art/badges.js';
+import { COIN } from '../art/chips.js';
 import { royal10, small7, tiny5 } from '../art/font.js';
 import { sticker } from '../art/nametag.js';
 import { INFO, curve, entry, score, strip } from '../art/receipt.js';
@@ -154,10 +155,11 @@ export class Folder extends Papers {
     return { art: s, spots: [{ id: 'stamps', box: [6, 4, w - 12, 42], label: `${t('visit.title')}: ${count}. ${text}`, act: () => this.tell(), paint }] };
   }
 
+  /** Odznaki, pod nimi karteczka z opisem tej wybranej, a osobno, przy monecie, zdanie o tym, co każda daje. */
   badges(w) {
-    const { ledger: { badges, earned }, chosen } = this, pitch = Math.floor((w - 12) / ROW), left = Math.round((w - pitch * ROW) / 2) + Math.floor((pitch - 25) / 2), foot = 21 + (ALL.length / ROW) * 28 + 3;
-    const [name, how] = this.badge(chosen), progress = this.progress(chosen), day = badges[chosen];
-    const gain = small7.wrap(t('folder.premium', { sum: PREMIUM, extra: BOOST * 100, now: Math.round(earned * BOOST * 100) }), w - 18), s = new Surface(w, foot + 36 + gain.length * 10);
+    const { ledger: { badges, earned }, chosen } = this, pitch = Math.floor((w - 12) / ROW), left = Math.round((w - pitch * ROW) / 2) + Math.floor((pitch - 25) / 2), foot = 21 + (ALL.length / ROW) * 28 + 8;
+    const [name, how] = this.badge(chosen), progress = this.progress(chosen), day = badges[chosen], arrow = left + (ALL.indexOf(chosen) % ROW) * pitch + 12;
+    const gain = small7.wrap(t('folder.premium', { sum: PREMIUM, extra: BOOST * 100, now: Math.round(earned * BOOST * 100) }), w - 30), s = new Surface(w, foot + 45 + gain.length * 10);
     this.header(s, 'folder.badges', `${earned}/${ALL.length}`);
     const spots = ALL.map((id, i) => {
       const x = left + (i % ROW) * pitch, y = 21 + Math.floor(i / ROW) * 28;
@@ -165,11 +167,14 @@ export class Folder extends Papers {
       if (id === chosen) for (const [cx, cy, dx, dy] of [[-1, -1, 1, 1], [25, -1, -1, 1], [-1, 25, 1, -1], [25, 25, -1, -1]]) s.rect(Math.min(x + cx, x + cx + dx * 4), y + cy, 5, 1, 'r3').rect(x + cx, Math.min(y + cy, y + cy + dy * 4), 1, 5, 'r3');
       return { id: `badge-${id}`, box: [x - 1, y - 1, Math.min(27, pitch), 27], label: this.describe(id), act: () => this.choose(id), paint: (screen, [at, top], state) => this.shine(screen, at, top, id, state) };
     });
-    small7.draw(s, name, 9, foot, day ? 'r3' : 'n2');
+    s.panel(5, foot - 5, w - 10, 42, 'i1', 2).panel(6, foot - 4, w - 12, 40, 'i4', 1);
+    for (let i = 0; i < 5; i++) s.set(arrow - 4 + i, foot - 5 - i, 'i1').set(arrow + 4 - i, foot - 5 - i, 'i1').rect(arrow - 3 + i, foot - 5 - i, 7 - i * 2, 1, 'i4');
+    small7.draw(s, name, 10, foot, day ? 'r3' : 'n2');
     const note = day ? dayName(day) : progress ? progress.map(money).join('/') : '';
-    small7.draw(s, note, w - 9 - small7.measure(note), foot, 'i0');
-    this.text(s, small7.wrap(how, w - 18), 9, foot + 12, 'n3');
-    this.text(s, gain, 9, foot + 35, 'i0');
+    small7.draw(s, note, w - 10 - small7.measure(note), foot, 'i0');
+    this.text(s, small7.wrap(how, w - 20), 10, foot + 12, 'n3');
+    s.blit(COIN[0], 9, foot + 44);
+    this.text(s, gain, 21, foot + 44, 'i0');
     return { art: s, spots };
   }
 

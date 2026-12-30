@@ -164,9 +164,9 @@ test('opisy odznak mieszczą się w dwóch wierszach na najwęższym papierze', 
       const stage = new Stage(device, { lang }), folder = stage.open(Folder), { w } = folder.list || folder.sheet;
       stage.game.seat.ledger.earn(EXTRA);
       for (const id of ALL) {
-        const [name, how] = folder.badge(id), lines = small7.wrap(how, w - 18);
+        const [name, how] = folder.badge(id), lines = small7.wrap(how, w - 20);
         assert.ok(lines.length <= 2, `${device[0]} ${lang} ${id}: ${lines.join(' / ')}`);
-        assert.ok(small7.measure(name) + small7.measure('29 maj 2026') < w - 22, `${device[0]} ${lang}: ${name}`);
+        assert.ok(small7.measure(name) + small7.measure('29 maj 2026') < w - 23, `${device[0]} ${lang}: ${name}`);
       }
     }
   }
