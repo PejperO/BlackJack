@@ -2,6 +2,7 @@
  * Krupier: postać w cylindrze, której twarzy nikt nie widział. Widać kontur w świetle świec i oczy.
  */
 import { Surface } from '../gfx/surface.js';
+import { SNOUT } from './props.js';
 
 export const DEALER_W = 74;
 const DEALER_H = 50;
@@ -41,6 +42,10 @@ function silhouette(rim) {
 }
 
 const BODY = ['g1', 'g0', 'g1'].map(silhouette);
+/** Tu kończy się rondo cylindra. */
+const BRIM = 17;
+/** Cylinder osobno i reszta osobno, na wypadek gdyby coś go uniosło. */
+const PARTS = BODY.map((body) => [body.crop(0, 0, DEALER_W, BRIM), body.crop(0, BRIM, DEALER_W, DEALER_H - BRIM)]);
 
 const L = { o: 'g5', O: 'g4', g: 'g2', d: 'g1' };
 const eye = (rows) => Surface.from(rows, L);
@@ -53,9 +58,19 @@ const EYES = {
   closed: eye(['.....', '.....', 'ddddd']),
 };
 
-/** Rysuje krupiera. (x, y): lewy górny róg, look: [-1..1, 0..1] dokąd patrzy, flicker: klatka świecy. */
-export function drawDealer(s, x, y, { eyes = 'calm', look = [0, 0], flicker = 0, clip = null } = {}) {
-  s.blit(BODY[flicker % BODY.length], x, y, { clip });
+/**
+ * Rysuje krupiera. (x, y): lewy górny róg, look: [-1..1, 0..1] dokąd patrzy, flicker: klatka świecy.
+ * hat: o ile pikseli uniósł się cylinder, lodger: dokąd patrzy ten, kto pod nim mieszka, od -1 do 1, a null znaczy, że zamknął oczy.
+ */
+export function drawDealer(s, x, y, { eyes = 'calm', look = [0, 0], flicker = 0, clip = null, hat = 0, lodger = 0 } = {}) {
+  const frame = flicker % BODY.length;
+  if (hat > 0) {
+    const [top, rest] = PARTS[frame], crown = y + BRIM;
+    s.rect(x + 27, crown - hat, 20, hat, 'n0');
+    s.blit(SNOUT, x + 32, crown - 5, { clip });
+    if (lodger !== null) s.set(x + 34 + lodger, crown - 3, 'n0').set(x + 38 + lodger, crown - 3, 'n0');
+    s.blit(top, x, y - hat, { clip }).blit(rest, x, crown, { clip });
+  } else s.blit(BODY[frame], x, y, { clip });
   drawEyes(s, x + 28, y + 20, { eyes, look, clip });
 }
 

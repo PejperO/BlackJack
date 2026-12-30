@@ -7,6 +7,7 @@ import { CardActor } from '../actors/card.js';
 import { Shuffler } from '../actors/cat.js';
 import { DealerActor } from '../actors/dealer.js';
 import { JokerActor } from '../actors/joker.js';
+import { Skits } from '../actors/skits.js';
 import { CARD_H, CARD_W } from '../art/cards.js';
 import { CHIPS, COIN, chipSide, chipTop, restack } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
@@ -51,6 +52,7 @@ export class Felt {
     this.house = new DealerActor();
     this.candles = new Candles(2);
     this.joker = new JokerActor();
+    this.skits = new Skits(this);
     this.duck = new Spring(0, { stiffness: 90, damping: 14 });
     this.pop = new Spring(0, { stiffness: 300, damping: 11 }); // podskok licznika monet
     this.clean();
@@ -78,15 +80,16 @@ export class Felt {
   get piles() { return [this.dealer, ...this.hands]; }
 
   get busy() {
-    return this.clock.busy || this.jolt > 0 || this.fx.busy || this.joker.busy || this.cat.busy || this.house.busy || this.candles.busy || Boolean(this.banner) || this.shine > 0
+    return this.clock.busy || this.jolt > 0 || this.fx.busy || this.joker.busy || this.cat.busy || this.house.busy || this.candles.busy || this.skits.busy || Boolean(this.banner) || this.shine > 0
       || this.labels.length > 0 || this.gone.length > 0 || this.piles.some((hand) => hand.pop > 0 || hand.cards.some((card) => card.moving));
   }
 
-  leave() { this.clock.clear(); this.joker.hush(); }
+  leave() { this.clock.clear(); this.skits.stop(); this.joker.hush(); }
 
   /* ---------- sala ---------- */
 
   resize(screen) {
+    this.skits.stop();
     this.screen = screen;
     const at = this.at = tableLayout(screen);
     at.spawn = [at.shuffler[0] - 4, at.shuffler[1] + 2];
@@ -298,6 +301,7 @@ export class Felt {
     this.cat.update(dt);
     this.house.update(dt);
     this.candles.update(dt);
+    this.skits.update(dt);
     this.joker.update(dt);
     this.duck.target = this.leeway;
     this.duck.update(dt);
@@ -325,8 +329,11 @@ export class Felt {
     const { at } = this;
     this.drawFloor(s, [1, 0, 1, 2, 1, 1, 2, 0][Math.floor(this.game.time * 7) % 8]);
     this.house.draw(s, at.cx, at.dealerTop, at.arcY - 1);
+    this.skits.draw(s, 0);
     this.candles.draw(s, at.candles);
+    this.skits.draw(s, 1);
     this.cat.draw(s, ...at.shuffler);
+    this.skits.draw(s, 2);
   }
 
   /** Ręce od spodu: ta, którą się teraz gra, leży na wierzchu. */

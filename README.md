@@ -32,7 +32,8 @@ luck, and every hand you played.
 - **Your file** keeps the lifetime balance, 24 badges and the spots on the cheat sheet you still get wrong. It also answers
   the question every casino hears: it compares your hands with what an honest deck should have given you.
 - **The guest card** gets a stamp and some coins when you first sit down each day. The days need not be in a row, so a
-  break costs nothing. A day starts at 5 am, so a late night still counts as the evening before.
+  break costs nothing. A day starts at 5 am, so a late night still counts as the evening before. The card is always there to
+  look at in your file.
 - **Scratch cards** come every 21 hands and stack up until you feel like scratching. On average they give back more than the
   table takes, and every badge pays 500 coins and makes them 5% bigger. The wallet grows faster the longer you play, and
   the odds stay untouched.
@@ -40,6 +41,8 @@ luck, and every hand you played.
   odds.
 - **The seasons.** Snow, petals, fireflies or leaves behind the menu window, whichever is due, and a room dressed up for
   Halloween, Christmas and New Year's Eve.
+- **Small things happen.** Every dozen hands or so there is a little scene behind the cards, usually with the cat in it. It
+  covers nothing, and nobody waits for it to end.
 - **Bolec** has over a thousand lines in each language and remembers which ones you have heard.
 - **A secret.** There is one. That is all you get.
 

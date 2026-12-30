@@ -283,13 +283,15 @@ const CREST = Surface.from(`
 ..........##.##.##.##.#.##.##.##.##..........
 ..........#########################..........`, { '#': 'e2' });
 
+/** Górna krawędź stołu w punkcie x ekranu szerokiego na w. */
+export const brink = (x, w, { arcY, sag }) => { const mid = (w - 1) / 2; return Math.round(arcY + sag * Math.abs((x - mid) / mid) ** 2.2); };
+
 /**
  * Stół widziany z góry: łukowata krawędź z drewna i złota, a pod spodem sukno.
  * arcY: gdzie zaczyna się stół na środku, sag: o ile opada po bokach.
  */
 export function table(s, { arcY, sag, bottom, crest = null }) {
-  const { w } = s, mid = (w - 1) / 2;
-  const edge = (x) => Math.round(arcY + sag * Math.abs((x - mid) / mid) ** 2.2);
+  const { w } = s, mid = (w - 1) / 2, edge = (x) => brink(x, w, { arcY, sag });
   const rail = ['n0', 'w4', 'w5', 'w4', 'w3', 'w3', 'w2', 'w1', 'n0', 'g4', 'g2', 'n0'];
   for (let x = 0; x < w; x++) {
     const top = edge(x), felt = top + rail.length;

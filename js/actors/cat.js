@@ -19,6 +19,7 @@ export class Shuffler {
     this.rattle = 0;
     this.awake = 0;
     this.ear = 3;
+    this.paw = 0; // na ile pikseli wyciąga łapkę
     this.hop = new Spring(0, { stiffness: 260, damping: 11 });
   }
 
@@ -61,8 +62,9 @@ export class Shuffler {
   draw(s, x, y) {
     this.drawBox(s, x, y);
     const cat = this.awake > 0 ? 3 : this.ear < 0 ? 2 : Math.sin(this.time * 1.9) > 0.1 ? 1 : 0;
-    const top = y - 13 - Math.max(0, this.hop.value), [hat, hx, hy] = hatOf();
-    s.blit(catOf(cat), x + 4, top);
+    const top = y - 13 - Math.max(0, this.hop.value), [hat, hx, hy] = hatOf(), art = catOf(cat), reach = Math.round(this.paw);
+    if (reach > 0) s.rect(x + 7 - reach, top + 10, reach + 2, 4, 'n0').rect(x + 8 - reach, top + 11, reach + 2, 2, art.get(5, 12));
+    s.blit(art, x + 4, top);
     if (hat) s.blit(hat, x + 4 + hx, top + hy);
     if (this.awake <= 0) {
       const t = (this.time * 0.45) % 1.6;

@@ -10,6 +10,9 @@ fetches a new version in the background and switches to it on the way back to th
 - Your guest card can be looked at any time. It is the first thing under the numbers in your file: the stamps you have, the
   prizes still ahead and one line saying whether today's stamp is in or still waiting at the table. Tap it and Bolec explains
   how it works.
+- The room has a life of its own. Every dozen hands or so something small happens behind the cards, usually with the cat in
+  it, and in training Bolec may have a word to say about it. It takes a few seconds, covers nothing and never holds up a hand.
+  Leave the dealer without work for a while and he nods off.
 
 ### Changed
 

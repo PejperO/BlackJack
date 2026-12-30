@@ -4,7 +4,7 @@
 | --- | --- |
 | `js/gfx/` | paleta i `Surface`, czyli obraz z indeksów palety, bez dostępu do strony |
 | `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, odznaki, naklejka z imieniem, logo |
-| `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece, pogoda za oknem |
+| `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece, pogoda za oknem i małe scenki, w których to wszystko gra razem |
 | `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis |
 | `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), szafa z ozdobami (`wardrobe.js`), kalendarz świąt (`calendar.js`), Powtórka (`drill.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
@@ -30,6 +30,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - Powtórka: `plan(owed)` z `game/drill.js` wybiera dziesięć pól ściągi, a `situation(field)` układa talię, z której wyjdzie to pole.
   Jedyne, co zapisuje, to `ledger.owe(field, good)`, czyli listę do poćwiczenia.
 - Tam, gdzie na kwotę jest mało miejsca, pisze ją `brief` (`game/coach.js`), a gdzie indziej `money`.
+- Małe scenki (`actors/skits.js`) mają własny zegar, więc nie zatrzymują rozdania ani ono ich. Stół liczy im rozdania (`count`)
+  i daje znać o spokojnych chwilach (`amuse` w `table.js`). `playful` mówi, czy przy danym stole w ogóle są.
 - Zdrapka (`scratch.js`), karta stałego gościa (`visit.js`) i ściąga (`sheet.js`) to nakładki należące do stołu. Dopóki leżą, stół
   rysuje się bez przycisków, a pod otwartą ściągą nie płynie nawet jego zegar. Dwie pierwsze dziedziczą po `Slip` (`slip.js`) i leżą
   w polu `paper` stołu.
@@ -94,6 +96,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   w `say.shop` w obu językach, wszędzie pod tym samym kluczem i w kolejności od najtańszej. Braki złapie `tests/shop.test.js`.
 - **Święto**: dni w `FEASTS` (`game/calendar.js`), rysunek w `art/seasons.js`, a miejsce tam, gdzie rysuje się rzecz, która je nosi
   (`actors/candles.js`, `actors/cat.js`, `scenes/menu.js`). Podgląd: `?date=2026-12-24`.
+- **Scenka przy stole**: metoda w `Skits` i jej nazwa w `NAMES`, a kwestie Bolca w `say.skit` pod tą samą nazwą. Podgląd:
+  `dev.skit('mouse')` przy stole. Nic w niej nie może wejść na karty ani zależeć od tego, czy się skończy.
 - **Przycisk**: pole dotyku ma mieć co najmniej 26 CSS px i nie zachodzić na sąsiadów, także gdy rysunek jest mniejszy.
   Na papierze, który da się przesuwać, dostaje `slide: true`. Pilnuje tego `tests/buttons.test.js` na wszystkich ekranach z `tests/devices.js`. Znak, którego czcionka nie ma, wywraca testy scen.
 

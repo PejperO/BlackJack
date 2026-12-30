@@ -642,3 +642,32 @@ test('najwyższą i najniższą stawkę Bolec komentuje raz na posiedzenie', asy
     tidy(stage);
   }
 });
+
+test('małe scenki przy stole same się kończą, nikogo nie zatrzymują i niczego nie zmieniają', async () => {
+  for (const device of [DEVICES[0], WIDE[1]]) {
+    const stage = await sit(Array(12).fill('10♠ 9♥ 9♦ 7♦ 9♣'), { device }), { scene, game: { seat } } = stage, seen = [];
+    scene.skits.done = (name) => seen.push(name);
+    for (let i = 0; i < 4; i++) {
+      scene.skits.left = 1;
+      await play(stage, 'deal', 'stand');
+      await stage.until(() => scene.skits.busy, 3);
+      stage.press('deal'); // w połowie scenki też można rozdawać
+      await stage.until(({ phase }) => phase === 'play');
+      await play(stage, 'stand');
+      await stage.until(() => seen.length > i, 12);
+      tidy(stage, `${device[0]} ${seen.at(-1)}`);
+    }
+    assert.deepEqual(seen.toSorted(), ['coin', 'hat', 'moth', 'mouse'], device[0]);
+    assert.equal(seat.session.count, 8);
+    assert.ok(!scene.skits.busy && scene.skits.left > 0 && !scene.house.hat && !scene.cat.paw, device[0]);
+  }
+});
+
+test('krupier bez zajęcia przysypia, a każde dotknięcie go budzi', async () => {
+  const stage = await sit(), { scene } = stage;
+  await stage.run(45, { fps: 20 });
+  assert.ok(scene.house.asleep > 0);
+  stage.press('deal');
+  assert.equal(scene.house.asleep, 0);
+  await stage.until(({ phase }) => phase === 'play');
+});

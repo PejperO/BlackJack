@@ -18,6 +18,8 @@ Na telefonie gra zawsze stoi w pionie, także gdy ktoś leży na boku. Składane
 - Paleta **royal casino**, grafika **cosy pixel art**. Unikatowa, estetyczna, przyjemna dla oka, bez udawania realizmu.
 - Lekko przygaszona i **tajemnicza, z sekretem w powietrzu**: świece zamiast lampy, mrok na brzegach, krupier bez twarzy.
 - Animacje też w pixel arcie. Efekty dźwiękowe jak w kasynie, muzyka w tle, stonowany stuk przy najechaniu na przycisk.
+- Przy stole od czasu do czasu dzieje się coś małego, np. z kotką: rzadko, krótko, bez zasłaniania kart i bez czekania na to. To
+  lekarstwo na monotonię zamiast nowych trybów, bo gra ma zostać prosta.
 - Autor bardzo lubi **Balatro**. Bierzemy z niego czucie, nie wygląd: nikt nie może powiedzieć „wygląda jak Balatro".
   Drugi wzór to **Scritchy Scratchy**: fizyczna przyjemność zdrapywania. Co bierzemy, a czego nie, jest w `styl.md`.
 - Znak **PejperO** (terminal w ramce) ma być w grze, ale w naszych pikselach: rewers kart jako znak wodny, kurtyna na

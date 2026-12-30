@@ -535,6 +535,24 @@ export const en = {
       'Romantic. *Only the dealer is fidgeting.*', 'Light it again, *I can\'t see the cards*.', 'Electricity? *Not in this castle.*',
       '{name}, *don\'t blow*. Those are royal candles.',
     ],
+    skit: {
+      coin: [
+        'She *always* pushes it off. It\'s a craft.', 'The coin fell *by itself*. So says the cat.', 'That\'s what *tax* looks like in this casino.',
+        '{name}, *leave it*. It\'s hers now.',
+      ],
+      moth: [
+        'The moth came for the light, *stayed for the cat*.', 'Even a moth knows *fire is a bad bet*.', 'Others have an ace up a sleeve. *She has a moth.*',
+        '{name}, don\'t wave, *you\'ll scare our guest*.',
+      ],
+      hat: [
+        'Somebody lives under that hat. *Don\'t ask.*', 'That\'s his *adviser*. Paid in cheese.', 'I told you it gets *crowded* under there.',
+        '{name}, let\'s agree *that never happened*.',
+      ],
+      mouse: [
+        'We have *no mice* here. It\'s in the rules.', 'Shuffles gave it a *head start*. As usual.', 'That close to a cat? That\'s a *HIT on 19*.',
+        '{name}, that mouse has *better nerves* than us.',
+      ],
+    },
     welcome: {
       drill: [
         'Your mistakes are *in the file*. Shall we drill?', 'Before I deal: *DRILL* is right next to it.', 'A warm-up? *DRILL*, down there.',

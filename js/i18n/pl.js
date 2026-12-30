@@ -535,6 +535,25 @@ export const pl = {
       'Romantycznie. *Tylko krupier się wierci.*', 'Zapal z powrotem, *bo nie widzę kart*.', 'Prąd? *Nie w tym zamku.*',
       '{name}, *nie dmuchaj*. To królewskie świece.',
     ],
+    // po małej scence przy stole
+    skit: {
+      coin: [
+        'Ona *zawsze* zrzuca. Taki ma fach.', 'Moneta spadła *sama*. Tak zeznała kotka.', 'Tak wyglądają *podatki* w tym kasynie.',
+        '{name}, *nie podnoś*. To już jej.',
+      ],
+      moth: [
+        'Ćma przyleciała do światła, *została dla kotki*.', 'Nawet ćma wie, że *ogień to zły zakład*.', 'Inni mają asa w rękawie, *ona ćmę na uchu*.',
+        '{name}, nie machaj, *spłoszysz gościa*.',
+      ],
+      hat: [
+        'Pod kapeluszem ktoś mieszka. *Nie pytaj.*', 'To jego *doradca*. Bierze w serze.', 'Mówiłem, że pod tym kapeluszem *jest ciasno*.',
+        '{name}, umówmy się, że *nic nie było*.',
+      ],
+      mouse: [
+        'Myszy tu *nie ma*. Tak stoi w regulaminie.', 'Talia dała jej *fory*. Jak zwykle.', 'Tak blisko kotki? To jak *HIT na 19*.',
+        '{name}, ta mysz ma *lepsze nerwy* niż my.',
+      ],
+    },
     welcome: {
       drill: [
         'W teczce leżą *twoje pomyłki*. Zrobimy powtórkę?', 'Zanim rozdam: *POWTÓRKA* czeka obok.', 'Rozgrzewka? *POWTÓRKA*, tam na dole.',

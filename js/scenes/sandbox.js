@@ -29,6 +29,9 @@ export class Sandbox extends Table {
   /** Premie za odznaki czekają przy prawdziwym stole. */
   get generous() { return false; }
 
+  /** Tu się słucha i liczy, więc nic nie odciąga uwagi. */
+  get playful() { return false; }
+
   ante() {}
   warm() {}
   reward() {}

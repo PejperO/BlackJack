@@ -27,6 +27,8 @@ import { Visit } from './visit.js';
 const MOVES = [['hit', 'e', 'h'], ['stand', 'r', 's'], ['double', 'g', 'd'], ['split', 'b', 'p']];
 /** Tyle sekund wisi nad stołem nowa odznaka. */
 const AWARD = 2.8;
+/** Po tylu sekundach bez dotknięcia krupier przysypia. */
+const DROWSY = 40;
 const MUTE = { button: () => ({ hot: false, down: false }), announce() {} };
 
 export class Table extends Felt {
@@ -36,8 +38,10 @@ export class Table extends Felt {
     this.phase = 'bet';
     this.shown = this.staked = 0;
     this.still = 0; // od ilu klatek na stole nic się nie dzieje
+    this.idle = 0; // od ilu sekund nikt nie dotknął ekranu
     this.ticked = -Infinity;
     this.voice = '';
+    this.skits.done = (name) => this.gossip(name);
   }
 
   get seat() { return this.game.seat; }
@@ -105,8 +109,12 @@ export class Table extends Felt {
   /** Muzyka gęstnieje z każdą wygraną z rzędu. */
   warm() { audio.scene('table', Math.max(0, Math.min(3, this.seat.session.streak - 1))); }
 
-  /** Dotknięcie w trakcie rozdawania przyspiesza karty. */
-  rush() { if (this.phase === 'busy' && !this.sheet?.open) this.hurry = true; }
+  /** Każde dotknięcie: budzi krupiera, a w trakcie rozdawania przyspiesza karty. */
+  rush() {
+    this.idle = 0;
+    this.house.rouse();
+    if (this.phase === 'busy' && !this.sheet?.open) this.hurry = true;
+  }
 
   /* ---------- stawka ---------- */
 
@@ -343,6 +351,7 @@ export class Table extends Felt {
     this.open('bet');
     this.asked = 0;
     this.ticked = this.game.time; // licznik do zdrapki właśnie się przesunął
+    this.skits.count();
     await this.collect(round);
     this.reward();
   }
@@ -498,6 +507,26 @@ export class Table extends Felt {
     for (let i = 0; i < 25; i++) for (let j = 0; j < 4; j++) { const px = x + 4 + Math.round((age - 0.3) * 60) - i + j, py = y + 3 + i; if (px >= x + 5 && px < x + 28 && Math.hypot(px - x - 16, py - y - 15) < 11) s.set(px, py, LIGHTER[s.get(px, py)]); }
   }
 
+  /* ---------- życie sali ---------- */
+
+  /** Czy przy tym stole wolno się rozpraszać. */
+  get playful() { return true; }
+
+  /** W spokojnej chwili raz na kilkanaście rozdań rozgrywa się mała scenka, a krupier bez zajęcia przysypia. */
+  amuse(dt) {
+    const { phase, clock, paper, prize, game, skits, house } = this;
+    this.idle += dt;
+    if (!this.playful || game.calm || clock.busy || paper || prize || !['bet', 'play'].includes(phase)) return;
+    skits.wait(dt);
+    if (this.idle > DROWSY && !skits.busy) house.doze();
+  }
+
+  /** W Szkółce Bolec powie coś o scence, o ile nie ma teraz nic ważniejszego do powiedzenia. */
+  gossip(name) {
+    const { school, phase, joker, paper, lost } = this;
+    if (school && phase === 'bet' && joker.here && !joker.talking && !paper && !lost) this.speak({ topic: `skit.${name}`, mood: 'wink' });
+  }
+
   /* ---------- ściąga ---------- */
 
   /** Tabela strategii nad stołem, w każdej chwili. Dopóki leży, gra stoi. */
@@ -567,7 +596,7 @@ export class Table extends Felt {
     this.sheet?.update(dt);
     if (this.sheet?.open) {
       // ręka czeka w pół ruchu, a sala dalej żyje
-      for (const it of [this.cat, this.candles, this.house]) it.update(dt);
+      for (const it of [this.cat, this.candles, this.house, this.skits]) it.update(dt);
       return;
     }
     if (this.sheet && !this.sheet.moving) this.sheet = null;
@@ -575,6 +604,7 @@ export class Table extends Felt {
     this.pop.update(dt);
     this.paper?.update(dt);
     this.honour(dt);
+    this.amuse(dt);
     this.listen();
   }
 

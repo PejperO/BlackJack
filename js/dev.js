@@ -2,6 +2,7 @@
  * Skróty do testów, tylko na localhoście. W konsoli:
  *   dev.next('A♠ 10♥ K♦ 7♣')  następne rozdanie z tych kart: gracz, krupier, gracz, krupier zakryta, dobierane
  *   dev.go('table', { school: true }), dev.set({ balance: 5 }), dev.reset()
+ *   dev.skit('mouse')         mała scenka przy stole od razu: coin, moth, hat albo mouse
  *   dev.offline(true) włącza pracę bez internetu, a dev.offline(false) ją sprząta
  * To samo z adresu: ?go=school&deck=A♠,10♥,K♦,7♣&balance=1000&bet=50&lang=en&name=Ola, a ?date=2026-12-31T23:50 przestawia zegar gry
  */
@@ -23,6 +24,7 @@ export function dev({ game, scenes, screen, ui, show, now }) {
       seat.save();
       return seat.balance;
     },
+    skit(name) { scenes[now()].skits.play(name); },
     reset() { for (const key of ['blackjack-save', 'blackjack-said']) localStorage.removeItem(key); location.reload(); },
     async offline(on) {
       if (on) { await navigator.serviceWorker.register('sw.js'); return (await navigator.serviceWorker.ready).active.state; }

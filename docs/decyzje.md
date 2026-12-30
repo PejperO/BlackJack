@@ -7,6 +7,12 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Wrażenie 30 klatek nie brało się z wydajności.** W ruchu gra rysuje 60 klatek, a na sześć razy wolniejszym procesorze 59. Celowo
   zwalniała do 20, gdy nic się nie działo, a Bolec ruszał się 15 razy na sekundę, jak w kreskówce. Razem dawało to nierówny ruch.
   Do tego na ekranie 120 Hz rysowała co drugą klatkę, a na 100 Hz gubiła co szóstą. Oszczędzanie zostaje, ale dopiero po 30 s ciszy.
+- **Małe scenki przy stole, jedna na kilkanaście rozdań.** To odpowiedź na uwagę testera o monotonii, bez nowych trybów i bez niczego
+  do zrobienia. Rozgrywają się na krawędzi stołu, gdzie nie ma kart ani przycisków, trwają kilka sekund i lecą dalej, gdy ktoś
+  rozda następną rękę. Liczą się rozdania, a nie czas, więc nie ma na co czekać. Każda wraca dopiero wtedy, gdy były już pozostałe.
+- **Za scenki nie ma monet ani odznaki.** Mają być drobiazgiem, który ktoś kiedyś zauważy, a nie kolejną listą do odhaczenia.
+- **W samouczku i w Powtórce scenek nie ma**, bo tam się słucha i liczy. Nie widzi ich też nikt, kto prosi system o mniej ruchu.
+- **Krupier przysypia po 40 s bez dotknięcia**, a każde stuknięcie go budzi. Gra porzucona na biurku też ma wyglądać na żywą.
 - **Ręka w historii ma numer, a nie godzinę.** Tester gubił się w długiej liście i sam zauważył, że godzina nie pomoże, bo w minucie
   mieści się kilka rozdań. Numer stoi nad wynikiem, więc karty mają tyle samo miejsca co wcześniej, i zostaje ten sam po przełączeniu
   na same błędy.
