@@ -7,6 +7,10 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Wrażenie 30 klatek nie brało się z wydajności.** W ruchu gra rysuje 60 klatek, a na sześć razy wolniejszym procesorze 59. Celowo
   zwalniała do 20, gdy nic się nie działo, a Bolec ruszał się 15 razy na sekundę, jak w kreskówce. Razem dawało to nierówny ruch.
   Do tego na ekranie 120 Hz rysowała co drugą klatkę, a na 100 Hz gubiła co szóstą. Oszczędzanie zostaje, ale dopiero po 30 s ciszy.
+- **Klatka, na której nic się nie zmieniło, nie idzie na ekran.** Przy 60 klatkach spokojny stół zjadał na Macu około 22% jednego rdzenia
+  zamiast wcześniejszych 13%, a prawie połowa klatek była powtórzeniem poprzedniej. Bez nich jest 16%. W menu za oknem coś spada,
+  więc tam zmienia się każda. Co trzydziesta powtórzona i tak idzie: telefon potrafi wyczyścić płótno gry leżącej w tle, a nieruchoma
+  teczka zostałaby wtedy czarna aż do dotknięcia.
 - **Małe scenki przy stole, jedna na kilkanaście rozdań.** To odpowiedź na uwagę testera o monotonii, bez nowych trybów i bez niczego
   do zrobienia. Rozgrywają się na krawędzi stołu, gdzie nie ma kart ani przycisków, trwają kilka sekund i lecą dalej, gdy ktoś
   rozda następną rękę. Liczą się rozdania, a nie czas, więc nie ma na co czekać. Każda wraca dopiero wtedy, gdy były już pozostałe.

@@ -65,8 +65,9 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - `Screen` (`core/screen.js`) mierzy miejsce, wybiera układ i rozmiar piksela (`grid`) i przelicza dotknięcia na siatkę gry (`point`).
   Na telefonie leżącym na boku obraca całe `#game` z powrotem do pionu (`turn`: 0, 90 albo 270) razem z wcięciami, więc sceny o niczym
   nie wiedzą. Kto szuka miejsca na ekranie sam, tak jak `pixel` w `check.mjs`, musi ten obrót uwzględnić.
-- Gdy coś się rusza, pętla rysuje każdą klatkę ekranu, także na 120 Hz. Bolec zmienia pozę najwyżej 30 razy na sekundę
-  i tylko wtedy, gdy jest inna niż poprzednia, bo jego rysowanie jest najdroższe w całej grze.
+- Gdy coś się rusza, pętla rysuje każdą klatkę ekranu, także na 120 Hz. Na ekran idą tylko te, w których coś się zmieniło,
+  i co trzydziesta z pozostałych (`present`). Bolec zmienia pozę najwyżej 30 razy na sekundę i tylko wtedy, gdy jest inna niż
+  poprzednia, bo jego rysowanie jest najdroższe w całej grze.
 - Na każdy krok do menu (ściąga, stół, podsumowanie) leży w historii przeglądarki jeden wpis, więc Wstecz cofa o krok, zamiast
   zamykać grę: woła `fold()` sceny, a gdy nie było czego schować, `exit()`. Wpisów pilnuje `core/trail.js`. Dokłada je tylko
   zaraz po dotknięciu i od razu na całą drogę, bo te dodane bez udziału gracza przeglądarki przy Wstecz pomijają.
