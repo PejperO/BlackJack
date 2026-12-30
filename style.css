@@ -4,7 +4,7 @@ body { position: fixed; inset: 0; font: 14px/1.4 system-ui, sans-serif; user-sel
 /* Uruchomiona z ikony na ekranie głównym iPhone'a strona dostaje okno niższe o pasek stanu i zostaje ciemny pas na dole.
    Okno rośnie do całego ekranu dopiero wtedy, gdy dokument jest tak wysoki jak ekran i nie jest przycięty. */
 @media (display-mode: standalone) { html { height: 100vh; overflow: visible; } }
-#game { position: absolute; inset: 0; overflow: hidden; }
+#game { position: absolute; inset: 0; overflow: hidden; transform-origin: 0 0; }
 #screen { position: absolute; image-rendering: pixelated; touch-action: none; }
 #controls { position: absolute; }
 #controls > * { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }

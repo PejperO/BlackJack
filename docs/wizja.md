@@ -11,6 +11,8 @@ Ma być szybko i z maksimum dopaminy, bo inaczej nie zastąpi scrollowania.
 **Telefon to nasz IMAX.** Wersja mobilna jest dopieszczona do ostatniej śrubki, bo scrolluje się na telefonie. Desktop ma
 działać i dobrze wyglądać, ale to nie on dyktuje układ.
 
+Na telefonie gra zawsze stoi w pionie, także gdy ktoś leży na boku. Składane telefony mają mieć dobre proporcje złożone i rozłożone.
+
 ## Klimat
 
 - Paleta **royal casino**, grafika **cosy pixel art**. Unikatowa, estetyczna, przyjemna dla oka, bez udawania realizmu.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CARD_H, CARD_W } from '../js/art/cards.js';
-import { grid } from '../js/core/screen.js';
+import { grid, isPhone, turned } from '../js/core/screen.js';
 import { spread, tableLayout } from '../js/scenes/layout.js';
 import { DEVICES, WIDE, screenOf } from './devices.js';
 
@@ -11,6 +11,15 @@ test('siatka: piksel gry jest całkowity, a obraz wypełnia ekran', () => {
     assert.ok(Number.isInteger(pixel) && pixel >= 1, name);
     assert.ok(w * pixel >= dw && w * pixel < dw + pixel && h * pixel >= dh && h * pixel < dh + pixel, name);
   }
+});
+
+test('telefon trzyma pion także na boku, a tablet, rozłożony składak i komputer wolno obracać', () => {
+  for (const [name, width, height, touch, phone] of [
+    ['iPhone 14', 390, 844, true, true], ['iPhone 14 w poziomie', 844, 390, true, true], ['iPhone Duo złożony', 466, 678, true, true],
+    ['iPhone Duo rozłożony', 951, 669, true, false], ['Fold rozłożony', 750, 832, true, false], ['tablet', 1024, 768, true, false], ['mały laptop', 1024, 576, false, false],
+  ]) assert.equal(isPhone({ width, height }, touch), phone, name);
+  assert.deepEqual([0, 90, -90, 270, 180].map(turned), [0, 90, 270, 270, 0]); // window.orientation mówi -90, a screen.orientation 270
+  assert.ok(grid(750 * 2, 700 * 2).portrait && !grid(951, 585).portrait, 'prawie kwadratowy ekran bierze układ z większymi kartami');
 });
 
 test('stół mieści się na każdym ekranie, a karty się nie zasłaniają', () => {

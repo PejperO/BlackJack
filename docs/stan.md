@@ -16,6 +16,7 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - [x] zasady, sześć uczciwych talii, dokładne szanse, strategia podstawowa, ocena ruchów, sesja i zapis
 - [x] styl v2: świece, mrok, krupier bez twarzy, znak PejperO na rewersach, kurtynie i w stopce
 - [x] stół dopasowany do telefonu: split do czterech rąk, double, ubezpieczenie, wznawianie przerwanej ręki
+- [x] telefon trzyma pion także na boku, a składane telefony mają dobre proporcje złożone i rozłożone
 - [x] Bolec, płasko rysowany blondyn, z ponad tysiącem kwestii w każdym języku, pamięta między wizytami, co już mówił; przełącznik PL/EN w menu
 - [x] zdrapki: za 21 rozdań, odkładane w stos, i ratunkowe, każda następna tego samego dnia mniejsza
 - [x] ekonomia: portfel z czasem rośnie przy każdej stawce, a karty zostają uczciwe (`tools/economy.mjs`)
@@ -34,6 +35,7 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 
 ## Czego nie dało się sprawdzić
 
-- Prawdziwego iPhone'a i Androida. Jest za to Safari z iOS w symulatorze, silnik Safari na Macu i Chrome udający telefon, także ze
-  spowolnionym procesorem. Na Androidzie warto zacząć od przycisku Wstecz: ściąga, stół, podsumowanie, menu, wyjście.
+- Prawdziwego iPhone'a, Androida i składaka. Jest za to Safari z iOS w symulatorze, silnik Safari na Macu i Chrome udający telefon,
+  także ze spowolnionym procesorem. Na Androidzie warto zacząć od przycisku Wstecz: ściąga, stół, podsumowanie, menu, wyjście,
+  a potem położyć telefon na boku w grze zainstalowanej na ekranie głównym.
 - Dźwięku na ucho. Głośność jest zmierzona, ale o tym, czy jest przyjemnie, zdecyduje autor.

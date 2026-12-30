@@ -50,6 +50,9 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - Scenariusze (rozdanie, wypłata, samouczek) to funkcje `async` czekające na `Clock`. `clock.clear()` porzuca je razem ze sceną:
   przerwane obietnice nigdy się nie kończą, więc nic nie dogra się w tle.
 - Rysunki i sceny działają też w Node, więc klatkę gry da się zapisać do PNG bez przeglądarki (`tools/png.mjs`).
+- `Screen` (`core/screen.js`) mierzy miejsce, wybiera układ i rozmiar piksela (`grid`) i przelicza dotknięcia na siatkę gry (`point`).
+  Na telefonie leżącym na boku obraca całe `#game` z powrotem do pionu (`turn`: 0, 90 albo 270) razem z wcięciami, więc sceny o niczym
+  nie wiedzą. Kto szuka miejsca na ekranie sam, tak jak `pixel` w `check.mjs`, musi ten obrót uwzględnić.
 - Pętla rysuje najwyżej co 10 ms, więc ekran 120 Hz dostaje 60 klatek, a bateria starcza na dłużej.
 - Na każdy krok do menu (ściąga, stół, podsumowanie) leży w historii przeglądarki jeden wpis, więc Wstecz cofa o krok, zamiast
   zamykać grę: woła `fold()` sceny, a gdy nie było czego schować, `exit()`. Wpisów pilnuje `core/trail.js`. Dokłada je tylko
@@ -76,7 +79,7 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - **Rzecz do sklepiku**: wzór w `art/styles.js`, cena w `SHELVES` (`game/wardrobe.js`), a nazwa w `shop.items` i kwestia Bolca
   w `say.shop` w obu językach, wszędzie pod tym samym kluczem i w kolejności od najtańszej. Braki złapie `tests/shop.test.js`.
 - **Przycisk**: pole dotyku ma mieć co najmniej 26 CSS px i nie zachodzić na sąsiadów, także gdy rysunek jest mniejszy.
-  Na papierze, który da się przesuwać, dostaje `slide: true`. Pilnuje tego `tests/buttons.test.js` na 28 ekranach. Znak, którego czcionka nie ma, wywraca testy scen.
+  Na papierze, który da się przesuwać, dostaje `slide: true`. Pilnuje tego `tests/buttons.test.js` na wszystkich ekranach z `tests/devices.js`. Znak, którego czcionka nie ma, wywraca testy scen.
 
 ## Wymuszanie sytuacji
 
@@ -94,7 +97,7 @@ W testach to samo robi `stage.decks.push('…')`.
 
 | Polecenie | Co sprawdza |
 | --- | --- |
-| `node --test` | zasady, szanse, teksty, układ na 28 ekranach, całe rozdania i przejścia między scenami, 240 losowych rąk; kilkanaście sekund |
+| `node --test` | zasady, szanse, teksty, układ na ekranach z `tests/devices.js`, całe rozdania i przejścia między scenami, 240 losowych rąk; kilkanaście sekund |
 | `node tools/browser/check.mjs` | to, czego Node nie zobaczy: dotyk, dźwięk, Wstecz, obrót, klawiaturę i pracę bez sieci w Chrome oraz w silniku Safari; pół minuty |
 | `node tools/economy.mjs` | jak rośnie portfel różnych graczy i po ilu dniach stać ich na sklepik; do uruchomienia po zmianie nagród, cen albo zasad |
 | `tools/loudness.js` | głośność każdego dźwięku i muzyki, także z głośnika telefonu; instrukcja w pliku |

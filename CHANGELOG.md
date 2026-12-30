@@ -14,6 +14,9 @@ fetches a new version in the background and switches to it on the way back to th
   are different: an 8 is never doubled any more, and 11 against an ace is a HIT.
 - Standing on 16 against a ten no longer counts as a mistake. With six decks it is as good as a coin flip.
 - A scratch card for 21 hands pays a little more, 561 coins on average, to make up for what six decks take.
+- On a phone the game now always stays upright, so you can lie on your side and the table does not turn over. Tablets,
+  computers and unfolded foldables can still be turned.
+- On an almost square screen, like that of some unfolded phones, everything is bigger.
 
 ## 1.3.0 (30 December 2026)
 

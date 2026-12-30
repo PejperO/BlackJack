@@ -83,9 +83,10 @@ export class Chrome extends Page {
     return result.value;
   }
 
-  /** safe: wcięcia na notch w CSS px, np. { top: 47, bottom: 34 }. */
-  async size(width, height, { dpr = 2, safe = {} } = {}) {
-    await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile: this.touch, screenWidth: width, screenHeight: height });
+  /** safe: wcięcia na notch w CSS px, np. { top: 47, bottom: 34 }. angle: 90 albo 270, gdy telefon leży na boku. */
+  async size(width, height, { dpr = 2, safe = {}, angle = 0 } = {}) {
+    const type = { 0: 'portraitPrimary', 90: 'landscapePrimary', 270: 'landscapeSecondary' }[angle];
+    await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile: this.touch, screenWidth: width, screenHeight: height, screenOrientation: { type, angle } });
     await this.send('Emulation.setSafeAreaInsetsOverride', { insets: safe });
   }
 

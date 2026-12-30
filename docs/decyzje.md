@@ -20,6 +20,14 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   a najgorzej 40, czyli tyle co dawniej przy jednej talii, z identycznym wynikiem.
 - **Zdrapka za 21 rozdań daje średnio 561 monet, a nie 533.** Miarą jest dalej ktoś, kto gra na czuja i zawsze za 500, a sześć talii
   zabiera mu trochę więcej.
+- **Telefon trzyma pion, także gdy ktoś leży na boku.** Autor o to poprosił, bo obrócona gra robiła się śmieszna. Zwykła strona nie
+  może zablokować ekranu, przeglądarki pozwalają na to najwyżej zainstalowanej grze i tam o to prosimy (`hold`). Wszędzie indziej,
+  gdy system obróci stronę, gra obraca się z powrotem i stoi tak, jak telefon. Zostaje tylko krótka animacja systemu.
+- **Telefon to ekran dotykowy, którego krótszy bok ma mniej niż 600 px.** Tablet, rozłożony składak i komputer obracają się jak
+  dawniej, bo układ poziomy ma tam dość miejsca, a rozłożony iPhone Duo sam z siebie jest szerszy niż wyższy.
+- **Składaki mają swoje ekrany w `tests/devices.js`.** Rozmiary iPhone'a Duo podaje WebKit (382x580 złożony, 669x867 i 951x585
+  rozłożony), a Foldów są przeliczone z pikseli. Poprawki wymagał tylko prawie kwadratowy Fold: dostawał układ poziomy, mały i pusty,
+  a teraz bierze pionowy, w którym wszystko jest większe.
 - **Zaległości z teczki są przenumerowane.** Pole to numer wiersza ściągi, a wiersze się przesunęły. Stare leżą w zapisie pod nazwą
   `debts` i przy wczytaniu przechodzą przez `MOVED` w `ledger.js`. Następna zmiana wierszy będzie wymagała tego samego.
 

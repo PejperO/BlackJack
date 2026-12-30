@@ -21,6 +21,7 @@ Osiem ramp, od najciemniejszego: `n` śliwkowa noc, `r` burgundowy aksamit, `g` 
 ## Siatka i telefon
 
 Piksel gry to całkowita liczba pikseli ekranu. Pion: co najmniej 180x276 pikseli gry, poziom co najmniej 384x212.
+Na prawie kwadratowym ekranie wygrywa ten układ, w którym piksel wychodzi większy.
 Niepełny piksel wystaje po równo z obu stron. Tło wchodzi pod notch i pasek domowy, przyciski nie (`safe`).
 
 Układ stołu w pionie liczy `js/scenes/layout.js`: najpierw to, co musi się zmieścić, a reszta miejsca idzie na krupiera

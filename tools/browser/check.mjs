@@ -183,8 +183,11 @@ async function shop({ page, url, ok, shot }) {
   ok('kupiony rewers zostaje po otwarciu gry od nowa', await worn() === 'paws emerald', await worn());
 }
 
-/** Piksel gry na ekranie. js: para współrzędnych. */
-const pixel = (page, js) => page.eval(`(() => { const [x, y] = ${js}, u = dev.screen.unit, box = dev.screen.canvas.getBoundingClientRect(); return [box.x + x * u, box.y + y * u]; })()`);
+/** Piksel gry na ekranie, także gdy telefon leży na boku. js: para współrzędnych. */
+const pixel = (page, js) => page.eval(`(() => {
+  const { unit, turn, canvas } = dev.screen, [x, y] = ${js}.map((v) => v * unit), { left, right, top, bottom } = canvas.getBoundingClientRect();
+  return { 0: [left + x, top + y], 90: [left + y, bottom - x], 270: [right - y, top + x] }[turn];
+})()`);
 
 async function cellar({ page, url, ok, shot }) {
   const menu = 'dev.scenes.menu', room = 'dev.scenes.cellar';
@@ -249,9 +252,16 @@ async function rotation({ page, url, ok, shot }) {
   await page.open(`${url}?go=school&lang=pl&balance=2000&bet=100`);
   await page.eval("dev.next('8♠ 6♥ 8♦ 10♦ 8♥ 8♣ 10♠ 9♣ K♥ Q♣ 5♥')");
   await page.press('deal');
-  const notch = { left: 47, right: 47 };
-  await page.size(844, 340, { safe: notch });
-  await fits('obrót w trakcie rozdawania', notch);
+  const upright = () => page.eval('dev.screen.portrait && dev.screen.h > dev.screen.w');
+  // dotknięcie Bolca trafia w niego tylko wtedy, gdy gra dobrze przelicza obrócony ekran
+  const poked = async () => { const before = await page.eval(`${TABLE}.joker.prods`); await page.tap(...await pixel(page, `${TABLE}.face`)); await sleep(60); return await page.eval(`${TABLE}.joker.prods`) !== before; };
+  for (const angle of [90, 270]) {
+    await page.size(844, 340, { safe: { left: 47, right: 47, bottom: 21 }, angle });
+    await fits(`telefon na boku (${angle}) w trakcie rozdawania`, { top: 47, bottom: 47 });
+    await page.until(`${TABLE}.phase === 'play' && ${TABLE}.joker.show.value > 0.9`);
+    ok(`na boku (${angle}) gra dalej stoi w pionie, a dotknięcia trafiają`, await upright() && await poked());
+  }
+  await shot('na boku');
   await page.press('split');
   await page.size(390, 844, { safe: { top: 47, bottom: 34 } });
   await fits('obrót w trakcie splitu', { top: 47, bottom: 34 });
@@ -261,6 +271,9 @@ async function rotation({ page, url, ok, shot }) {
   await shot('najmniejszy');
   await page.size(690, 829);
   await fits('rozłożony telefon');
+  await page.size(829, 690, { angle: 90 });
+  await fits('rozłożony telefon na boku');
+  ok('rozłożony wolno obracać', await page.eval('dev.screen.turn') === 0);
   for (let i = 0; i < 3; i++) await page.press('stand');
   await page.settled();
   ok('licznik zgadza się z portfelem', await page.eval(`${TABLE}.shown === dev.game.seat.balance`));

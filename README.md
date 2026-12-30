@@ -91,6 +91,9 @@ Plain HTML, CSS and JavaScript modules with no dependencies. The game itself has
 - **Graphics** are drawn in code on a small canvas of palette indices, with 44 colours in 8 ramps. Light and shadow are
   steps along a ramp, so candlelight never leaves the palette, and one game pixel is always a whole number of screen
   pixels.
+- **Layout** is worked out for every screen, from a small old phone to a foldable and an ultrawide monitor. A phone keeps
+  the table upright even when you play lying on your side: browsers will not let a page lock the screen, so the game
+  turns itself back.
 - **Sound** is synthesised with Web Audio, including music that never repeats note for note and thickens when you are on
   a winning streak. It has its own switch, for those who only want the chips to click.
 - **Odds** are exact, not simulated: every way the cards left in six decks can play out is counted in a few milliseconds.
