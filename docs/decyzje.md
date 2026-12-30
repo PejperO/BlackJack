@@ -2,7 +2,7 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
-## Wersja 1.7 (jeszcze niewysłana)
+## 2026-12-30, wersja 1.7
 
 - **Wrażenie 30 klatek nie brało się z wydajności.** W ruchu gra rysuje 60 klatek, a na sześć razy wolniejszym procesorze 59. Celowo
   zwalniała do 20, gdy nic się nie działo, a Bolec ruszał się 15 razy na sekundę, jak w kreskówce. Razem dawało to nierówny ruch.

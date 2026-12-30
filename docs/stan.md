@@ -2,22 +2,16 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 1.6.0 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
+**Wersja 1.7.0 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
 GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia do grających: najpierw testy, potem push.
 
 ## Następny krok
 
-1. Wersja 1.7 powstaje na lokalnej gałęzi `next`, niewypchniętej. Zrobiona jest płynność. Przed wydaniem zmierzyć jeszcze, ile
-   procesora zjada spokojny stół przy 60 klatkach, i obejrzeć Bolca w ruchu.
-2. Autor wybrał z uwag testera te cztery punkty i wszystkie trzeba dodać:
-   - małe „i" w kółku przy „cena błędów" i „pech" w podsumowaniu (`drawHead` w `summary.js`; stuknięcie już woła `explain`),
-   - odsunąć zdanie o 500 monetach pod odznakami od opisu klikniętej odznaki (`folder.js`),
-   - numer przy każdej ręce w historii (`entry` w `summary.js`), bo w jednej minucie mieści się kilka rąk,
-   - rzadkie małe scenki przy stole, np. z kotką: krótkie, bez zasłaniania kart i przycisków, bez czekania na nie.
-   Szkółka zostaje przy tych samych monetach. Potem testy, wydanie 1.7.0, żywa strona i opis w portfolio.
-3. Kolejne uwagi: przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie. Zmiany dopisuj do `CHANGELOG.md`, a numer
+1. Kolejne uwagi: przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie. Zmiany dopisuj do `CHANGELOG.md`, a numer
    podnoś w `js/core/version.js`.
-4. Kiedyś: udostępnianie wyniku znajomym. Piątka dnia (`piatka.md`) to jeden z pomysłów, odłożony przez autora.
+2. Jeśli ktoś znów napisze, że gra „chodzi w 30 klatkach", zapytaj o oszczędzanie baterii w telefonie i o częstotliwość ekranu.
+   Co już sprawdzono: `decyzje.md`, wersja 1.7.
+3. Kiedyś: udostępnianie wyniku znajomym. Piątka dnia (`piatka.md`) to jeden z pomysłów, odłożony przez autora.
 
 ## Zrobione
 
@@ -27,13 +21,15 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - [x] telefon trzyma pion także na boku, a składane telefony mają dobre proporcje złożone i rozłożone
 - [x] Bolec, płasko rysowany blondyn, z ponad tysiącem kwestii w każdym języku, pamięta między wizytami, co już mówił; przełącznik PL/EN w menu
 - [x] recepcja: Bolec pyta o imię, a potem używa go w każdym temacie; imię jest w teczce, na suknie, na karcie gościa i na paragonie
-- [x] zdrapki: za 21 rozdań, odkładane w stos, i ratunkowe, każda następna tego samego dnia mniejsza
+- [x] zdrapki: za 21 rozdań, odkładane w stos, z licznikiem do następnej, i ratunkowe, każda następna tego samego dnia mniejsza
 - [x] ekonomia: portfel rośnie przy każdej stawce i tym szybciej, im więcej odznak, a karty zostają uczciwe (`tools/economy.mjs`)
-- [x] karta stałego gościa: bonus przy pierwszym siadaniu każdego dnia, bez kary za przerwę; dzień zaczyna się o 5 rano
+- [x] karta stałego gościa: bonus przy pierwszym siadaniu każdego dnia, bez kary za przerwę; dzień zaczyna się o 5 rano, a kartę
+  z pieczątkami widać też w teczce
 - [x] ściąga ze strategią podstawową w Szkółce, otwierana w każdej chwili
 - [x] Powtórka: dziesięć sytuacji z listy „Do poćwiczenia", jeden ruch na każdą
 - [x] święta i pory roku: pogoda za oknem w menu, ozdoby na świecach, kotce i logo
-- [x] podsumowanie z oceną, wykresem i przeglądem rąk
+- [x] małe scenki przy stole raz na kilkanaście rozdań, a krupier bez zajęcia przysypia
+- [x] podsumowanie z oceną, wykresem i przeglądem ponumerowanych rąk
 - [x] sklepik Bolca: sukna, rewersy, futra kotki i stroje za monety, przymierzane na prawdziwym stole
 - [x] teczka gracza: imię, bilans od pierwszej ręki, cztery pełne rzędy odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
 - [x] samouczek w siedmiu scenach
