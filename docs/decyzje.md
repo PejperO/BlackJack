@@ -29,6 +29,9 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
   telefonie, bez przewijania. Tu się ją tylko ogląda: pieczątkę przybija się dalej przy stole, żeby nie było dwóch miejsc na to samo.
 - **Licznik do zdrapki zostaje pod tą, która już czeka.** Wcześniej zdrapka zajmowała jego miejsce i wyglądało to, jakby rozdania
   przestały się liczyć. W pionie to ona podjeżdża w górę, a nie licznik w dół, bo niżej w Szkółce zaczyna się czapka Bolca.
+- **Spóźnione kliknięcie podbijało stawkę.** Przeglądarka dosyła kliknięcie za palcem zwykle po chwili, ale gdy dotknięcie budzi dźwięk,
+  nawet po sekundzie. Po „BIORĘ” na karcie gościa trafiało wtedy w żeton 100, który leży pod spodem. Teraz liczy się tylko
+  kliknięcie w to, czego ten palec naprawdę dotknął. Wyszło przypadkiem, na zapchanym komputerze, więc jest na to próba w `check.mjs`.
 - **Fala w teczce wchodziła pod panel.** W poziomie kartka z liczbami się nie przewija, a na niskim oknie (np. 1366×657 z paskami
   przeglądarki) była wyższa niż miejsce nad panelem. Teraz wiersze stoją tam ciaśniej, a wykres jest tak niski, jak trzeba.
 

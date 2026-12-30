@@ -32,6 +32,8 @@ fetches a new version in the background and switches to it on the way back to th
 
 - The balance chart in your file no longer sinks behind the bottom panel in a low browser window, and neither do the dates
   under it.
+- On a busy device a browser may deliver a tap late, after the thing you tapped is already gone. Taking the coins from the
+  guest card could then quietly add 100 to the bet. Now a late tap does nothing.
 
 ## 1.6.0 (30 December 2026)
 

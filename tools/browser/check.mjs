@@ -76,18 +76,22 @@ async function thumbs({ page, url, ok }) {
   await bet('pięć szybkich stuknięć to pięć żetonów', 220);
   await page.swipe(...ten, ten[0], ten[1] - 120);
   await bet('palec zsunięty z żetonu niczego nie dokłada', 220);
+  // przeglądarka potrafi dosłać kliknięcie dopiero wtedy, gdy pod palcem leży już co innego
+  await page.tap(195, 330);
+  await page.eval("dev.ui.spots.get('chip-100').el.dispatchEvent(new MouseEvent('click', { detail: 1 }))");
+  await bet('spóźnione kliknięcie nie trafia w to, co się w tym czasie pojawiło', 220);
 }
 
 async function table({ page, url, ok, shot }) {
   await page.open(`${url}?go=school&lang=pl&balance=1000&bet=50&played=18`);
   await page.eval("dev.next('8♠ 6♥ 8♦ 10♦ 3♥ K♣ 10♥ 9♠ 5♣', '10♠ A♥ 9♦ 7♣', 'A♠ 9♥ K♦ 7♣')");
-  const balance = () => page.eval('dev.game.seat.balance');
   let purse = 1000 + PRIZES[0];
+  const paid = async (what) => { const now = await page.eval('dev.game.seat.balance'); ok(what, now === purse, `w portfelu ${now}, a miało być ${purse}`); };
   await sleep(700);
   await shot('karta gościa');
   await page.press('visit');
   await page.settled();
-  ok('karta gościa: pieczątka i monety', await balance() === purse);
+  await paid('karta gościa: pieczątka i monety');
   await page.press('deal');
   await page.press('split');
   await page.press('double');
@@ -95,13 +99,13 @@ async function table({ page, url, ok, shot }) {
   await page.settled();
   await page.until(HONOURED);
   purse += PREMIUM - 50; // dobieranie do 18 kończy się odznaką z palcem
-  ok('split, double i hit', await balance() === purse);
+  await paid('split, double i hit');
   await page.press('deal');
   await page.press('decline');
   await page.press('stand');
   await page.settled();
   purse += 50;
-  ok('bez ubezpieczenia, wygrana', await balance() === purse);
+  await paid('bez ubezpieczenia, wygrana');
   await page.press('deal');
   await page.until(`${TABLE}.banner?.name === 'natural' || ${TABLE}.phase === 'bet'`);
   await sleep(900);
@@ -109,17 +113,17 @@ async function table({ page, url, ok, shot }) {
   await page.settled();
   await page.until(HONOURED);
   purse += 75 + PREMIUM;
-  ok('blackjack płaci 3 do 2, a pierwszy to też odznaka z premią', await balance() === purse);
+  await paid('blackjack płaci 3 do 2, a pierwszy to też odznaka z premią');
   await page.press('ticket');
   await sleep(700);
   const fields = await page.eval(`(() => { const { x, y, fields } = ${TABLE}.paper, u = dev.screen.unit, box = dev.screen.canvas.getBoundingClientRect(); return fields.map(([fx, fy, w, h]) => [box.x + (x + fx) * u, box.y + (y + fy) * u, w * u, h * u]); })()`);
   for (const [x, y, w, h] of fields) for (const row of [0.15, 0.39, 0.63, 0.87]) await page.swipe(x + 2, y + h * row, x + w - 2, y + h * row);
   await page.until(`${TABLE}.paper.complete`);
   await shot('zdrapka');
-  const prize = await page.eval(`${TABLE}.paper.ticket.total`);
+  purse += await page.eval(`${TABLE}.paper.ticket.total`);
   await page.press('take');
   await page.until(`!${TABLE}.paper`);
-  ok('zdrapka zdrapana i wypłacona', await balance() === purse + prize);
+  await paid('zdrapka zdrapana i wypłacona');
 }
 
 /** Środek pola ściągi na ekranie. */

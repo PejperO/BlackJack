@@ -5,8 +5,8 @@
 
 /** O tyle CSS px palec może się zsunąć z przycisku przed puszczeniem. */
 const SLIP = 10;
-/** Tyle ms po stuknięciu przeglądarka potrafi dosłać kliknięcie za ten sam palec. */
-const ECHO = 700;
+/** Tyle ms po dotknięciu przeglądarka potrafi dosłać kliknięcie za ten sam palec. Zwykle to chwila, ale gdy akurat budzi się dźwięk, nawet sekunda. */
+const ECHO = 3000;
 
 export class Hotspots {
   /**
@@ -14,7 +14,10 @@ export class Hotspots {
    * przycisku na przesuwanym papierze; fałsz znaczy, że to dotknięcie ma nic nie kliknąć. voice: element czytany na głos.
    */
   constructor(root, screen, voice, on = {}) {
-    Object.assign(this, { root, screen, voice, on, spots: new Map(), enabled: true, tapped: -ECHO });
+    Object.assign(this, { root, screen, voice, on, spots: new Map(), enabled: true, finger: { at: -ECHO } });
+    // ostatnie dotknięcie: czego, kiedy i czy już coś uruchomiło
+    const touch = ({ type, target }) => { this.finger = { target: type === 'pointerdown' ? target : this.finger.target, at: performance.now(), done: false }; };
+    for (const type of ['pointerdown', 'pointerup']) addEventListener(type, touch, { capture: true, passive: true });
     addEventListener('keydown', (event) => {
       // ą i inne litery z prawym Altem to zwykłe pisanie, a nie skrót przeglądarki
       const letter = event.key.length === 1 && event.key > '~';
@@ -74,11 +77,12 @@ export class Hotspots {
     const { el } = spot;
     el.addEventListener('pointerup', (event) => {
       if (event.pointerType === 'mouse' || el.href || !spot.down || !this.over(spot, event)) return;
-      this.tapped = performance.now();
+      this.finger.done = true;
       this.press(spot);
     });
     el.addEventListener('click', (event) => {
-      const echo = !el.href && performance.now() - this.tapped < ECHO; // ten palec już zadziałał
+      // ten palec już zadziałał albo dotknął czegoś innego, co zdążyło zniknąć; klawiatura klika bez detail
+      const { target, at, done } = this.finger, echo = !el.href && event.detail && performance.now() - at < ECHO && (done || target !== el);
       if (event.detail && spot.slide && !this.over(spot, event)) event.preventDefault(); // papier pojechał za palcem, więc to nie stuknięcie
       else if (!echo) this.press(spot);
       // po kliknięciu fokus wraca do gry, żeby skróty z klawiatury działały dalej
