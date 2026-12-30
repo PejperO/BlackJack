@@ -192,6 +192,13 @@ test('teczka od pustej do pełnej, w obu językach i w obu układach', async () 
   }
 });
 
+test('na niskim oknie wykres i daty kończą się nad panelem', () => {
+  for (const device of WIDE) {
+    const { front, sheet } = new Stage(device, { ledger: { hands: 9, since: '2026-12-01', net: -50, curve: [0, 300, -250, 400, -50] } }).open(Folder), paper = front.get(6, front.h - 1);
+    for (let y = sheet.h - 4; y < front.h; y++) for (let x = 4; x < front.w - 4; x++) assert.equal(front.get(x, y), paper, `${device[0]}: wiersz ${y} z ${sheet.h} wchodzi pod listwę panelu`);
+  }
+});
+
 test('od zera zaczyna dopiero drugie stuknięcie, a język zostaje', async () => {
   const stage = new Stage(DEVICES[3], { lang: 'pl', met: true, played: 9 });
   stage.start({ hello: Hello, menu: Menu, folder: Folder }, 'folder');

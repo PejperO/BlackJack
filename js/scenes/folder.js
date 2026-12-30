@@ -89,23 +89,27 @@ export class Folder extends Papers {
     for (const [art, at] of parts) this.paper.blit(art, 0, at);
   }
 
-  /** Imię na naklejce, liczby od pierwszej ręki, a na dole ogólny bilans i jego wykres od pierwszego dnia do dziś. */
+  /**
+   * Imię na naklejce, liczby od pierwszej ręki, a na dole ogólny bilans i jego wykres od pierwszego dnia do dziś.
+   * W poziomie ta kartka się nie przewija, więc na niskim oknie wiersze stoją ciaśniej, a wykres jest niższy. Inaczej wchodził pod panel.
+   */
   numbers(w, h) {
     const { ledger } = this, { hands, decisions, accuracy, naturals, best, streak, since, net } = ledger, s = strip(w, h, { bottom: false });
+    const foot = this.list ? Math.min(HEAD, this.sheet.h - 4) : HEAD, tight = foot < HEAD, step = tight ? 10 : 11, line = 54 + step * 4, wave = line + (tight ? 15 : 18);
     s.blit(this.nameTag(w - 17), 8, TAG);
     entry(s, 31, t('summary.hands'), money(hands));
     score(s, 9, 41, ledger);
     entry(s, 54, t('summary.right'), decisions ? `${Math.round(accuracy * 100)}%` : '-', accuracy >= 0.8 ? 'e3' : 'r3');
-    entry(s, 65, t('folder.naturals'), money(naturals));
-    entry(s, 76, t('folder.best'), best ? signed(best, brief) : '-', best ? 'e3' : 'n2');
-    entry(s, 87, t('folder.streak'), streak || '-');
+    entry(s, 54 + step, t('folder.naturals'), money(naturals));
+    entry(s, 54 + step * 2, t('folder.best'), best ? signed(best, brief) : '-', best ? 'e3' : 'n2');
+    entry(s, 54 + step * 3, t('folder.streak'), streak || '-');
     const sum = signed(net, brief), now = t('folder.now');
-    s.rect(8, 98, 111, 1, 'n3');
-    small7.draw(s, t('folder.net'), 9, 103, 'n1');
-    royal10.draw(s, sum, 118 - royal10.measure(sum), 101, net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2');
-    curve(s, [...ledger.curve, net], 9, 116, w - 20, 26);
-    if (since) small7.draw(s, dayName(since), 9, 145, 'i0');
-    if (since) small7.draw(s, now, w - 11 - small7.measure(now), 145, 'i0');
+    s.rect(8, line, 111, 1, 'n3');
+    small7.draw(s, t('folder.net'), 9, line + 5, 'n1');
+    royal10.draw(s, sum, 118 - royal10.measure(sum), line + 3, net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2');
+    curve(s, [...ledger.curve, net], 9, wave, w - 20, foot - 13 - wave);
+    if (since) small7.draw(s, dayName(since), 9, foot - 10, 'i0');
+    if (since) small7.draw(s, now, w - 11 - small7.measure(now), foot - 10, 'i0');
     return s;
   }
 

@@ -7,6 +7,8 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Wrażenie 30 klatek nie brało się z wydajności.** W ruchu gra rysuje 60 klatek, a na sześć razy wolniejszym procesorze 59. Celowo
   zwalniała do 20, gdy nic się nie działo, a Bolec ruszał się 15 razy na sekundę, jak w kreskówce. Razem dawało to nierówny ruch.
   Do tego na ekranie 120 Hz rysowała co drugą klatkę, a na 100 Hz gubiła co szóstą. Oszczędzanie zostaje, ale dopiero po 30 s ciszy.
+- **Fala w teczce wchodziła pod panel.** W poziomie kartka z liczbami się nie przewija, a na niskim oknie (np. 1366×657 z paskami
+  przeglądarki) była wyższa niż miejsce nad panelem. Teraz wiersze stoją tam ciaśniej, a wykres jest tak niski, jak trzeba.
 
 ## 2026-12-30, wersja 1.6
 

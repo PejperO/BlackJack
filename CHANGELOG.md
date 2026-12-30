@@ -11,6 +11,11 @@ fetches a new version in the background and switches to it on the way back to th
   unevenly on 100 Hz monitors, and Bolec and the weather behind the window move twice to three times as often as before. Left
   alone for half a minute, it still slows down to save the battery.
 
+### Fixed
+
+- The balance chart in your file no longer sinks behind the bottom panel in a low browser window, and neither do the dates
+  under it.
+
 ## 1.6.0 (30 December 2026)
 
 ### New
