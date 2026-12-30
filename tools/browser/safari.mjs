@@ -41,8 +41,9 @@ export class Safari extends Page {
 
   size(w, h) { return this.send('size', { w, h }); }
 
+  /** Po stuknięciu chwila spokoju: gdy zajrzymy na stronę, zanim dołoży wpis do historii, Wstecz ten wpis pominie i zamknie grę. */
   async tap(x, y) {
-    for (const command of ['move', 'down', 'up']) { await this.send(command, { x, y }); await sleep(30); }
+    for (const command of ['move', 'down', 'up']) { await this.send(command, { x, y }); await sleep(command === 'up' ? 250 : 30); }
   }
 
   async swipe(x1, y1, x2, y2, steps = 10) {

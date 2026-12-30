@@ -19,6 +19,8 @@ export class Chrome extends Page {
   static async launch({ w = 390, h = 664, dpr = 2, touch = true } = {}) {
     const page = new Chrome(), dir = mkdtempSync(join(tmpdir(), 'blackjack-chrome-'));
     page.touch = touch;
+    // poniżej 20% baterii Chrome sam zwalnia do 30 klatek, a mierzymy grę, nie ładowarkę
+    writeFileSync(join(dir, 'Local State'), JSON.stringify({ performance_tuning: { battery_saver_mode: { state: 0 } } }));
     page.process = spawn(process.env.CHROME || PATHS[process.platform], [
       '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', 'about:blank',
     ], { stdio: 'ignore' });
