@@ -1,4 +1,4 @@
-# Piątka dnia (pomysł na następną wersję)
+# Piątka dnia (pomysł odłożony na później)
 
 Pięć rozdań z talii, którą układa data, więc tego dnia każdy gra tymi samymi kartami. Raz dziennie, bez podpowiedzi, zawsze za tyle
 samo. Na koniec wynik, wynik Bolca na tych samych kartach i przycisk do wysłania wyniku znajomym. Dalej wszystko statycznie, bez

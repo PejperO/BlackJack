@@ -176,7 +176,7 @@ export class Folder extends Papers {
   /** Pola ściągi, na których trafiają się błędy. */
   homework(w) {
     const { weak, decisions } = this.ledger, spots = weak.map((spot) => [SHEET[Math.floor(spot / 10)], spot % 10]).filter(([row]) => row).slice(0, SPOTS);
-    const lines = small7.wrap(t(spots.length ? 'folder.drill' : decisions ? 'folder.clean' : 'folder.unknown'), w - 18), s = new Surface(w, 21 + spots.length * 13 + lines.length * 10);
+    const lines = small7.wrap(t(spots.length ? 'folder.drill' : decisions ? 'folder.clean' : 'folder.unknown'), w - 18), foot = 24 + spots.length * 13 + lines.length * 10, s = new Surface(w, foot + (decisions ? 22 : -3));
     this.header(s, 'folder.homework');
     spots.forEach(([row, column], i) => {
       const y = 21 + i * 13, move = decode(row.codes[column]), x = small7.draw(s, t('folder.spot', { you: rowName(row), up: DEALER[column] }), 25, y, 'n2');
@@ -184,7 +184,10 @@ export class Folder extends Papers {
       small7.draw(s, find(`moves.${move}`)[0], x + 4, y, INK[move]);
     });
     this.text(s, lines, 9, 21 + spots.length * 13, spots.length ? 'i0' : decisions ? 'e3' : 'n2');
-    return { art: s };
+    if (!decisions) return { art: s };
+    const box = [9, foot, w - 18, 20], paint = (to, at, state) => this.label(to, at, t('drill.title'), state);
+    paint(s, box);
+    return { art: s, spots: [{ id: 'drill', box, label: t('drill.openLabel'), act: () => this.game.go('drill', { back: 'folder' }), paint }] };
   }
 
   /** Ile czego było, a ile powinno być przy uczciwej talii. */

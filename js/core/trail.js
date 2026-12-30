@@ -5,7 +5,7 @@
  */
 
 /** Ile razy Wstecz cofa z każdej sceny, zanim dojdzie do menu. To, co leży na wierzchu, to jeden krok więcej. */
-export const STEPS = { cellar: 1, folder: 1, hello: 1, lesson: 1, shop: 1, summary: 1, table: 2 };
+export const STEPS = { cellar: 1, drill: 2, folder: 1, hello: 1, lesson: 1, shop: 1, summary: 1, table: 2 };
 /** Tyle ms po dotknięciu wolno dołożyć wpis. Safari uznaje to za udział gracza przez 10 sekund. */
 const FRESH = 5000;
 

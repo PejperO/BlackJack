@@ -536,6 +536,10 @@ export const en = {
       '{name}, *don\'t blow*. Those are royal candles.',
     ],
     welcome: {
+      drill: [
+        'Your mistakes are *in the file*. Shall we drill?', 'Before I deal: *DRILL* is right next to it.', 'A warm-up? *DRILL*, down there.',
+        '{name}, maybe a *DRILL* first? One minute.',
+      ],
       first: ['Make yourself at home. Click *DEAL* and I\'ll whisper.', '{name}, sit down. Click *DEAL* and I\'ll whisper.'],
       any: [
         'Bet something and *DEAL*. I\'ll watch your hands.', 'You again! The dealer is thrilled. *In his way.*', 'Bet, *DEAL*, the rest is maths.',
@@ -561,6 +565,38 @@ export const en = {
       graduate: [
         'Now *for real*. Click *DEAL*.', 'Theory done. *Bet and go!*', 'I\'ll print the diploma later. *DEAL first.*',
         '{name}, *diploma in your pocket*. Deal!',
+      ],
+    },
+    drill: {
+      hello: [
+        'What *went wrong*, once more. One move and next.', 'Straight from your file: *your mistakes*. One move each.', 'No percentages, no mercy. *One move and next.*',
+        'Ten questions, *zero coins*. All the glory, though.', 'I stack these cards *myself*. Around your mistakes.',
+        '{name}, drill time! *One move* and next.', 'I have a list, {name}. *Let\'s cross things off.*',
+      ],
+      traps: [
+        'Your list is *empty*, so I borrowed other mistakes.', 'Nothing to fix? *Let\'s do the traps, then.*', 'Tricky ones only. *Everyone falls for these.*',
+        '{name}, your list is empty. *Hard ones it is.*',
+      ],
+      good: [
+        'That\'s it.', 'Straight from *the chart*.', 'Correct.', 'Exactly.', 'No hesitation. *Nice.*', 'That was the point.', 'The dealer *takes notes*.', 'Nailed it.', 'Elegant.', 'Next!',
+        'Beautiful.', 'Smooth.', 'The cat *nods*.', 'Somebody\'s *thinking*.', 'Fine, *a harder one*.', 'Too easy?', 'Maths *applauds*.',
+        '{name}, keep it up.', 'Bravo, {name}.', '{name}, *clean*.',
+      ],
+      perfect: [
+        '*Ten out of ten!* The dealer wants lessons.', 'Full marks! *Nothing left to correct.*', '*Not one miss.* I fear for my job.',
+        '{name}, *ten out of ten!* Where did that come from?',
+      ],
+      clear: [
+        'The list is *wiped clean*. Your file is losing weight.', 'Your mistakes? *Crossed off.* All of them.',
+        '{name}, the list is empty. *Back to the table.*',
+      ],
+      fine: [
+        '{n} out of 10. *Almost like me.*', 'Good! The rest *comes back next time*.', '{n} right. The house *is wincing*.',
+        '{name}, *{n} out of 10*. That\'s progress.',
+      ],
+      poor: [
+        '{n} out of 10. *That\'s what drills are for.*', 'Easy, the chart *isn\'t going anywhere*. Again?', 'Mistakes are *free* in here. Enjoy.',
+        '{name}, better *here* than for coins.',
       ],
     },
     lesson: {
@@ -1027,6 +1063,10 @@ export const en = {
     rich: ['BIG FISH', '{n} coins in the wallet. The dealer bows.'],
     collector: ['FULL WARDROBE', 'The whole shop bought. Bolec is off on holiday.'],
     cellar: ['THE VAULT', 'There is a door that isn\'t there. Not a word to anyone.'],
+  },
+  drill: {
+    title: 'DRILL', openLabel: 'Drill: ten situations from your mistakes', count: 'ten situations', one: 'one move each', fixed: 'the cards are arranged here',
+    start: 'START', yes: 'RIGHT', again: 'ONCE MORE', folder: 'TO THE FILE', table: 'TO THE TABLE', exitLabel: 'End the drill',
   },
   sheet: {
     title: 'CHEAT SHEET', openLabel: 'Cheat sheet: what to play when', closeLabel: 'Put the cheat sheet away and play on', back: 'BACK TO THE GAME',

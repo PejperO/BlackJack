@@ -8,7 +8,7 @@ import { royal10, small7 } from '../art/font.js';
 import { award } from '../art/badges.js';
 import { pip } from '../art/suits.js';
 import { TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
-import { button, iconButton, plaque } from '../art/ui.js';
+import { BEAD, beads, button, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring, ease } from '../core/anim.js';
 import { brief, cameo, hint, insuranceQuip, reaction, signed, verdict, welcome } from '../game/coach.js';
@@ -51,7 +51,7 @@ export class Table extends Felt {
     Object.assign(this, { school, paper: null, sheet: null, tip: null, aside: false, keep: false, asked: 0, lost: false, hinted: false, joked: false, dared: new Set() });
     this.joker.vanish();
     this.open('bet');
-    const hello = graduate ? { topic: 'welcome.graduate', mood: 'happy' } : welcome(seat, { first });
+    const hello = graduate ? { topic: 'welcome.graduate', mood: 'happy' } : welcome(seat, { first, drills: this.drills });
     this.warm();
     if (seat.playing) this.resume();
     this.arrange(true);
@@ -622,11 +622,7 @@ export class Table extends Felt {
   drawBeads(s) {
     const last = this.seat.session.hands.slice(-12), { at } = this;
     if (this.joker.here || !last.length || !at.portrait) return;
-    const x0 = Math.round(at.cx - (last.length * 9 - 2) / 2), y = at.panelY - 14;
-    last.forEach(({ net }, i) => {
-      const [edge, fill] = net > 0 ? ['g2', 'g4'] : net < 0 ? ['r1', 'r3'] : ['n3', 'i1'];
-      s.panel(x0 + i * 9, y, 7, 7, 'n0', 2).panel(x0 + i * 9 + 1, y + 1, 5, 5, edge, 1).rect(x0 + i * 9 + 2, y + 2, 3, 3, fill).set(x0 + i * 9 + 2, y + 2, net > 0 ? 'g5' : net < 0 ? 'r4' : 'i2');
-    });
+    beads(s, Math.round(at.cx - (last.length * BEAD - 2) / 2), at.panelY - 14, last.map(({ net }) => (net > 0 ? 'good' : net < 0 ? 'bad' : 'even')));
   }
 
   /** Dopóki nie ma zdrapki, w jej miejscu widać, za ile rozdań będzie. Stuknięcie tłumaczy, o co chodzi. */
@@ -672,9 +668,14 @@ export class Table extends Felt {
   /** Żetony na tacce, numerami. */
   get tray() { return [0, 1, 2, 3]; }
 
+  /** Czy w Szkółce jest co powtarzać. Po pierwszej ręce w tym samym miejscu jest już podsumowanie. */
+  get drills() { return this.school && !this.seat.session.count && this.seat.ledger.weak.length > 0; }
+
   /** Przycisk obok ROZDAJ, gdy jest potrzebny. */
   get second() {
-    return this.seat.session.count > 0 && { id: 'sum', key: 'q', ramp: 'n', label: t('ui.sum'), spoken: t('ui.sumLabel'), act: () => { if (this.game.time > this.guard) this.game.go('summary', { school: this.school }); } };
+    const go = (scene, options) => { if (this.game.time > this.guard) this.game.go(scene, options); };
+    if (this.drills) return { id: 'drill', key: 'q', ramp: 'b', label: t('drill.title'), spoken: t('drill.openLabel'), act: () => go('drill', { back: 'table' }) };
+    return this.seat.session.count > 0 && { id: 'sum', key: 'q', ramp: 'n', label: t('ui.sum'), spoken: t('ui.sumLabel'), act: () => go('summary', { school: this.school }) };
   }
 
   drawBets(s, ui) {

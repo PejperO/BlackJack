@@ -536,6 +536,10 @@ export const pl = {
       '{name}, *nie dmuchaj*. To królewskie świece.',
     ],
     welcome: {
+      drill: [
+        'W teczce leżą *twoje pomyłki*. Zrobimy powtórkę?', 'Zanim rozdam: *POWTÓRKA* czeka obok.', 'Rozgrzewka? *POWTÓRKA*, tam na dole.',
+        '{name}, może najpierw *POWTÓRKA*? Minuta i po krzyku.',
+      ],
       first: ['Siadaj wygodnie. Klikaj *ROZDAJ*, a ja podpowiem.', '{name}, siadaj. *ROZDAJ*, a ja podpowiem.'],
       any: [
         'Postaw coś i *ROZDAJ*. Będę patrzył ci na ręce.', 'Znowu ty! Krupier się ucieszył. *Po swojemu.*', 'Stawka, *ROZDAJ*, reszta to matma.',
@@ -561,6 +565,38 @@ export const pl = {
       graduate: [
         'No to teraz *na serio*. Klikaj *ROZDAJ*.', 'Teoria za nami. *Stawka i jazda!*', 'Dyplom wydrukuję później. *Teraz ROZDAJ.*',
         '{name}, *dyplom w kieszeni*. Rozdajemy!',
+      ],
+    },
+    drill: {
+      hello: [
+        'To, co *nie szło*, jeszcze raz. Jeden ruch i dalej.', 'Prosto z teczki: *twoje pomyłki*. Po jednym ruchu.', 'Bez procentów, bez litości. *Jeden ruch i dalej.*',
+        'Dziesięć pytań, *zero monet*. Za to ile chwały.', 'Karty ustawiam *osobiście*. Pod twoje błędy.',
+        '{name}, powtórka! *Jeden ruch* i następna.', 'Mam tu listę, {name}. *Skreślamy po kolei.*',
+      ],
+      traps: [
+        'Twoja lista jest *pusta*, więc biorę cudze błędy.', 'Nie ma czego poprawiać? *To weźmy pułapki.*', 'Same podchwytliwe. *Wpada w nie każdy.*',
+        '{name}, twoja lista jest pusta. *Biorę trudne.*',
+      ],
+      good: [
+        'Tak jest.', 'Jak z *tabelki*.', 'Zgadza się.', 'Otóż to.', 'Bez wahania. *Brawo.*', 'O to chodziło.', 'Krupier *notuje*.', 'Siadło.', 'Elegancko.', 'Następna!',
+        'Pięknie.', 'I gitara.', 'Kot *kiwa głową*.', 'Ktoś tu *myśli*.', 'Dobra, *trudniejsza*.', 'Za łatwe?', 'Matma *klaszcze*.',
+        '{name}, tak trzymać.', 'Brawo, {name}.', '{name}, *czysto*.',
+      ],
+      perfect: [
+        '*Dziesięć na dziesięć!* Krupier prosi o korepetycje.', 'Komplet! *Nie mam czego poprawiać.*', '*Bez pudła.* Zaczynam się bać o posadę.',
+        '{name}, *dziesięć na dziesięć!* Skąd to się wzięło?',
+      ],
+      clear: [
+        'Lista *wyczyszczona*. Teczka chudnie w oczach.', 'Pomyłki *skreślone*. Wszystkie.',
+        '{name}, lista pusta. *Można wracać do stołu.*',
+      ],
+      fine: [
+        '{n} na 10. *Prawie jak ja.*', 'Dobrze! Reszta *wróci w następnej powtórce*.', '{n} trafionych. Kasyno *już się krzywi*.',
+        '{name}, *{n} na 10*. Jest postęp.',
+      ],
+      poor: [
+        '{n} na 10. *Po to jest powtórka.*', 'Spokojnie, tabelka *nie ucieknie*. Jeszcze raz?', 'Pomyłki są tu *za darmo*. Korzystaj.',
+        '{name}, lepiej *tutaj* niż za monety.',
       ],
     },
     lesson: {
@@ -1011,6 +1047,10 @@ export const pl = {
     rich: ['GRUBA RYBA', '{n} monet w portfelu. Krupier się kłania.'],
     collector: ['CAŁA SZAFA', 'Wykupiony cały sklepik. Bolec poleciał na urlop.'],
     cellar: ['SKARBIEC', 'Są drzwi, których nie ma. Nikomu ani słowa.'],
+  },
+  drill: {
+    title: 'POWTÓRKA', openLabel: 'Powtórka: dziesięć sytuacji z twoich pomyłek', count: 'dziesięć sytuacji', one: 'w każdej jeden ruch', fixed: 'karty są tu ustawione',
+    start: 'START', yes: 'DOBRZE', again: 'JESZCZE RAZ', folder: 'DO TECZKI', table: 'DO STOŁU', exitLabel: 'Zakończ powtórkę',
   },
   sheet: {
     title: 'ŚCIĄGA', openLabel: 'Ściąga: co kiedy zagrać', closeLabel: 'Schowaj ściągę i wróć do gry', back: 'WRACAM DO GRY',

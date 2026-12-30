@@ -2,11 +2,24 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
-## Wersja 1.6 (jeszcze niewysłana)
+## 2026-12-30, wersja 1.6
 
+- **Powtórka to jeden ruch na sytuację, bez dogrywania ręki.** Dziesięć pytań trwa około minuty, więc mieści się w kolejce, a dobry
+  ruch nigdy nie kończy się napisem „KASYNO GÓRĄ", który uczyłby czegoś odwrotnego.
+- **Karty w Powtórce są ustawione i stół mówi to wprost.** Dlatego nie ma w niej monet, statystyk ani odznak, a zwykłe rozdania
+  zostają losowe. Zmienia się tylko lista „Do poćwiczenia".
+- **Najgorsze pole wraca do skutku, zanim przyjdzie kolej na następne.** Gdy każde szło po razie, przy długiej liście po wyniku 9/10
+  nic z niej nie znikało. Gdy lista jest pusta albo krótka, resztę dopełniają pułapki, w które wpada prawie każdy.
+- **Po pomyłce dalej puszcza tylko dobry ruch.** Bolec tłumaczy, szanse leżą na stole, a ręka sama zapamiętuje, gdzie kliknąć.
+- **Przycisk w Szkółce jest tylko przed pierwszym rozdaniem i tylko wtedy, gdy jest co powtarzać.** Potem ROZDAJ ma całe miejsce dla
+  siebie. W teczce Powtórka czeka zawsze.
 - **Przycinanie w teczce.** Zgłosił je tester, bez urządzenia. Kółko przestawiało papier skokami po 40 px i nie działało z kursorem
   nad odznaką, a pod palcem przeglądarka co klatkę przestawiała około 28 niewidocznych przycisków. Teraz papier dojeżdża do celu,
   a przyciski czekają, aż stanie. Zmierzone w Chrome ze spowolnionym procesorem, nie na prawdziwym telefonie.
+- **Piątka dnia odłożona.** Autor chce kiedyś pójść w stronę udostępniania, ale nie teraz i niekoniecznie w tej postaci.
+- **Szkółka zostaje przy tych samych monetach.** Tester pytał o wyłączenie zarabiania albo osobną walutę. Podpowiedzi dają najwyżej
+  około 1% stawki na ręce, a drugą walutę trzeba by każdemu tłumaczyć. Autor też jest przeciw.
+
 - **Święta i pory roku to same ozdoby.** Bolec miał teksty na święta, a sala cały rok wyglądała tak samo. Nie doszedł żaden przycisk,
   żadna nagroda ani nic, co można przegapić, bo gra ma być przerwą, a nie kalendarzem obowiązków.
 - **Ozdoby wiszą dłużej niż samo święto**: od 20 grudnia do Trzech Króli i przez ostatni tydzień października. Kto zagląda raz

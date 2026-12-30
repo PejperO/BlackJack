@@ -166,10 +166,12 @@ export function menuQuip(seat, { first = false, date, random = Math.random } = {
   return { topic: `menu.${topic}`, mood: oneOf(['wink', 'happy', 'smug'], random) };
 }
 
-export function welcome(seat, { first = false, date, random = Math.random } = {}) {
+/** drills: przycisk z powtórką stoi obok ROZDAJ. */
+export function welcome(seat, { first = false, drills = false, date, random = Math.random } = {}) {
   const time = daytime(date);
   if (seat.playing) return { topic: 'welcome.resume', mood: 'wink' };
   if (first) return { topic: 'welcome.first', mood: 'wink' };
+  if (drills && random() < 0.4) return { topic: 'welcome.drill', mood: 'wink' };
   return { topic: time !== 'any' && random() < 0.5 ? `welcome.${time}` : 'welcome.any', mood: oneOf(['smug', 'wink', 'happy'], random) };
 }
 

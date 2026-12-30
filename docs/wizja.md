@@ -77,6 +77,8 @@ Bolec w dymkach:
 W każdej chwili można otworzyć **ściągę**, czyli tabelę strategii podstawowej „co kiedy". Wysuwa się nad stół, gra pod spodem
 ciemnieje i czeka, a po zamknięciu wraca się do tego samego miejsca.
 
+**Powtórka** zadaje dziesięć sytuacji, w których gracz najczęściej się myli, bo teczka już je zbiera. Jeden ruch na każdą.
+
 Uczy procentów na żywioł, w trakcie gry. Wyjście przyciskiem **Podsumuj**: szybka ocena, czy grało się dobrze, czy źle,
 i jak to wyszło matematycznie.
 

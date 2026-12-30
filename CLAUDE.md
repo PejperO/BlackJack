@@ -17,7 +17,7 @@ Szybki zabijacz czasu, przede wszystkim na telefon, docelowo pod `pejpero.com/Bl
 | `docs/styl.md` | paleta, siatka pikseli, wymiary, zasady rysowania |
 | `docs/architektura.md` | moduły, przepływ danych, jak coś dodać, jak wymusić układ kart |
 | `docs/rynek.md` | co mają podobne gry, co z tego bierzemy, a czego nie, pomysły na później |
-| `docs/piatka.md` | opis i szkic Piątki dnia, następnej większej rzeczy |
+| `docs/piatka.md` | opis i szkic Piątki dnia, pomysłu odłożonego na później |
 
 ## Baza wiedzy to pamięć projektu
 

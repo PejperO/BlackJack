@@ -59,11 +59,10 @@ pod gracza, serie z karą za opuszczony dzień.
 
 ## Na później
 
-- **Piątka dnia.** Pięć rozdań z talii ułożonej z daty, więc tego dnia każdy gra tymi samymi kartami, bez serwera. Szczegóły
+- **Piątka dnia.** Odłożona 2026-12-30: autor chce kiedyś pójść w stronę udostępniania, ale nie teraz i niekoniecznie tak. Pięć rozdań z talii ułożonej z daty, więc tego dnia każdy gra tymi samymi kartami, bez serwera. Szczegóły
   i sprawdzony szkic w `piatka.md`.
 - **Wynik do wysłania znajomym**, po Piątce dnia, bo dopiero wtedy jest co porównywać. Bez zdradzania kart, jak w Wordle: raz dziennie,
   to samo dla wszystkich i [wynik, który niczego nie psuje innym](https://www.gamedeveloper.com/marketing/josh-wardle-reflects-on-the-the-unconventional-road-to-wordle-s-success).
-- **Ręce z błędami częściej w Szkółce.** Trenażery to mają, ale u nas talia jest zawsze uczciwa. Musiałby to być osobny, jawny tryb.
 
 ## Listy przed wydaniem
 

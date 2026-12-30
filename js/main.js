@@ -10,6 +10,7 @@ import { STEPS, Trail } from './core/trail.js';
 import { Seat, TICKET_EVERY } from './game/seat.js';
 import { address, language, setLanguage } from './i18n/index.js';
 import { Cellar } from './scenes/cellar.js';
+import { Drill } from './scenes/drill.js';
 import { Folder } from './scenes/folder.js';
 import { Hello } from './scenes/hello.js';
 import { Lesson } from './scenes/lesson.js';
@@ -59,7 +60,7 @@ const game = {
   },
 };
 const SHUT = 0.36;
-const scenes = { splash: new Splash(game), hello: new Hello(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), summary: new Summary(game), folder: new Folder(game), shop: new Shop(game), cellar: new Cellar(game) };
+const scenes = { splash: new Splash(game), hello: new Hello(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), drill: new Drill(game), summary: new Summary(game), folder: new Folder(game), shop: new Shop(game), cellar: new Cellar(game) };
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
 function prepare(scene) {

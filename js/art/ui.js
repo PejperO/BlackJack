@@ -304,6 +304,19 @@ export function tag(text, { tone = 'neutral', note = '', ink = 'i2', column = fa
   });
 }
 
+/** Kolory paciorka: [obrączka, środek, błysk]. */
+const BEADS = { good: ['g2', 'g4', 'g5'], bad: ['r1', 'r3', 'r4'], even: ['n3', 'i1', 'i2'], now: ['g4', 'r4', 'r4'], empty: ['n3', 'n1', 'n1'] };
+/** Tyle od paciorka do paciorka. */
+export const BEAD = 9;
+
+/** Rząd paciorków 7 x 7, po jednym na każdy wynik. Ten, który teraz trwa (now), podskakuje. */
+export function beads(s, x, y, tones, time = 0) {
+  tones.forEach((tone, i) => {
+    const [edge, fill, shine] = BEADS[tone], left = x + i * BEAD, top = y - (tone === 'now' ? Math.round(Math.abs(Math.sin(time * 3.4)) * 1.6) : 0);
+    s.panel(left, top, 7, 7, 'n0', 2).panel(left + 1, top + 1, 5, 5, edge, 1).rect(left + 2, top + 2, 3, 3, fill).set(left + 2, top + 2, shine);
+  });
+}
+
 /** Dzieli tekst na wiersze słów; *gwiazdki* wyróżniają słowo albo kilka słów. */
 export function layoutSpeech(text, width) {
   const lines = [[]];

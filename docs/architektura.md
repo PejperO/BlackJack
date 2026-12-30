@@ -6,7 +6,7 @@
 | `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, odznaki, naklejka z imieniem, logo |
 | `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece, pogoda za oknem |
 | `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis |
-| `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), szafa z ozdobami (`wardrobe.js`), kalendarz świąt (`calendar.js`), zdrapki i głowa Bolca (`coach.js`) |
+| `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), szafa z ozdobami (`wardrobe.js`), kalendarz świąt (`calendar.js`), Powtórka (`drill.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
 | `js/scenes/` | kurtyna, recepcja (`hello.js`, pytanie o imię), menu, stół, samouczek, podsumowanie, teczka i sklepik, a nad stołem zdrapka, karta gościa i ściąga |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
@@ -25,8 +25,10 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - Scena ma `enter(options)`, `leave()`, `resize(screen)`, `update(dt)`, `draw(surface, ui)`, `tap(x, y)` i `busy`, a gdy trzeba, też
   `drag`, `drop`, `hover`, `wheel`, `rush` (dotknięcie w trakcie animacji), `covered` (czy coś leży na wierzchu) i `fold`
   (chowa to). Gdy `busy` jest fałszem, pętla zwalnia do 20 klatek.
-- Stół to `Felt` (sala, karty, efekty) i na nim `Table` (przebieg gry). `Lesson` dziedziczy po `Table` i podmienia tylko talię,
-  portfel oraz to, co mówi Bolec.
+- Stół to `Felt` (sala, karty, efekty) i na nim `Table` (przebieg gry). `Sandbox` (`sandbox.js`) to ten sam stół z portfelem na niby
+  i kartami układanymi z góry. Dziedziczą po nim samouczek (`Lesson`) i Powtórka (`Drill`), więc żadne z nich nie rusza zapisu.
+- Powtórka: `plan(owed)` z `game/drill.js` wybiera dziesięć pól ściągi, a `situation(field)` układa talię, z której wyjdzie to pole.
+  Jedyne, co zapisuje, to `ledger.owe(field, good)`, czyli listę do poćwiczenia.
 - Tam, gdzie na kwotę jest mało miejsca, pisze ją `brief` (`game/coach.js`), a gdzie indziej `money`.
 - Zdrapka (`scratch.js`), karta stałego gościa (`visit.js`) i ściąga (`sheet.js`) to nakładki należące do stołu. Dopóki leżą, stół
   rysuje się bez przycisków, a pod otwartą ściągą nie płynie nawet jego zegar. Dwie pierwsze dziedziczą po `Slip` (`slip.js`) i leżą

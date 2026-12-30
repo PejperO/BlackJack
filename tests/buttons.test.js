@@ -1,7 +1,9 @@
 /* Przyciski na wszystkich ekranach: nie wystają, nie nachodzą na siebie i da się w nie trafić palcem. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { gameDay } from '../js/game/ledger.js';
 import { Cellar } from '../js/scenes/cellar.js';
+import { Drill } from '../js/scenes/drill.js';
 import { Folder } from '../js/scenes/folder.js';
 import { Hello } from '../js/scenes/hello.js';
 import { Lesson } from '../js/scenes/lesson.js';
@@ -89,6 +91,20 @@ for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
       lesson.press('next');
       await lesson.run(1.5);
       check(lesson, `${name}, wystawa kart`);
+
+      const school = await sit([], { device, school: true, ledger: { visit: gameDay(), decisions: 9, owed: { 73: 3 } } });
+      check(school, `${name}, stawka i powtórka`);
+      assert.ok(school.can('drill'));
+      school.open(Drill);
+      await school.run(1);
+      check(school, `${name}, powtórka`);
+      school.press('start');
+      await school.until(({ phase }) => phase === 'play');
+      const { moves } = school.scene.seat.advice;
+      school.press(Object.keys(moves).sort((a, b) => moves[a].ev - moves[b].ev)[0]);
+      check(school, `${name}, powtórka po pomyłce`);
+      school.scene.finish();
+      check(school, `${name}, wynik powtórki`);
 
       table.open(Summary);
       await table.run(3.5);

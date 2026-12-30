@@ -2,14 +2,20 @@
 
 Ostatnia aktualizacja: 2026-12-30
 
-**Wersja 1.5.2 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
+**Wersja 1.6.0 działa pod `pejpero.com/BlackJack`, w skrócie `pejpero.com/bj`.** Uwagi autora i pierwszych testerów są wprowadzone.
 GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia do grających: najpierw testy, potem push.
 
 ## Następny krok
 
-1. Uwagi testerów. Przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie. Zmiany dopisuj do `CHANGELOG.md`, a numer
+1. Punkty z uwag testera czekają na wybór autora i nic z nich nie robimy bez jego zgody:
+   - małe „i" przy „cena błędów" i „pech" w podsumowaniu; stuknięcie już dziś przywołuje Bolca z wyjaśnieniem, ale nic tego nie zdradza,
+   - zdanie o 500 monetach pod odznakami zlewa się z opisem klikniętej odznaki,
+   - numer przy każdej ręce w historii, bo w jednej minucie mieści się kilka rąk,
+   - monotonia po dłuższym graniu: bez nowych trybów, najwyżej rzadkie małe scenki przy stole.
+2. Zapytać testera, czy teczka przycinała się na telefonie, czy na komputerze, i czy po 1.6 jest lepiej.
+3. Kolejne uwagi: przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie. Zmiany dopisuj do `CHANGELOG.md`, a numer
    podnoś w `js/core/version.js`.
-2. Następna większa rzecz, jeśli autor zechce: Piątka dnia i wynik do wysłania znajomym. Opis i szkic w `piatka.md`.
+4. Kiedyś: udostępnianie wyniku znajomym. Piątka dnia (`piatka.md`) to jeden z pomysłów, odłożony przez autora.
 
 ## Zrobione
 
@@ -23,6 +29,8 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - [x] ekonomia: portfel rośnie przy każdej stawce i tym szybciej, im więcej odznak, a karty zostają uczciwe (`tools/economy.mjs`)
 - [x] karta stałego gościa: bonus przy pierwszym siadaniu każdego dnia, bez kary za przerwę; dzień zaczyna się o 5 rano
 - [x] ściąga ze strategią podstawową w Szkółce, otwierana w każdej chwili
+- [x] Powtórka: dziesięć sytuacji z listy „Do poćwiczenia", jeden ruch na każdą
+- [x] święta i pory roku: pogoda za oknem w menu, ozdoby na świecach, kotce i logo
 - [x] podsumowanie z oceną, wykresem i przeglądem rąk
 - [x] sklepik Bolca: sukna, rewersy, futra kotki i stroje za monety, przymierzane na prawdziwym stole
 - [x] teczka gracza: imię, bilans od pierwszej ręki, cztery pełne rzędy odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
