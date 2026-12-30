@@ -3,6 +3,12 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.7.1 (30 December 2026)
+
+### Fixed
+
+- Tapping the small "i" in the summary explains the number first. The jokes come after that.
+
 ## 1.7.0 (30 December 2026)
 
 ### New

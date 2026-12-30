@@ -986,14 +986,16 @@ export const en = {
       ],
       explain: {
         cost: [
-          '*Mistakes cost* that much on average.', 'Every bad move has a price. *Here\'s the bill.*', '{name}, that\'s *what mistakes cost*. Less is better.',
+          'That\'s what bad moves cost you *on average*.', '{name}, bad moves cost you that much *on average*.',
+          'Every bad move has a price. *Here\'s the bill.*', '{name}, that\'s *what mistakes cost*. Less is better.',
         ],
         luck: [
-          '*Luck* is the rest. That\'s the cards, not you.', 'You can\'t *train* this part. It\'s just cards.',
+          'The rest of the result is *luck*. The cards, not you.', '{name}, the rest is *luck*. The cards, not you.',
+          'You can\'t *train* this part. It\'s just cards.',
           '{name}, *nobody controls that*. Not even the cat.',
         ],
         rest: [
-          'Play without mistakes and you *break even* here.', 'The move counts, *not the result*. Cards don\'t listen.', 'Tap a number *and I\'ll explain it*.',
+          'Play without mistakes and you *break even* here.', 'The move counts, *not the result*. Cards don\'t listen.', 'Tap the blue *i* and I\'ll explain.',
           '{name}, *watch the moves*, not the result.',
         ],
       },

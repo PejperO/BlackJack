@@ -22,7 +22,7 @@ export class Summary extends Papers {
   get head() { return HEAD; }
 
   enter({ school = false } = {}) {
-    Object.assign(this, { school, session: this.game.seat.session, only: false, rows: 0 });
+    Object.assign(this, { school, session: this.game.seat.session, only: false, rows: 0, told: new Set() });
     audio.scene('summary');
     this.lay();
     this.clock.wait(500).then(() => this.reveal());
@@ -88,7 +88,13 @@ export class Summary extends Papers {
     return s;
   }
 
-  explain(topic) { this.joker.enter(); this.joker.quip({ topic: `summary.explain.${topic || 'rest'}`, mood: 'smug' }); }
+  /** Mówi, co znaczy stuknięta liczba. Za pierwszym razem ma paść wyjaśnienie, a dopiero potem żarty. */
+  explain(what) {
+    const topic = what || 'rest';
+    this.joker.enter();
+    this.joker.quip({ topic: `summary.explain.${topic}`, mood: 'smug', first: ASKED.includes(topic) && !this.told.has(topic) });
+    this.told.add(topic);
+  }
 
   /** Wysokość wiersza ze znaczkiem „i”. Na ekranach z drobnym pikselem jest wyższy, żeby palec w niego trafił. */
   get tall() { return Math.max(13, Math.ceil(26 / this.screen.unit)); }

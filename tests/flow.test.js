@@ -278,7 +278,8 @@ test('Bolec w podsumowaniu schodzi z listy, a stuknięta liczba przywołuje go z
     assert.ok(!(joker.here && scene.covers), `${note}: Bolec siedzi na liście`);
     for (const [what, topic] of [['cost', 'cost'], ['luck', 'luck'], [28, 'rest'], [120, 'rest']]) {
       if (what === topic) stage.press(what); else poke(what);
-      assert.ok(joker.here && find(`say.summary.explain.${topic}`).includes(joker.text), `${note}: ${topic}`);
+      const lines = find(`say.summary.explain.${topic}`);
+      assert.ok(joker.here && (what === topic ? joker.text === lines[0] : lines.includes(joker.text)), `${note}: ${topic}: ${joker.text}`);
     }
     scene.wheel(500);
     assert.ok(!joker.here, `${note}: kto przewija, ten chce czytać`);

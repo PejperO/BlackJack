@@ -971,13 +971,18 @@ export const pl = {
         'Krupier prosi, *żeby nic nie zmieniać*. To zły znak.',
         '{name}, *Szkółka*. Dziś. Bez dyskusji.',
       ],
+      // pierwsza bez imienia i pierwsza z imieniem mówią, co ta liczba znaczy, bo od nich Bolec zaczyna
       explain: {
         cost: [
-          '*Cena błędów:* tyle średnio kosztują złe ruchy.', 'Każdy zły ruch ma cenę. *Tu jest rachunek.*', '{name}, to *cena błędów*. Im mniej, tym lepiej.',
+          '*Cena błędów:* tyle średnio kosztują złe ruchy.', '{name}, tyle *średnio* kosztowały cię złe ruchy.',
+          'Każdy zły ruch ma cenę. *Tu jest rachunek.*', '{name}, to *cena błędów*. Im mniej, tym lepiej.',
         ],
-        luck: ['*Szczęście* i pech to reszta. Karty, nie ty.', 'Tego się *nie wyćwiczy*. To tylko karty.', '{name}, na to *nikt nie ma wpływu*. Nawet kot.'],
+        luck: [
+          'Reszta wyniku to *szczęście albo pech*. Karty, nie ty.', '{name}, reszta wyniku to *karty, nie ty*.', 'Tego się *nie wyćwiczy*. To tylko karty.',
+          '{name}, na to *nikt nie ma wpływu*. Nawet kot.',
+        ],
         rest: [
-          'Przy grze bez błędów wychodzi się tu *na zero*.', 'Liczy się ruch, *nie wynik*. Karty nie słuchają.', 'Stuknij w liczbę, *to ją wyjaśnię*.',
+          'Przy grze bez błędów wychodzi się tu *na zero*.', 'Liczy się ruch, *nie wynik*. Karty nie słuchają.', 'Stuknij w niebieskie *i*, to wyjaśnię.',
           '{name}, *patrz na ruchy*, nie na wynik.',
         ],
       },
