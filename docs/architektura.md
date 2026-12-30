@@ -24,7 +24,7 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 
 - Scena ma `enter(options)`, `leave()`, `resize(screen)`, `update(dt)`, `draw(surface, ui)`, `tap(x, y)` i `busy`, a gdy trzeba, też
   `drag`, `drop`, `hover`, `wheel`, `rush` (dotknięcie w trakcie animacji), `covered` (czy coś leży na wierzchu) i `fold`
-  (chowa to). Gdy `busy` jest fałszem, pętla zwalnia do 20 klatek.
+  (chowa to). Gdy `busy` jest fałszem, pętla rysuje około 60 klatek, a po 30 s bez dotknięcia 20.
 - Stół to `Felt` (sala, karty, efekty) i na nim `Table` (przebieg gry). `Sandbox` (`sandbox.js`) to ten sam stół z portfelem na niby
   i kartami układanymi z góry. Dziedziczą po nim samouczek (`Lesson`) i Powtórka (`Drill`), więc żadne z nich nie rusza zapisu.
 - Powtórka: `plan(owed)` z `game/drill.js` wybiera dziesięć pól ściągi, a `situation(field)` układa talię, z której wyjdzie to pole.
@@ -63,7 +63,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - `Screen` (`core/screen.js`) mierzy miejsce, wybiera układ i rozmiar piksela (`grid`) i przelicza dotknięcia na siatkę gry (`point`).
   Na telefonie leżącym na boku obraca całe `#game` z powrotem do pionu (`turn`: 0, 90 albo 270) razem z wcięciami, więc sceny o niczym
   nie wiedzą. Kto szuka miejsca na ekranie sam, tak jak `pixel` w `check.mjs`, musi ten obrót uwzględnić.
-- Pętla rysuje najwyżej co 10 ms, więc ekran 120 Hz dostaje 60 klatek, a bateria starcza na dłużej.
+- Gdy coś się rusza, pętla rysuje każdą klatkę ekranu, także na 120 Hz. Bolec zmienia pozę najwyżej 30 razy na sekundę
+  i tylko wtedy, gdy jest inna niż poprzednia, bo jego rysowanie jest najdroższe w całej grze.
 - Na każdy krok do menu (ściąga, stół, podsumowanie) leży w historii przeglądarki jeden wpis, więc Wstecz cofa o krok, zamiast
   zamykać grę: woła `fold()` sceny, a gdy nie było czego schować, `exit()`. Wpisów pilnuje `core/trail.js`. Dokłada je tylko
   zaraz po dotknięciu i od razu na całą drogę, bo te dodane bez udziału gracza przeglądarki przy Wstecz pomijają.

@@ -3,6 +3,14 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.7.0 (not released yet)
+
+### Changed
+
+- Smoother motion. The game now uses every frame a fast screen has to offer instead of stopping at 60, no longer skips frames
+  unevenly on 100 Hz monitors, and Bolec and the weather behind the window move twice to three times as often as before. Left
+  alone for half a minute, it still slows down to save the battery.
+
 ## 1.6.0 (30 December 2026)
 
 ### New

@@ -60,6 +60,8 @@ const game = {
   },
 };
 const SHUT = 0.36;
+/** Po tylu ms bez dotknięcia gra zwalnia. */
+const ALONE = 30000;
 const scenes = { splash: new Splash(game), hello: new Hello(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), drill: new Drill(game), summary: new Summary(game), folder: new Folder(game), shop: new Shop(game), cellar: new Cellar(game) };
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
@@ -144,11 +146,10 @@ function tick(now) {
     back = false;
     if (!current.fold?.()) current.exit?.();
   }
-  // na baterii oszczędza podwójnie: ekran 120 Hz dostaje co drugą klatkę, a gdy nic się nie dzieje,
-  // wystarczy 20 na świece i oddech kota
-  // Przewijany papier dostaje każdą, bo pod palcem widać różnicę.
-  const rest = now - last, idle = !current.busy && !game.change && !game.quake && now - touched > 900;
-  if (rest < (idle ? 48 : current.moving ? 4 : 10)) return;
+  // Gdy coś się rusza, gra bierze każdą klatkę, jaką daje ekran. Dawny próg 10 ms na monitorze 100 Hz gubił co szóstą, i to nierówno.
+  // W spokojnej chwili starcza około 60, a grze zostawionej samej sobie 20 na świece i oddech kotki, żeby oszczędzać baterię.
+  const rest = now - last, away = now - touched, live = current.busy || game.change || game.quake || away < 900;
+  if (rest < (live ? 3 : away < ALONE ? 11.5 : 48)) return;
   const dt = Math.min(0.05, rest / 1000), s = screen.surface;
   last = now;
   game.time += dt;

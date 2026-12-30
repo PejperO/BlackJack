@@ -7,12 +7,14 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 
 ## Następny krok
 
-1. Punkty z uwag testera czekają na wybór autora i nic z nich nie robimy bez jego zgody:
-   - małe „i" przy „cena błędów" i „pech" w podsumowaniu; stuknięcie już dziś przywołuje Bolca z wyjaśnieniem, ale nic tego nie zdradza,
-   - zdanie o 500 monetach pod odznakami zlewa się z opisem klikniętej odznaki,
-   - numer przy każdej ręce w historii, bo w jednej minucie mieści się kilka rąk,
-   - monotonia po dłuższym graniu: bez nowych trybów, najwyżej rzadkie małe scenki przy stole.
-2. Zapytać testera, czy teczka przycinała się na telefonie, czy na komputerze, i czy po 1.6 jest lepiej.
+1. Wersja 1.7 powstaje na lokalnej gałęzi `next`, niewypchniętej. Zrobiona jest płynność. Przed wydaniem zmierzyć jeszcze, ile
+   procesora zjada spokojny stół przy 60 klatkach, i obejrzeć Bolca w ruchu.
+2. Autor wybrał z uwag testera te cztery punkty i wszystkie trzeba dodać:
+   - małe „i" w kółku przy „cena błędów" i „pech" w podsumowaniu (`drawHead` w `summary.js`; stuknięcie już woła `explain`),
+   - odsunąć zdanie o 500 monetach pod odznakami od opisu klikniętej odznaki (`folder.js`),
+   - numer przy każdej ręce w historii (`entry` w `summary.js`), bo w jednej minucie mieści się kilka rąk,
+   - rzadkie małe scenki przy stole, np. z kotką: krótkie, bez zasłaniania kart i przycisków, bez czekania na nie.
+   Szkółka zostaje przy tych samych monetach. Potem testy, wydanie 1.7.0, żywa strona i opis w portfolio.
 3. Kolejne uwagi: przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie. Zmiany dopisuj do `CHANGELOG.md`, a numer
    podnoś w `js/core/version.js`.
 4. Kiedyś: udostępnianie wyniku znajomym. Piątka dnia (`piatka.md`) to jeden z pomysłów, odłożony przez autora.
