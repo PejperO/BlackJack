@@ -276,8 +276,8 @@ test('Bolec w podsumowaniu schodzi z listy, a stuknięta liczba przywołuje go z
     await stage.run(12);
     assert.ok(!joker.speech, `${note}: przeczytany dymek znika`);
     assert.ok(!(joker.here && scene.covers), `${note}: Bolec siedzi na liście`);
-    for (const [row, topic] of [[62, 'cost'], [75, 'luck'], [28, 'rest'], [120, 'rest']]) {
-      poke(row);
+    for (const [what, topic] of [['cost', 'cost'], ['luck', 'luck'], [28, 'rest'], [120, 'rest']]) {
+      if (what === topic) stage.press(what); else poke(what);
       assert.ok(joker.here && find(`say.summary.explain.${topic}`).includes(joker.text), `${note}: ${topic}`);
     }
     scene.wheel(500);
@@ -287,6 +287,17 @@ test('Bolec w podsumowaniu schodzi z listy, a stuknięta liczba przywołuje go z
     scene.drop();
     assert.ok(!joker.here, `${note}: przesunięcie to nie stuknięcie`);
   }
+});
+
+test('ręka w historii ma swój numer, także wśród samych błędów i gdy najstarsze już wypadły z zapisu', () => {
+  const stage = new Stage(DEVICES[3], { balance: 5000 }), { seat } = stage.game, plays = 130, wrong = [20, 100, 129];
+  for (let i = 1; i <= plays; i++) { seat.deal(stackedDeck('10♠ 9♥ 2♦ 7♦ 9♣')); seat.act(wrong.includes(i) ? 'stand' : 'hit'); if (seat.playing) seat.act('stand'); }
+  stage.start(SCENES, 'summary', {});
+  const numbers = () => { stage.draw(); stage.scene.write(); return stage.written.filter((text) => /^#\d+$/.test(text)).map((text) => Number(text.slice(1))).sort((a, b) => b - a); };
+  const all = numbers();
+  assert.deepEqual([all[0], all.at(-1), all.length], [plays, plays - seat.session.hands.length + 1, seat.session.hands.length]);
+  stage.scene.only = true;
+  assert.deepEqual(numbers(), wrong.toReversed());
 });
 
 test('podsumowanie po jednej ręce i bez żadnych ruchów też działa', async () => {

@@ -13,6 +13,10 @@ fetches a new version in the background and switches to it on the way back to th
 
 ### Changed
 
+- Every hand in the summary has its number, so it is easy to find again in a long list. It keeps the number when only the
+  mistakes are shown.
+- The cost of mistakes and the luck in the summary have a small "i" next to them. Tapping them has always made Bolec explain,
+  only nothing gave it away.
 - A scratch card you are saving no longer hides the way to the next one. The small counter stays right under it and lights up
   after every hand.
 - Smoother motion. The game now uses every frame a fast screen has to offer instead of stopping at 60, no longer skips frames

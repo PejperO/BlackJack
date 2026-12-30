@@ -7,6 +7,11 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 - **Wrażenie 30 klatek nie brało się z wydajności.** W ruchu gra rysuje 60 klatek, a na sześć razy wolniejszym procesorze 59. Celowo
   zwalniała do 20, gdy nic się nie działo, a Bolec ruszał się 15 razy na sekundę, jak w kreskówce. Razem dawało to nierówny ruch.
   Do tego na ekranie 120 Hz rysowała co drugą klatkę, a na 100 Hz gubiła co szóstą. Oszczędzanie zostaje, ale dopiero po 30 s ciszy.
+- **Ręka w historii ma numer, a nie godzinę.** Tester gubił się w długiej liście i sam zauważył, że godzina nie pomoże, bo w minucie
+  mieści się kilka rozdań. Numer stoi nad wynikiem, więc karty mają tyle samo miejsca co wcześniej, i zostaje ten sam po przełączeniu
+  na same błędy.
+- **„i” w kółku znaczy w grze jedno: stuknij, a Bolec wyjaśni.** Jest przy cenie błędów, przy pechu i przy karcie gościa. Wyjaśnienia
+  już były, tylko nic ich nie zdradzało. Cały wiersz jest przyciskiem, bo w sam znaczek palec by nie trafił.
 - **Karta gościa leży też w teczce, zaraz pod liczbami.** Autor nie pamiętał, czy odebrał dzisiejszą pieczątkę, a karta pokazuje się
   przy stole tylko raz dziennie. Teczka to miejsce na wszystko, co jest „o mnie”, a pierwszą część widać po otwarciu na każdym
   telefonie, bez przewijania. Tu się ją tylko ogląda: pieczątkę przybija się dalej przy stole, żeby nie było dwóch miejsc na to samo.
