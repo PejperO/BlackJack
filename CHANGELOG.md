@@ -12,6 +12,11 @@ fetches a new version in the background and switches to it on the way back to th
   a hat, on New Year's Eve there are fireworks over the town, and in the last week of October something grins next to the
   word JACK. Bolec has noticed too.
 
+### Fixed
+
+- Your file and the summary scroll smoothly. With a mouse wheel the paper used to jump 40 pixels at a time, and it did not move
+  at all while the pointer was over a badge. Under a finger the browser now has about a third less to do.
+
 ## 1.5.2 (30 December 2026)
 
 ### Fixed

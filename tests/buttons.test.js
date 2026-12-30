@@ -93,13 +93,13 @@ for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
       table.open(Summary);
       await table.run(3.5);
       check(table, `${name}, podsumowanie`);
-      table.scene.wheel(300);
+      await table.wheel(300);
       check(table, `${name}, podsumowanie przewinięte`);
 
       table.open(Folder);
       await table.run(3.5);
       check(table, `${name}, teczka`);
-      for (let at = 0; at < table.scene.limit; at += 90) { table.scene.wheel(90 / 0.4); check(table, `${name}, teczka przewinięta o ${at + 90}`); }
+      for (let at = 0; at < table.scene.limit; at += 90) { await table.wheel(90 / 0.4); check(table, `${name}, teczka przewinięta o ${at + 90}`); }
       assert.ok(table.can('reset'), `${name}: do końca teczki da się dojechać`);
     }
   });

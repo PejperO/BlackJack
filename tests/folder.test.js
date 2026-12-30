@@ -186,7 +186,7 @@ test('teczka od pustej do pełnej, w obu językach i w obu układach', async () 
       await stage.run(2, { draw: 10 });
       assert.ok(find('say.folder.fresh').includes(stage.scene.joker.text), 'nowe odznaki');
       assert.deepEqual(at.ledger.unseen, [], 'obejrzane');
-      for (let i = 0; i < 15; i++) { stage.scene.wheel(200); stage.draw(); }
+      for (let i = 0; i < 15; i++) { await stage.wheel(200); stage.draw(); }
       assert.equal(stage.scene.scroll, stage.scene.limit);
     }
   }
@@ -198,7 +198,7 @@ test('od zera zaczyna dopiero drugie stuknięcie, a język zostaje', async () =>
   const { seat: at } = stage.game;
   hand(at, '10♠ 7♥ 10♥ 10♦', 'stand');
   await stage.run(2);
-  stage.scene.wheel(5000);
+  await stage.wheel(5000);
   stage.press('reset');
   assert.equal(at.balance, 1050, 'pierwsze tylko pyta');
   stage.press('reset');
@@ -211,7 +211,7 @@ test('od zera zaczyna dopiero drugie stuknięcie, a język zostaje', async () =>
   stage.game.go('folder');
   hand(at, '10♠ 7♥ 10♥ 10♦', 'stand');
   await stage.run(2);
-  stage.scene.wheel(5000);
+  await stage.wheel(5000);
   stage.press('reset');
   await stage.run(7);
   stage.press('reset');

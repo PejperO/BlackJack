@@ -4,6 +4,9 @@ Najnowsze na górze. Każdy wpis: co i dlaczego.
 
 ## Wersja 1.6 (jeszcze niewysłana)
 
+- **Przycinanie w teczce.** Zgłosił je tester, bez urządzenia. Kółko przestawiało papier skokami po 40 px i nie działało z kursorem
+  nad odznaką, a pod palcem przeglądarka co klatkę przestawiała około 28 niewidocznych przycisków. Teraz papier dojeżdża do celu,
+  a przyciski czekają, aż stanie. Zmierzone w Chrome ze spowolnionym procesorem, nie na prawdziwym telefonie.
 - **Święta i pory roku to same ozdoby.** Bolec miał teksty na święta, a sala cały rok wyglądała tak samo. Nie doszedł żaden przycisk,
   żadna nagroda ani nic, co można przegapić, bo gra ma być przerwą, a nie kalendarzem obowiązków.
 - **Ozdoby wiszą dłużej niż samo święto**: od 20 grudnia do Trzech Króli i przez ostatni tydzień października. Kto zagląda raz

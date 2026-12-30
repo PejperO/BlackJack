@@ -32,11 +32,16 @@ export class Hotspots {
     });
   }
 
-  begin() { for (const spot of this.spots.values()) spot.used = false; }
+  /**
+   * gliding: papier na ekranie właśnie jedzie. Dotknięcie i tak tylko go wtedy zatrzyma, więc przyciski, które na nim leżą, czekają tam,
+   * gdzie były. Przestawianie ich w każdej klatce zabierało przeglądarce blisko jedną trzecią całej pracy.
+   */
+  begin(gliding = false) { this.gliding = gliding; for (const spot of this.spots.values()) spot.used = false; }
 
   /** href zamienia przycisk w odnośnik do innej strony. slide: leży na papierze, który można złapać i przesunąć także za ten przycisk. */
   button(id, [x, y, w, h], label, action, { off = false, keys = [], href = '', slide = false } = {}) {
     let spot = this.spots.get(id);
+    if (slide && this.gliding) return spot && !off ? { hot: spot.hot, down: spot.down } : { hot: false, down: false };
     if (!spot) {
       spot = { el: this.create(href), down: false, hot: false, flash: 0, box: '', slide };
       this.listen(spot);
@@ -107,7 +112,7 @@ export class Hotspots {
   end() {
     let lost = false;
     for (const [id, spot] of this.spots) {
-      if (spot.used || (spot.slide && spot.down)) continue; // usunięty spod palca przestałby prowadzić papier
+      if (spot.used || (spot.slide && (spot.down || this.gliding))) continue; // usunięty spod palca przestałby prowadzić papier
       lost ||= spot.el === document.activeElement;
       spot.el.remove();
       this.spots.delete(id);

@@ -145,8 +145,9 @@ function tick(now) {
   }
   // na baterii oszczędza podwójnie: ekran 120 Hz dostaje co drugą klatkę, a gdy nic się nie dzieje,
   // wystarczy 20 na świece i oddech kota
+  // Przewijany papier dostaje każdą, bo pod palcem widać różnicę.
   const rest = now - last, idle = !current.busy && !game.change && !game.quake && now - touched > 900;
-  if (rest < (idle ? 48 : 10)) return;
+  if (rest < (idle ? 48 : current.moving ? 4 : 10)) return;
   const dt = Math.min(0.05, rest / 1000), s = screen.surface;
   last = now;
   game.time += dt;
@@ -156,7 +157,7 @@ function tick(now) {
   prepare(current);
   ui.enabled = !game.change;
   current.update(dt);
-  ui.begin();
+  ui.begin(Boolean(current.moving));
   current.draw(s, ui);
   ui.end();
   if (closed) game.drape(s, closed);
@@ -200,7 +201,8 @@ addEventListener('pointermove', (event) => {
   else if (event.pointerType === 'mouse') current.hover?.(...screen.point(event));
 });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; current.drop?.(); });
-canvas.addEventListener('wheel', (event) => { touched = performance.now(); current.wheel?.(event.deltaY); }, { passive: true });
+// na całym oknie, bo nad odznaką i każdym innym przyciskiem kółko kręci się na nim, a nie na płótnie
+addEventListener('wheel', ({ deltaY, ctrlKey }) => { if (!ctrlKey && !game.change) { touched = performance.now(); current.wheel?.(deltaY); } }, { passive: true });
 /** Klawisze do przewijania papierów. */
 const SCROLL = { ArrowDown: 100, ArrowUp: -100, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 };
 addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });

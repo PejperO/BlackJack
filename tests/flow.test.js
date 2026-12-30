@@ -241,19 +241,22 @@ test('podsumowanie: przewijanie, same błędy, powrót i brak wyjścia poza para
     assert.ok(scene.joker.text, 'Bolec podsumował');
     assert.ok(scene.limit > 100, 'jest co przewijać');
     scene.wheel(500);
+    await stage.run(0.05);
+    assert.ok(scene.scroll > 0 && scene.goal === 200, `papier jedzie do celu, a nie skacze: ${scene.scroll}`);
+    await stage.run(0.5);
     assert.ok(scene.scroll > 100);
     await stage.run(1.5, { draw: 10 });
     assert.ok(!scene.joker.here, 'Bolec schodzi z drogi');
-    for (const by of [1e5, -1e5]) scene.wheel(by);
+    for (const by of [1e5, -1e5]) await stage.wheel(by);
     assert.equal(scene.scroll, 0);
     scene.tap(60, 120);
     for (let y = 120; y > 40; y -= 8) scene.drag(60, y);
     scene.drop();
     assert.ok(scene.scroll >= 72, 'lista idzie za palcem');
     await stage.run(2);
-    scene.wheel(-1e5);
+    await stage.wheel(-1e5);
     const { limit } = scene;
-    for (let i = 0; !stage.can('only'); i++) { assert.ok(i < 99, `${device[0]}: nie widać przycisku z samymi błędami, przewinięte ${scene.scroll} z ${scene.limit}`); scene.wheel(40); }
+    for (let i = 0; !stage.can('only'); i++) { assert.ok(i < 99, `${device[0]}: nie widać przycisku z samymi błędami, przewinięte ${scene.scroll} z ${scene.limit}`); await stage.wheel(40); }
     stage.press('only');
     assert.ok(scene.only && scene.limit <= limit);
     stage.press('only');

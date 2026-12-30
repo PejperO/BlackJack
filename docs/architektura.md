@@ -34,7 +34,9 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - Monety spoza kart daje zawsze `Seat`: `scratch` i `claim` (zdrapki), `sign` (karta gościa), `premium` (odznaki), `gift` (cokolwiek).
   Portfel zapisuje się od razu, a stół dogania go w `earned()`: lecą monety i rośnie licznik.
 - Podsumowanie i teczka dziedziczą po `Papers` (`papers.js`): papier, przewijanie, Bolec w rogu i przyciski na dole. Papier maluje
-  się raz w `write()`, a to, co da się na nim nacisnąć, teczka trzyma w `spots`.
+  się raz w `write()`, a to, co da się na nim nacisnąć, teczka trzyma w `spots`. Kółko i strzałki ustawiają cel (`goal`), do którego
+  papier dojeżdża, więc w teście po `wheel` trzeba poczekać (`stage.wheel`). Gdy papier jedzie (`moving`), pętla rysuje każdą klatkę,
+  a przyciski, które na nim leżą, nie są przestawiane.
 - `Ledger` (teczka) ma własny wpis w zapisie i dostaje każde skończone rozdanie od `Seat`. Odznakę daje `earn(id)`: trafia do
   `news`, skąd ogłasza ją stół (`honour` w `table.js`), i do `unseen`, od którego świeci kropka w menu. `paid` mówi, za ile odznak
   kasyno już zapłaciło, więc premię dostaje się raz, także za odznaki zdobyte gdzie indziej niż przy stole.

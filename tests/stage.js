@@ -130,6 +130,9 @@ export class Stage {
   }
 
   can(id) { this.draw(); const spot = this.spots.get(id); return Boolean(spot) && !spot.off; }
+
+  /** Kręci kółkiem nad papierem i czeka, aż dojedzie. */
+  async wheel(by) { this.scene.wheel(by); await this.until(({ goal }) => goal === null); }
 }
 
 /* ---------- stół ---------- */
