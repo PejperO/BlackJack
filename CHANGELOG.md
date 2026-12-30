@@ -7,6 +7,8 @@ fetches a new version in the background and switches to it on the way back to th
 
 ### Changed
 
+- A scratch card you are saving no longer hides the way to the next one. The small counter stays right under it and lights up
+  after every hand.
 - Smoother motion. The game now uses every frame a fast screen has to offer instead of stopping at 60, no longer skips frames
   unevenly on 100 Hz monitors, and Bolec and the weather behind the window move twice to three times as often as before. Left
   alone for half a minute, it still slows down to save the battery.

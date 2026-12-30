@@ -7,7 +7,7 @@ import { CHIPS, COIN, change } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { award } from '../art/badges.js';
 import { pip } from '../art/suits.js';
-import { TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
+import { LOW, TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
 import { BEAD, beads, button, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring, ease } from '../core/anim.js';
@@ -36,6 +36,7 @@ export class Table extends Felt {
     this.phase = 'bet';
     this.shown = this.staked = 0;
     this.still = 0; // od ilu klatek na stole nic się nie dzieje
+    this.ticked = -Infinity;
     this.voice = '';
   }
 
@@ -341,6 +342,7 @@ export class Table extends Felt {
     this.keep = false;
     this.open('bet');
     this.asked = 0;
+    this.ticked = this.game.time; // licznik do zdrapki właśnie się przesunął
     await this.collect(round);
     this.reward();
   }
@@ -625,12 +627,19 @@ export class Table extends Felt {
     beads(s, Math.round(at.cx - (last.length * BEAD - 2) / 2), at.panelY - 14, last.map(({ net }) => (net > 0 ? 'good' : net < 0 ? 'bad' : 'even')));
   }
 
-  /** Dopóki nie ma zdrapki, w jej miejscu widać, za ile rozdań będzie. Stuknięcie tłumaczy, o co chodzi. */
+  /** Ile rozdań zostało do następnej zdrapki. */
+  get toGo() { return TICKET_EVERY - (this.seat.played % TICKET_EVERY); }
+
+  /**
+   * Za ile rozdań będzie następna zdrapka. Dopóki żadnej nie ma, licznik zajmuje jej miejsce, a stuknięcie tłumaczy, o co chodzi.
+   * Gdy jakaś już czeka, zostaje pod nią w niższej wersji, bo rozdania liczą się dalej także wtedy, gdy nikt nie drapie.
+   */
   drawSlot(s, ui) {
-    if (this.seat.tickets || this.phase !== 'bet') return;
-    const [x, y] = this.at.ticket, left = TICKET_EVERY - (this.seat.played % TICKET_EVERY);
-    const state = ui.button('ticket-wait', this.ticketBox, t('ticket.wait', { left }), () => this.explain(left), { keys: ['z'] });
-    s.blit(ticketSlot(t('ticket.in', { left }), this.progress, this.at.portrait), x - 1, y - (state.hot ? 1 : 0) + (state.down ? 1 : 0), { map: dye() });
+    if (this.phase !== 'bet') return;
+    const { toGo: left, seat: { tickets }, at: { portrait }, ticketAt: [x, y] } = this, low = tickets > 0;
+    const state = low ? {} : ui.button('ticket-wait', this.ticketBox, t('ticket.wait', { left }), () => this.explain(left), { keys: ['z'] });
+    const art = ticketSlot(t('ticket.in', { left }), this.progress, { felt: portrait, low, fresh: this.game.time - this.ticked < 0.9 });
+    s.blit(art, x - 1, y + (low ? TICKET_ICON.h - 1 : 0) - (state.hot ? 1 : 0) + (state.down ? 1 : 0), { map: dye() });
   }
 
   explain(left) {
@@ -638,12 +647,15 @@ export class Table extends Felt {
     this.explained = true;
   }
 
-  get ticketBox() { const [x, y] = this.at.ticket; return [x - 3, y - 4, TICKET_ICON.w + 6, TICKET_ICON.h + 8]; }
+  /** Zdrapka z licznikiem pod spodem w pionie podjeżdża w górę, bo niżej jest już czapka Bolca. */
+  get ticketAt() { const { portrait, ticket: [x, y] } = this.at; return [x, y - (portrait && this.seat.tickets ? LOW - 1 : 0)]; }
+
+  get ticketBox() { const [x, y] = this.ticketAt; return [x - 3, y - 4, TICKET_ICON.w + 6, TICKET_ICON.h + 8 + (this.seat.tickets ? LOW - 1 : 0)]; }
 
   drawTicket(s, ui) {
     if (!this.seat.tickets || this.phase !== 'bet') return;
-    const { tickets } = this.seat, [x, y] = this.at.ticket, [left, top, w, h] = this.ticketBox, stack = ticketStack(tickets), up = TICKET_ICON.h - stack.h;
-    const state = ui.button('ticket', [left, top, Math.max(w, Math.min(42, stack.w + 3)), h], `${t('ticket.title')}: ${tickets}`, () => { this.settleDown(); this.joker.hush(); this.scratch('bonus'); }, { keys: ['z'] });
+    const { tickets } = this.seat, [x, y] = this.ticketAt, [left, top, w, h] = this.ticketBox, stack = ticketStack(tickets), up = TICKET_ICON.h - stack.h;
+    const state = ui.button('ticket', [left, top, Math.max(w, Math.min(42, stack.w + 3)), h], `${t('ticket.title')}: ${tickets}. ${t('ticket.wait', { left: this.toGo })}`, () => { this.settleDown(); this.joker.hush(); this.scratch('bonus'); }, { keys: ['z'] });
     const time = this.game.time % 2.4, tilt = time < 0.5 ? Math.sin(time * 38) * 6 : 0, art = tilt ? stack.rotated(tilt) : stack;
     s.shadow(art, x + 1, y + up + 2).blit(art, x, y + up - (state.hot ? 2 : 0) + (state.down ? 1 : 0));
   }

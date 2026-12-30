@@ -7,6 +7,7 @@ import { Store } from '../js/core/store.js';
 import { ALL, gameDay } from '../js/game/ledger.js';
 import { PREMIUM, PRIZES, Seat } from '../js/game/seat.js';
 import { HELP } from '../js/game/ticket.js';
+import { C } from '../js/gfx/palette.js';
 import { fill, find } from '../js/i18n/index.js';
 import { Table } from '../js/scenes/table.js';
 import { DEVICES, WIDE } from './devices.js';
@@ -367,14 +368,14 @@ test('na stosie zdrapek widać ich liczbę, najwyżej 99+', async () => {
   for (const [tickets, alone] of [[1, true], [2], [99], [100], [5000]]) {
     const stage = await sit([], { tickets });
     stage.draw();
-    assert.ok(stage.spots.get('ticket').label.endsWith(`: ${tickets}`));
+    assert.ok(stage.spots.get('ticket').label.startsWith(`${find('ticket.title')}: ${tickets}.`));
     assert.equal(ticketStack(tickets) === TICKET_ICON, Boolean(alone));
   }
   assert.equal(ticketStack(100), ticketStack(5000));
   const { h } = ticketStack(100);
   for (const device of [...DEVICES, ...WIDE]) {
-    const { at } = (await sit([], { device })).scene;
-    assert.ok(at.ticket[1] + TICKET_ICON.h - h >= at.hud[1] + 21, `${device[0]}: stos nie chowa się pod licznikiem`);
+    const { at, ticketAt: [, y] } = (await sit([], { device, tickets: 100 })).scene;
+    assert.ok(y + TICKET_ICON.h - h >= (at.portrait ? at.stack[1] + 26 : at.hud[1] + 21), `${device[0]}: stos nie wchodzi na to, co leży wyżej`);
   }
 });
 
@@ -466,6 +467,19 @@ test('między rozdaniami widać, za ile będzie zdrapka, a Bolec tłumaczy po co
     assert.match(stage.spots.get('ticket-wait').label, /: 1$/);
     await play(stage, 'deal', 'stand');
     assert.ok(stage.can('ticket') && !stage.can('ticket-wait'), 'bilet zajmuje swoje miejsce');
+  }
+});
+
+test('rozdania do następnej zdrapki widać także wtedy, gdy jedna już czeka', async () => {
+  for (const device of [DEVICES[0], WIDE[0]]) {
+    const stage = await sit('10♠ 9♥ 10♦ 8♦', { played: 11, tickets: 1, device }), left = () => { stage.draw(); return stage.spots.get('ticket').label.match(/\d+$/)[0]; };
+    /** Długość złotego paska w liczniku pod zdrapką. */
+    const bar = () => { const { ticketAt: [x, y] } = stage.scene; let n = 0; while (stage.surface.get(x + 2 + n, y + TICKET_ICON.h - 1 + 10) === C.g3) n++; return n; };
+    assert.equal(left(), '10');
+    const before = bar();
+    await play(stage, 'deal', 'stand');
+    assert.equal(left(), '9');
+    assert.ok(before > 5 && bar() > before, `${device[0]}: pasek urósł z ${before} do ${bar()}`);
   }
 });
 
