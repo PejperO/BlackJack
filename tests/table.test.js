@@ -664,7 +664,7 @@ test('małe scenki przy stole same się kończą, nikogo nie zatrzymują i nicze
 });
 
 test('krupier bez zajęcia przysypia, a każde dotknięcie go budzi', async () => {
-  const stage = await sit(), { scene } = stage;
+  const stage = await sit('10♠ 9♥ 9♦ 7♦'), { scene } = stage;
   await stage.run(45, { fps: 20 });
   assert.ok(scene.house.asleep > 0);
   stage.press('deal');
