@@ -3,6 +3,36 @@
 The version number is printed at the bottom of the player's file in the game. Nobody has to update anything: the game
 fetches a new version in the background and switches to it on the way back to the menu.
 
+## 1.8.0 (31 December 2026)
+
+### New
+
+- The whole game fits in a file. There are two new buttons in your file: one saves everything, from the coins to the badges and
+  the name, and the other brings it back on another phone or computer. Before anything is replaced, you see whose save it is
+  and how many coins are in it. The file is sealed, so a change made outside the game only breaks it, and an older save of the
+  same game is turned down, because it would take back the hands you have lost since.
+- An hourglass next to your balance counts the time you have spent playing. It starts with this version, and a game left alone
+  does not count.
+- Settings, under the cog in the corner: separate volume for the music and the sounds, the language, full screen, a battery saver
+  and a switch for the holiday decorations. They open in the middle of a hand too, and the cards wait underneath.
+
+### Changed
+
+- The speaker in the corner mutes everything, and the music on its own has moved under the cog. On a keyboard M still mutes
+  everything and G just the music.
+- Even motion. The game used to draw more frames when something moved and fewer when it did not, and on fast screens the eye
+  catches the change rather than the number. Now it keeps one steady rhythm of at least 60 frames a second, and a game left
+  alone slows down after two minutes instead of half a minute.
+- The table is ready sooner after a start or a rotation. The candlelight is worked out in a quarter of the time and looks exactly
+  the same.
+- Prizes above a thousand on scratch cards are easier to read, with a space where it belongs.
+
+### Fixed
+
+- Buttons in your file and in the summary work as soon as you can see most of them, also under the small arrow. They used to
+  ignore the finger until the arrow was out of the way.
+- Before the first hand the bar with wins and losses in your file is empty, not black.
+
 ## 1.7.1 (30 December 2026)
 
 ### Fixed
