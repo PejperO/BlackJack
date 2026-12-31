@@ -9,7 +9,7 @@ import { CARD_H } from '../art/cards.js';
 import { CHEST, COLD, GLOOMY, GRIP, LACQUER, drawHost, gate, hoard, masonry, portal, recede } from '../art/cellar.js';
 import { CHIPS } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
-import { illuminate, panel, table } from '../art/room.js';
+import { panel, shades, table } from '../art/room.js';
 import { audio } from '../core/audio.js';
 import { ease } from '../core/anim.js';
 import { money } from '../game/coach.js';
@@ -98,8 +98,7 @@ export class Cellar extends Table {
       ...(portrait ? [{ x: w - 24, y: arcY, rx: 78, ry: 62, power: 0.72 }] : [0.08, 0.92].map((side) => ({ x: w * side, y: arcY, rx: 96, ry: 60, power: 0.6 }))),
     ];
     panel(desk, panelY, h - panelY);
-    const paint = (power, ambient) => illuminate(raw.copy(), lights.map((light) => ({ ...light, power: light.power * power })), { ambient, clip: [0, 0, w, panelY] }).blit(desk, 0, 0, { map: LACQUER });
-    return { glow: [paint(0.9, 0.2), paint(1, 0.22), paint(1.08, 0.24)], gloom: paint(0.42, 0.12), bright: paint(1.3, 0.4) };
+    return shades(raw, lights, [[0.9, 0.2], [1, 0.22], [1.08, 0.24], [0.42, 0.12], [1.3, 0.4]], [0, 0, w, panelY], (room) => room.blit(desk, 0, 0, { map: LACQUER }));
   }
 
   /** Złoto za stołem co chwilę gdzieś błyśnie. */

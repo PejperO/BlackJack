@@ -2,6 +2,16 @@
 
 Najnowsze na górze. Każdy wpis: co i dlaczego.
 
+## 2026-12-31, wersja 1.8
+
+Autor chciał dopełnić grę o oczywistości z Candlelight Casino, swojej drugiej gry, która sama wyrosła z tego kodu. Weszło to, co
+niczego nie zmienia przy stole: zapis w pliku, licznik czasu, ustawienia, równy rytm klatek i szybsze światło. Nie weszły bar, goście,
+zlecenia, fabuła i inne gry, bo to dalej ma być blackjack na pięć minut, ani nowe odznaki, bo rzędy są pełne.
+
+- **Światło świec liczy się raz, a nie pięć razy.** Każda sala ma pięć odcieni i dla każdego liczyło się od nowa. Teraz sala stołu powstaje
+  w około 2 ms zamiast 10 na Macu, a więc o tyle samo razy szybciej na telefonie. Obraz jest co do piksela ten sam, porównany na
+  wszystkich ekranach z testów.
+
 ## 2026-12-30, wersja 1.7
 
 - **Wrażenie 30 klatek nie brało się z wydajności.** W ruchu gra rysuje 60 klatek, a na sześć razy wolniejszym procesorze 59. Celowo

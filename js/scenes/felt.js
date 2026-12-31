@@ -13,7 +13,7 @@ import { CHIPS, COIN, chipSide, chipTop, restack } from '../art/chips.js';
 import { royal10, small7 } from '../art/font.js';
 import { Particles, drawBanner, rays } from '../art/fx.js';
 import { look } from '../art/look.js';
-import { illuminate, panel, table, wallpaper } from '../art/room.js';
+import { panel, shades, table, wallpaper } from '../art/room.js';
 import { CLOTHS } from '../art/styles.js';
 import { drawWhisper, plaque, tag } from '../art/ui.js';
 import { audio } from '../core/audio.js';
@@ -120,12 +120,7 @@ export class Felt {
       { x: cx, y: mid, rx: portrait ? w * 0.66 : w * 0.46, ry: (at.panelY - at.arcY) * 0.6, power: 0.64 },
       ...(portrait ? [{ x: w - 24, y: at.arcY - 6, rx: 84, ry: 70, power: 0.5 }] : []),
     ];
-    const paint = (power, ambient) => {
-      const room = illuminate(raw.copy(), lights.map((light) => ({ ...light, power: light.power * power })), { ambient, clip: [0, 0, w, at.panelY] });
-      return panel(room, at.panelY, h - at.panelY);
-    };
-    // płomienie drżą, więc sala ma trzy odcienie światła, a do tego mrok po przegranej i blask po wygranej
-    return { glow: [paint(0.94, 0.29), paint(1, 0.3), paint(1.05, 0.31)], gloom: paint(0.55, 0.2), bright: paint(1.25, 0.42) };
+    return shades(raw, lights, [[0.94, 0.29], [1, 0.3], [1.05, 0.31], [0.55, 0.2], [1.25, 0.42]], [0, 0, w, at.panelY], (room) => panel(room, at.panelY, h - at.panelY));
   }
 
   /** Górna krawędź kart na wystawie. Na małym ekranie wyżej, żeby czapka Bolca nie zasłaniała podpisu. */
