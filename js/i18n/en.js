@@ -945,6 +945,12 @@ export const en = {
         'Take a break, *lose nothing*. The card will wait.', '{name}, one *a day*. A full card means a scratch card too.',
       ],
       sure: ['Coins, badges, *everything will be gone*. Sure?', '{name}, *your name goes too*. Sure?'],
+      kept: ['Sealed! *Look in your downloads.*', '{name}, your whole life *in one file*. Look in your downloads.'],
+      shared: ['Sealed and *in good hands*. I hope.', '{name}, your whole life *in one file*. Keep it safe.'],
+      found: ['Seal intact. *{who}, {purse}*. It replaces this game!', '{name}, the file has *{who}, {purse}*. Swap?'],
+      broken: ['The seal is *broken!* Someone meddled, no entry.', '{name}, this file is *not ours*, or someone touched it.'],
+      older: ['This save is *a few hands old*. We do not undo losses.', '{name}, *nice try*. That file is older than your game.'],
+      same: ['This file is *exactly what you have*. Done!', '{name}, *nothing new* in this file. Good.'],
     },
     summary: {
       short: [
@@ -1041,7 +1047,7 @@ export const en = {
   folder: {
     title: 'YOUR FILE', openLabel: 'Your file: badges, numbers and rules', lockedLabel: 'Not earned yet',
     naturals: 'blackjacks', best: 'biggest win', streak: 'longest streak', net: 'BALANCE', now: 'today',
-    nameless: 'no name', nameLabel: 'Change your name',
+    nameless: 'no name', nameLabel: 'Change your name', timeLabel: 'Time played',
     stamps: { in: 'Today\'s is in, next one from 5 am.', wait: 'Today\'s is waiting at the table.', full: 'Card full! A new one from 5 am.', none: 'Play once and your first stamp will be waiting at the table.' },
     badges: 'BADGES', earned: 'NEW BADGE', secret: ['???', 'A secret. That\'s all I can say.'],
     premium: 'Each one gives {sum} coins and {extra}% bigger scratch cards for hands. Now: +{now}%.',
@@ -1055,9 +1061,14 @@ export const en = {
       'Six decks, shuffled before every hand. Counting cards gets you nowhere.', 'The dealer draws to 17 and stands on every 17.', 'Blackjack pays 3 to 2, a push returns the bet.',
       'DOUBLE on any two cards, also after a SPLIT.', 'SPLIT up to four hands. Split aces get one card each.', 'Insurance costs half the bet. No surrender, that is for the weak.',
     ],
+    keep: 'SAVE FILE',
+    file: [
+      'The game keeps everything in this browser. A file takes it to another phone or computer, and waits for a rainy day.', 'It is sealed. Touch it and you break it.',
+    ],
+    save: 'SAVE TO A FILE', load: 'LOAD FROM A FILE', swap: '{who}, {purse}: LOAD?',
     about: 'ABOUT THE GAME',
     facts: [
-      'The coins are make-believe. You can\'t buy them or cash them out, and Bolec only takes them for decorations. The odds never change.', 'No ads, accounts or cookies. The game sends nothing, and the save lives only in this browser.',
+      'The coins are make-believe. You can\'t buy them or cash them out, and Bolec only takes them for decorations. The odds never change.', 'No ads, accounts or cookies. The game sends nothing. The save lives only in this browser and in the files someone makes of it.',
       'The rules and the odds are those of a real casino, so in the long run the house wins. That is why we only play for fun.',
     ],
     contact: 'WRITE TO THE AUTHOR', reset: 'START FROM ZERO', sure: 'WIPE EVERYTHING?', version: 'version {version}',

@@ -25,8 +25,9 @@ function check(stage, note) {
   }
   const keys = list.flatMap((spot) => spot.keys);
   assert.equal(new Set(keys).size, keys.length, `${note}: jeden klawisz robi dwie rzeczy: ${keys.sort().join(' ')}`);
-  for (const [i, { id, box: a }] of list.entries()) {
-    for (const { id: other, box: b } of list.slice(i + 1)) {
+  for (const [i, { id, slide, box: a }] of list.entries()) {
+    for (const { id: other, slide: under, box: b } of list.slice(i + 1)) {
+      if (slide !== under && [id, other].includes('down')) continue; // strzałka siedzi na papierze i ma pierwszeństwo
       assert.ok(a[0] >= b[0] + b[2] || b[0] >= a[0] + a[2] || a[1] >= b[1] + b[3] || b[1] >= a[1] + a[3], `${note}: ${id} [${a}] nachodzi na ${other} [${b}]`);
     }
   }

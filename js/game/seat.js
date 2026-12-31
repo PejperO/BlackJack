@@ -238,4 +238,34 @@ export class Seat {
     store.set({ lang });
     this.load();
   }
+
+  /* ---------- zapis w pliku ---------- */
+
+  /** Cała gra do zapisania w pliku. Znak losuje się raz i mówi potem, że dwa zapisy to ta sama gra na dwóch urządzeniach. */
+  pack() {
+    const { store, ledger } = this;
+    ledger.clockOut();
+    if (typeof store.get('mark') !== 'string') store.set({ mark: Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('') });
+    return { ...store.data };
+  }
+
+  /**
+   * Co zrobić z zapisem z pliku: good, same (dokładnie to, co tu), older (ta sama gra sprzed kilku rozdań, więc wczytanie cofnęłoby
+   * przegraną) albo broken. O tym, który jest nowszy, decyduje liczba rozdań przy obu stołach, a przy tej samej czas gry.
+   */
+  weigh(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.mark !== 'string') return 'broken';
+    const { store, ledger, balance } = this, hands = whole(data.ledger?.hands, 0);
+    if (data.mark !== store.get('mark') || hands > ledger.hands) return 'good';
+    if (hands < ledger.hands) return 'older';
+    return whole(data.balance, 0) === balance ? 'same' : whole(data.ledger?.time, 0) > ledger.time ? 'good' : 'older';
+  }
+
+  /** Bierze grę z pliku zamiast tej, która jest. Język zostaje, bo należy do urządzenia. */
+  unpack(data) {
+    const { store } = this, lang = store.get('lang');
+    store.data = {};
+    store.set({ ...data, lang });
+    this.load();
+  }
 }

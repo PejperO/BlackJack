@@ -15,8 +15,8 @@ export class Hotspots {
    */
   constructor(root, screen, voice, on = {}) {
     Object.assign(this, { root, screen, voice, on, spots: new Map(), enabled: true, finger: { at: -ECHO } });
-    // ostatnie dotknięcie: czego, kiedy i czy już coś uruchomiło
-    const touch = ({ type, target }) => { this.finger = { target: type === 'pointerdown' ? target : this.finger.target, at: performance.now(), done: false }; };
+    // ostatnie dotknięcie: czego, kiedy i czy już coś uruchomiło. Czas samego dotknięcia, a nie chwili, w której zajęta strona się nim zajęła
+    const touch = ({ type, target, timeStamp }) => { this.finger = { target: type === 'pointerdown' ? target : this.finger.target, at: timeStamp, done: false }; };
     for (const type of ['pointerdown', 'pointerup']) addEventListener(type, touch, { capture: true, passive: true });
     addEventListener('keydown', (event) => {
       // ą i inne litery z prawym Altem to zwykłe pisanie, a nie skrót przeglądarki
@@ -41,14 +41,18 @@ export class Hotspots {
    */
   begin(gliding = false) { this.gliding = gliding; for (const spot of this.spots.values()) spot.used = false; }
 
-  /** href zamienia przycisk w odnośnik do innej strony. slide: leży na papierze, który można złapać i przesunąć także za ten przycisk. */
-  button(id, [x, y, w, h], label, action, { off = false, keys = [], href = '', slide = false } = {}) {
+  /**
+   * href zamienia przycisk w odnośnik do innej strony. slide: leży na papierze, który można złapać i przesunąć także za ten przycisk.
+   * native: robi coś, na co przeglądarka zgadza się tylko w odpowiedzi na prawdziwe kliknięcie, na przykład pyta o plik.
+   */
+  button(id, [x, y, w, h], label, action, { off = false, keys = [], href = '', slide = false, native = false } = {}) {
     let spot = this.spots.get(id);
     if (slide && this.gliding) return spot && !off ? { hot: spot.hot, down: spot.down } : { hot: false, down: false };
     if (!spot) {
       spot = { el: this.create(href), down: false, hot: false, flash: 0, box: '', slide };
       this.listen(spot);
-      this.root.append(spot.el);
+      // to, co leży na papierze, zostaje pod całą resztą, na przykład pod strzałką w dół, która na nim siedzi
+      this.root.insertBefore(spot.el, slide ? [...this.spots.values()].find((it) => !it.slide)?.el ?? null : null);
       this.spots.set(id, spot);
     }
     const { unit } = this.screen, box = [x, y, w, h].map((v) => `${Math.round(v * unit * 100) / 100}px`).join(' ');
@@ -58,7 +62,7 @@ export class Hotspots {
     }
     if (spot.label !== label) { spot.label = label; spot.el.setAttribute('aria-label', label); }
     if (spot.off !== off) { spot.off = off; spot.el.disabled = off; if (off) spot.hot = spot.down = false; }
-    Object.assign(spot, { used: true, action, keys });
+    Object.assign(spot, { used: true, action, keys, native });
     return { hot: !off && spot.hot, down: !off && (spot.down || spot.flash > performance.now()) };
   }
 
@@ -71,18 +75,18 @@ export class Hotspots {
 
   /**
    * Palec działa od razu przy puszczeniu, bo gdy dotykają dwa naraz, przeglądarka nie wysyła kliknięcia za żaden z nich.
-   * Mysz, klawiatura, czytnik ekranu i odnośniki zostają przy zwykłym kliknięciu.
+   * Mysz, klawiatura, czytnik ekranu, odnośniki i przyciski native zostają przy zwykłym kliknięciu.
    */
   listen(spot) {
     const { el } = spot;
     el.addEventListener('pointerup', (event) => {
-      if (event.pointerType === 'mouse' || el.href || !spot.down || !this.over(spot, event)) return;
+      if (event.pointerType === 'mouse' || el.href || spot.native || !spot.down || !this.over(spot, event)) return;
       this.finger.done = true;
       this.press(spot);
     });
     el.addEventListener('click', (event) => {
       // ten palec już zadziałał albo dotknął czegoś innego, co zdążyło zniknąć; klawiatura klika bez detail
-      const { target, at, done } = this.finger, echo = !el.href && event.detail && performance.now() - at < ECHO && (done || target !== el);
+      const { target, at, done } = this.finger, echo = !el.href && event.detail && event.timeStamp - at < ECHO && (done || target !== el);
       if (event.detail && spot.slide && !this.over(spot, event)) event.preventDefault(); // papier pojechał za palcem, więc to nie stuknięcie
       else if (!echo) this.press(spot);
       // po kliknięciu fokus wraca do gry, żeby skróty z klawiatury działały dalej

@@ -1,6 +1,6 @@
 /*
- * Teczka gracza: imię, liczby od pierwszej ręki, pieczątki za kolejne dni, odznaki, rzeczy do poćwiczenia, sprawdzian z uczciwości
- * kasyna, zasady stołu i kilka zdań o grze.
+ * Teczka gracza: imię, czas gry i liczby od pierwszej ręki, pieczątki za kolejne dni, odznaki, rzeczy do poćwiczenia, sprawdzian
+ * z uczciwości kasyna, zasady stołu, zapis całej gry w pliku i kilka zdań o grze.
  */
 import { medal } from '../art/badges.js';
 import { COIN } from '../art/chips.js';
@@ -12,10 +12,11 @@ import { pip } from '../art/suits.js';
 import { seal } from '../art/ticket.js';
 import { plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
+import { seal as lock, unseal } from '../core/vault.js';
 import { VERSION } from '../core/version.js';
-import { brief, money, signed } from '../game/coach.js';
-import { ALL, BADGES, EXTRA, GOALS, SAMPLE, gameDay } from '../game/ledger.js';
-import { PREMIUM, PRIZES } from '../game/seat.js';
+import { brief, lasted, money, signed } from '../game/coach.js';
+import { ALL, BADGES, EXTRA, GOALS, SAMPLE, gameDay, neat, today } from '../game/ledger.js';
+import { PREMIUM, PRIZES, whole } from '../game/seat.js';
 import { DEALER, SHEET, decode } from '../game/strategy.js';
 import { BOOST } from '../game/ticket.js';
 import { dayName, fill, find, forgetLines, t } from '../i18n/index.js';
@@ -31,8 +32,21 @@ const SUITS = ['spade', 'heart', 'club', 'diamond'];
 const SITE = 'https://pejpero.com', CONTACT = `${SITE}/contact`;
 /** Tusz z nazwą ruchu. Jasne kolory ze ściągi zginęłyby na papierze. */
 const INK = { hit: 'e3', stand: 'r3', double: 'g1', split: 'b3' };
-/** Tyle sekund przycisk czeka na potwierdzenie kasowania. */
-const DOUBT = 6;
+/** Tyle sekund przycisk czeka na potwierdzenie: kasowania i wczytania gry z pliku. Dwa szybkie stuknięcia to jeszcze nie decyzja. */
+const DOUBT = 6, OFFER = 20, HASTE = 0.6;
+/** Tyle miejsca nad panelem zajmuje Bolec z dymkiem. */
+const TALL = 82;
+/** Klepsydra przy czasie gry. */
+const SAND = Surface.from(`
+nnnnnnn
+.n...n.
+.niiin.
+..nin..
+...n...
+..n.n..
+.n.i.n.
+.niiin.
+nnnnnnn`, { n: 'n2', i: 'g3' });
 
 export class Folder extends Papers {
   get title() { return t('folder.title'); }
@@ -41,13 +55,15 @@ export class Folder extends Papers {
 
   enter() {
     const { seat } = this.game, { ledger } = seat;
-    Object.assign(this, { ledger, fresh: [...ledger.unseen], doubt: 0, patience: 4, told: false });
+    Object.assign(this, { ledger, fresh: [...ledger.unseen], doubt: 0, found: null, patience: 4, told: false, here: true });
     this.chosen = this.fresh.at(-1) || this.next;
     ledger.see();
     audio.scene('summary');
     this.lay();
     this.clock.wait(560).then(() => this.reveal());
   }
+
+  leave() { super.leave(); this.here = false; }
 
   exit() { this.game.go('menu'); }
 
@@ -88,7 +104,7 @@ export class Folder extends Papers {
     this.front = this.numbers(sheet.w, list ? Math.max(HEAD + 6, sheet.h + 6) : HEAD);
     this.spots = [];
     let y = 6;
-    const parts = [this.stamps, this.badges, this.homework, this.fairness, this.rules, this.about].map((part) => {
+    const parts = [this.stamps, this.badges, this.homework, this.fairness, this.rules, this.keep, this.about].map((part) => {
       const { art, spots = [] } = part.call(this, w), at = y;
       this.spots.push(...spots.map((spot) => ({ ...spot, box: [spot.box[0], spot.box[1] + at, spot.box[2], spot.box[3]] })));
       y += art.h + 9;
@@ -99,11 +115,11 @@ export class Folder extends Papers {
   }
 
   /**
-   * Imię na naklejce, liczby od pierwszej ręki, a na dole ogólny bilans i jego wykres od pierwszego dnia do dziś.
+   * Imię na naklejce, liczby od pierwszej ręki, a na dole ogólny bilans, czas gry i wykres bilansu od pierwszego dnia do dziś.
    * W poziomie ta kartka się nie przewija, więc na niskim oknie wiersze stoją ciaśniej, a wykres jest niższy. Inaczej wchodził pod panel.
    */
   numbers(w, h) {
-    const { ledger } = this, { hands, decisions, accuracy, naturals, best, streak, since, net } = ledger, s = strip(w, h, { bottom: false });
+    const { ledger } = this, { hands, decisions, accuracy, naturals, best, streak, since, net, time } = ledger, s = strip(w, h, { bottom: false });
     const foot = this.list ? Math.min(HEAD, this.sheet.h - 4) : HEAD, tight = foot < HEAD, step = tight ? 10 : 11, line = 54 + step * 4, wave = line + (tight ? 15 : 18);
     s.blit(this.nameTag(w - 17), 8, TAG);
     entry(s, 31, t('summary.hands'), money(hands));
@@ -116,6 +132,10 @@ export class Folder extends Papers {
     s.rect(8, line, 111, 1, 'n3');
     small7.draw(s, t('folder.net'), 9, line + 5, 'n1');
     royal10.draw(s, sum, 118 - royal10.measure(sum), line + 3, net > 0 ? 'e3' : net < 0 ? 'r3' : 'n2');
+    // klepsydra pod pieczęcią
+    const spent = lasted(time), left = Math.round(118 + (w - 126 - SAND.w - 4 - small7.measure(spent)) / 2) + 2;
+    s.blit(SAND, left, line + 4);
+    small7.draw(s, spent, left + SAND.w + 4, line + 5, 'n2');
     curve(s, [...ledger.curve, net], 9, wave, w - 20, foot - 13 - wave);
     if (since) small7.draw(s, dayName(since), 9, foot - 10, 'i0');
     if (since) small7.draw(s, now, w - 11 - small7.measure(now), foot - 10, 'i0');
@@ -256,6 +276,20 @@ export class Folder extends Papers {
 
   rules(w) { return { art: this.notes(w, 'folder.rules', find('folder.table')) }; }
 
+  /** Zapis całej gry do pliku i wczytanie z niego, na inny telefon albo komputer. */
+  keep(w) {
+    const text = this.notes(w, 'folder.keep', find('folder.file')), s = new Surface(w, text.h + 49).blit(text, 0, 0), box = (i) => [9, text.h + 3 + i * 23, w - 18, 20];
+    const words = () => (this.found ? t('folder.swap', this.found) : t('folder.load'));
+    this.label(s, box(0), t('folder.save'));
+    this.label(s, box(1), t('folder.load'));
+    return {
+      art: s, spots: [
+        { id: 'save', box: box(0), label: t('folder.save'), act: () => this.save(), native: true, paint: (screen, at, state) => this.label(screen, at, t('folder.save'), state) },
+        { id: 'load', box: box(1), label: words, act: () => this.load(), native: true, paint: (screen, at, state) => this.label(screen, at, words(), { ...state, sure: Boolean(this.found) }) },
+      ],
+    };
+  }
+
   /** Co z monetami i prywatnością, odnośnik do autora i kasowanie zapisu. */
   about(w) {
     const text = this.notes(w, 'folder.about', find('folder.facts')), s = new Surface(w, text.h + 61).blit(text, 0, 0), box = (i) => [9, text.h + 3 + i * 23, w - 18, 20];
@@ -284,11 +318,57 @@ export class Folder extends Papers {
       this.joker.quip({ topic: 'folder.sure', mood: 'shock' });
       return;
     }
-    if (this.doubt > DOUBT - 0.6) return; // dwa szybkie stuknięcia to jeszcze nie decyzja
+    if (this.doubt > DOUBT - HASTE) return;
     this.game.seat.forget();
     forgetLines();
     audio.play('puff');
     this.game.go('hello');
+  }
+
+  /* ---------- zapis w pliku ---------- */
+
+  say(topic, mood, params) { this.joker.enter(); this.joker.quip({ topic: `folder.${topic}`, mood, params }); }
+
+  /** Cała gra w jednym pliku, z imieniem i datą w nazwie. */
+  async save() {
+    const { seat, files } = this.game, plain = seat.ledger.name?.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/[^a-z]/g, '');
+    const way = await files.save(`${['blackjack', plain, today()].filter(Boolean).join('-')}.bolec`, lock(seat.pack()));
+    if (!way || !this.here) return;
+    audio.play('stamp');
+    this.say(way, 'happy');
+  }
+
+  /** Pierwsze stuknięcie pyta o plik. Potem na przycisku stoi, czyja to gra i ile w niej monet, i dopiero drugie ją wczytuje. */
+  load() {
+    const { game, found } = this;
+    if (!found) { game.files.open((bytes) => { if (this.here) this.inspect(unseal(bytes)); }); return; }
+    if (found.left > OFFER - HASTE) return;
+    game.seat.unpack(found.data);
+    forgetLines();
+    audio.play('ticket');
+    game.go('menu');
+  }
+
+  async inspect(data) {
+    const state = this.game.seat.weigh(data);
+    if (state !== 'good') {
+      audio.play('push');
+      this.say(state, state === 'broken' ? 'shock' : 'smug');
+      return;
+    }
+    const who = neat(data.ledger?.name ?? '') || t('folder.nameless'), purse = brief(whole(data.balance, 0));
+    this.found = { data, who, purse, left: OFFER };
+    await this.lift('load');
+    if (this.here) this.say('found', 'wink', { who, purse });
+  }
+
+  /** Podsuwa papier tak wysoko, żeby Bolec z dymkiem nie usiadł na przycisku, o którym będzie mówił. */
+  async lift(id) {
+    const { box: [, y, , h] } = this.spots.find((spot) => spot.id === id), { list, sheet, scroll, panelY } = this, top = list ? list.y : sheet.y + HEAD;
+    const goal = Math.min(this.limit, Math.ceil(top + y + h + TALL - panelY));
+    if (goal <= scroll) return;
+    Object.assign(this, { goal, speed: 0 });
+    while (this.goal !== null) await this.clock.wait(40); // w ruchu Bolec chowa się przed papierem
   }
 
   /* ---------- klatka ---------- */
@@ -296,28 +376,30 @@ export class Folder extends Papers {
   update(dt) {
     super.update(dt);
     this.doubt = Math.max(0, this.doubt - dt);
+    if (this.found && (this.found.left -= dt) <= 0) this.found = null;
   }
 
   get buttons() { return [{ id: 'quit', ramp: 'n', label: t('ui.menu'), spoken: t('ui.menuLabel'), act: () => this.exit(), keys: ['escape', 'enter', ' '] }]; }
 
   /** Dla czytnika ekranu. */
   get spoken() {
-    const { ledger: { name, hands, earned, grade }, chosen, joker } = this;
-    return [`${this.title}. ${name ? `${name}. ` : ''}${t('summary.hands')}: ${hands}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('folder.badges')}: ${earned}/${ALL.length}. ${this.describe(chosen)}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
+    const { ledger: { name, hands, earned, grade, time }, chosen, joker } = this;
+    return [`${this.title}. ${name ? `${name}. ` : ''}${t('folder.timeLabel')}: ${lasted(time)}. ${t('summary.hands')}: ${hands}. ${find(`summary.ranks.${grade || 'none'}`)}. ${t('folder.badges')}: ${earned}/${ALL.length}. ${this.describe(chosen)}.`, joker.text?.replaceAll('*', '')].filter(Boolean).join(' ');
   }
 
   drawHead(s, x, y, clip, ui) {
     const { front, sheet: { w } } = this, tag = [x + 8, Math.round(y) + TAG, w - 17, 20];
     s.shadow(front, x + 3, y + 3, { clip }).blit(front, x, y, { clip });
     if (this.stamped) this.drawStamp(s, this.ledger.grade, x + 118 + Math.round((w - 170) / 2), y + 28, clip);
-    if (this.reachable(tag, clip)) s.blit(this.nameTag(tag[2], ui.button('name', tag, t('folder.nameLabel'), () => this.game.go('hello', { back: 'folder' }), { slide: true })), tag[0], tag[1]);
+    const reach = this.reach(tag, clip);
+    if (reach) s.blit(this.nameTag(tag[2], ui.button('name', reach, t('folder.nameLabel'), () => this.game.go('hello', { back: 'folder' }), { slide: true })), tag[0], tag[1]);
   }
 
   drawPaper(s, ui, x, y, clip) {
     s.shadow(this.paper, x + 3, y + 3, { clip }).blit(this.paper, x, y, { clip });
-    for (const { id, box: [left, top, w, h], label, act = null, href, paint } of this.spots) {
-      const box = [x + left, Math.round(y + top), w, h];
-      if (this.reachable(box, clip)) paint(s, box, ui.button(id, box, label, act, { href, slide: true }));
+    for (const { id, box: [left, top, w, h], label, act = null, href, native, paint } of this.spots) {
+      const box = [x + left, Math.round(y + top), w, h], reach = this.reach(box, clip);
+      if (reach) paint(s, box, ui.button(id, reach, typeof label === 'function' ? label() : label, act, { href, native, slide: true }));
     }
   }
 }

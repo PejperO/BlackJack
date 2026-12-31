@@ -3,6 +3,7 @@ import { decorate, dress } from './art/look.js';
 import { curtain, illuminate } from './art/room.js';
 import { audio } from './core/audio.js';
 import { ease } from './core/anim.js';
+import { files } from './core/files.js';
 import { Hotspots } from './core/hotspots.js';
 import { Screen } from './core/screen.js';
 import { store } from './core/store.js';
@@ -35,6 +36,7 @@ const game = {
   time: 0,
   quake: null,
   seat: new Seat(store()),
+  files,
   get hover() { return mouse.matches; },
   /** Czy ktoś prosi system o mniej ruchu. */
   get calm() { return calm.matches; },
@@ -62,6 +64,8 @@ const game = {
 const SHUT = 0.36;
 /** Po tylu ms bez dotknięcia gra zwalnia. */
 const ALONE = 30000;
+/** Po tylu ms nikogo już przy grze nie ma i czas gry przestaje się liczyć. */
+const GONE = 120000;
 const scenes = { splash: new Splash(game), hello: new Hello(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), drill: new Drill(game), summary: new Summary(game), folder: new Folder(game), shop: new Shop(game), cellar: new Cellar(game) };
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
@@ -150,6 +154,7 @@ function tick(now) {
   // W spokojnej chwili starcza około 60, a grze zostawionej samej sobie 20 na świece i oddech kotki, żeby oszczędzać baterię.
   const rest = now - last, away = now - touched, live = current.busy || game.change || game.quake || away < 900;
   if (rest < (live ? 3 : away < ALONE ? 11.5 : 48)) return;
+  if (away < GONE && name !== 'splash') game.seat.ledger.spend(Math.min(1, rest / 1000));
   const dt = Math.min(0.05, rest / 1000), s = screen.surface;
   last = now;
   game.time += dt;
@@ -209,7 +214,7 @@ addEventListener('wheel', ({ deltaY, ctrlKey }) => { if (!ctrlKey && !game.chang
 const SCROLL = { ArrowDown: 100, ArrowUp: -100, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 };
 addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
-document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) audio.sleep(); else if (audio.ctx) audio.unlock(); });
+document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) { game.seat.ledger.clockOut(); audio.sleep(); } else if (audio.ctx) audio.unlock(); });
 for (const type of ['focus', 'pageshow', 'storage']) addEventListener(type, comeBack);
 
 // sw.js daje znać, że w pamięci leży już nowa wersja

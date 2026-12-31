@@ -5,7 +5,7 @@
 | `js/gfx/` | paleta i `Surface`, czyli obraz z indeksów palety, bez dostępu do strony |
 | `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, odznaki, naklejka z imieniem, logo |
 | `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece, pogoda za oknem i małe scenki, w których to wszystko gra razem |
-| `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis |
+| `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis, pliki gracza (`files.js`) i ich pieczęć (`vault.js`) |
 | `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), szafa z ozdobami (`wardrobe.js`), kalendarz świąt (`calendar.js`), Powtórka (`drill.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
 | `js/scenes/` | kurtyna, recepcja (`hello.js`, pytanie o imię), menu, stół, samouczek, podsumowanie, teczka i sklepik, a nad stołem zdrapka, karta gościa i ściąga |
@@ -39,11 +39,17 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   Portfel zapisuje się od razu, a stół dogania go w `earned()`: lecą monety i rośnie licznik.
 - Podsumowanie i teczka dziedziczą po `Papers` (`papers.js`): papier, przewijanie, Bolec w rogu i przyciski na dole. Papier maluje
   się raz w `write()`, a to, co da się na nim nacisnąć, teczka trzyma w `spots`. Kółko i strzałki ustawiają cel (`goal`), do którego
-  papier dojeżdża, więc w teście po `wheel` trzeba poczekać (`stage.wheel`). Gdy papier jedzie (`moving`), pętla rysuje każdą klatkę,
-  a przyciski, które na nim leżą, nie są przestawiane.
+  papier dojeżdża, więc w teście po `wheel` trzeba poczekać (`stage.wheel`). Gdy papier jedzie (`moving`), przyciski, które na nim
+  leżą, nie są przestawiane. Leżą zawsze pod resztą, np. pod strzałką w dół, a spod panelu działa tyle przycisku, ile wystaje (`reach`).
 - `Ledger` (teczka) ma własny wpis w zapisie i dostaje każde skończone rozdanie od `Seat`. Odznakę daje `earn(id)`: trafia do
   `news`, skąd ogłasza ją stół (`honour` w `table.js`), i do `unseen`, od którego świeci kropka w menu. `paid` mówi, za ile odznak
   kasyno już zapłaciło, więc premię dostaje się raz, także za odznaki zdobyte gdzie indziej niż przy stole.
+- Czas gry to `ledger.time`, w sekundach. Liczy go pętla (`spend`), dopóki ktoś dotknął gry w ostatnich dwóch minutach (`GONE`
+  w `main.js`), a do zapisu trafia co minutę i na wyjściu (`clockOut`).
+- Zapis w pliku: `Seat` pakuje całą grę (`pack`), ocenia zapis z pliku (`weigh`: dobry, ten sam, starszy, zepsuty) i bierze go zamiast
+  obecnego (`unpack`). Szyfruje i pieczętuje `core/vault.js`, a z telefonem albo dyskiem rozmawia `core/files.js`. **Formatu pliku nie
+  wolno zmienić**, bo ktoś ma już taki u siebie. Nowy sposób dostaje nowy nagłówek i działa obok starego. Pilnuje tego prawdziwy plik
+  z wersji 1.8 w `tests/saves.test.js`.
 - Imię leży w `ledger.name`: `null` znaczy, że nikt jeszcze nie pytał, a pusty tekst, że gość woli zostać bez imienia. `address()`
   w `js/i18n` mówi Bolcowi, jak wołać gracza, i odzywa się przed każdą sceną w `show()`.
 - Ozdoby ze sklepiku: `Wardrobe` pamięta, co kupione i założone, `art/styles.js` ma wzory, a `art/look.js` mówi, co widać teraz.
@@ -58,7 +64,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   z tematu, a imię pada najwyżej co trzeci raz (gdy te zasady się kłócą, wygrywa druga). Numery tych, które już padły, leżą pod kluczem `blackjack-said`, osobno od zapisu gry (`blackjack-save`) i dźwięku
   (`blackjack-sound`).
 - Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan
-  `{ hot, down }`, a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu.
+  `{ hot, down }`, a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu. To, co pyta o plik, udostępnia albo włącza
+  pełny ekran, dostaje `native: true`, bo na takie rzeczy przeglądarka zgadza się tylko przy prawdziwym kliknięciu.
 - Scenariusze (rozdanie, wypłata, samouczek) to funkcje `async` czekające na `Clock`. `clock.clear()` porzuca je razem ze sceną:
   przerwane obietnice nigdy się nie kończą, więc nic nie dogra się w tle.
 - Rysunki i sceny działają też w Node, więc klatkę gry da się zapisać do PNG bez przeglądarki (`tools/png.mjs`).
@@ -121,8 +128,8 @@ W testach to samo robi `stage.decks.push('…')`.
 
 | Polecenie | Co sprawdza |
 | --- | --- |
-| `node --test` | zasady, szanse, teksty, układ na ekranach z `tests/devices.js`, całe rozdania i przejścia między scenami, 240 losowych rąk; kilkanaście sekund |
-| `node tools/browser/check.mjs` | to, czego Node nie zobaczy: dotyk, dźwięk, Wstecz, obrót, klawiaturę i pracę bez sieci w Chrome oraz w silniku Safari; pół minuty |
+| `node --test` | zasady, szanse, teksty, układ na ekranach z `tests/devices.js`, całe rozdania i przejścia między scenami, 240 losowych rąk; około pół minuty |
+| `node tools/browser/check.mjs` | to, czego Node nie zobaczy: dotyk, dźwięk, Wstecz, obrót, klawiaturę, zapis w pliku i pracę bez sieci w Chrome oraz w silniku Safari; niecała minuta |
 | `node tools/economy.mjs` | jak rośnie portfel różnych graczy i po ilu dniach stać ich na sklepik; do uruchomienia po zmianie nagród, cen albo zasad |
 | `tools/loudness.js` | głośność każdego dźwięku i muzyki, także z głośnika telefonu; instrukcja w pliku |
 

@@ -8,9 +8,23 @@ Autor chciał dopełnić grę o oczywistości z Candlelight Casino, swojej drugi
 niczego nie zmienia przy stole: zapis w pliku, licznik czasu, ustawienia, równy rytm klatek i szybsze światło. Nie weszły bar, goście,
 zlecenia, fabuła i inne gry, bo to dalej ma być blackjack na pięć minut, ani nowe odznaki, bo rzędy są pełne.
 
+- **Zapis w pliku działa tak samo jak w kasynie, tylko plik jest inny.** Ma własny nagłówek i końcówkę `.bolec`, więc jednej gry nie
+  da się wczytać do drugiej.
+- **Plik jest zaszyfrowany i zapieczętowany.** Chodzi o to, żeby nikt nie wrzucił go do czatu z prośbą o milion monet ani nie poprawił
+  w notatniku. To nie jest ochrona przed kimś, kto przeczyta kod, bo kod jest jawny i działa u gracza. Taką dałby tylko serwer, a jego
+  ma nie być. Kto oszuka, oszuka siebie: monet nie da się kupić ani na nic wymienić.
+- **Starszego zapisu tej samej gry nie da się wczytać**, bo inaczej każdą przegraną cofałoby się plikiem. Nowszy poznaje się po liczbie
+  rozdań. Po skasowaniu gry stary plik wchodzi, bo wtedy to kopia zapasowa.
+- **Najpierw widać, czyj to zapis i ile ma monet, a wczytuje dopiero drugie stuknięcie.** Inaczej jeden zły plik zabrałby całą grę.
+- **Na telefonie plik idzie przez arkusz udostępniania**, więc można go od razu wysłać na inne urządzenie, a na komputerze do pobranych.
+  Bez `accept` przy wyborze, bo telefony nie znają naszej końcówki i wyszarzyłyby plik.
+- **Czas liczy się od tej wersji.** Wcześniej nikt go nie mierzył, a zgadywanie z liczby rozdań byłoby zmyślaniem. Gra zostawiona sama
+  sobie się nie liczy: po dwóch minutach bez dotknięcia klepsydra staje.
 - **Światło świec liczy się raz, a nie pięć razy.** Każda sala ma pięć odcieni i dla każdego liczyło się od nowa. Teraz sala stołu powstaje
   w około 2 ms zamiast 10 na Macu, a więc o tyle samo razy szybciej na telefonie. Obraz jest co do piksela ten sam, porównany na
   wszystkich ekranach z testów.
+- **Przycisk na papierze działa, gdy widać jego większą część.** Zapis i wczytanie leżą w środku teczki, a strzałka w dół, zachodząc na nie
+  kilkoma pikselami, wyłączała cały przycisk. Wyszło w `check.mjs`. Teraz strzałka po prostu leży wyżej.
 
 ## 2026-12-30, wersja 1.7
 

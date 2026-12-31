@@ -933,6 +933,12 @@ export const pl = {
         'Przerwa *nic nie kasuje*. Karta poczeka.', '{name}, jedna *na dzień*. Komplet to też zdrapka.',
       ],
       sure: ['Monety, odznaki, *wszystko zniknie*. Na pewno?', '{name}, *imię też przepadnie*. Na pewno?'],
+      kept: ['Zapieczętowane! *Szukaj w pobranych.*', '{name}, całe życie *w jednym pliku*. Szukaj w pobranych.'],
+      shared: ['Zapieczętowane i *w dobrych rękach*. Oby.', '{name}, całe życie *w jednym pliku*. Nie zgub.'],
+      found: ['Pieczęć cała. *{who}, {purse}*. Obecna gra przepadnie!', '{name}, w pliku *{who}, {purse}*. Podmienić?'],
+      broken: ['Pieczęć *złamana!* Ktoś tu grzebał, nie wpuszczam.', '{name}, ten plik *nie jest nasz* albo ktoś go ruszał.'],
+      older: ['To zapis *sprzed kilku rozdań*. Przegranych nie cofamy.', '{name}, *niezła próba*. Ten plik jest starszy niż twoja gra.'],
+      same: ['Ten plik to *dokładnie to samo*, co tu. Gotowe!', '{name}, *nic nowego* w tym pliku. I dobrze.'],
     },
     summary: {
       short: [
@@ -1029,7 +1035,7 @@ export const pl = {
   folder: {
     title: 'TWOJA TECZKA', openLabel: 'Twoja teczka: odznaki, liczby i zasady', lockedLabel: 'Jeszcze nie zdobyta',
     naturals: 'blackjacki', best: 'największy zysk', streak: 'najdłuższa passa', net: 'BILANS', now: 'dziś',
-    nameless: 'bez imienia', nameLabel: 'Zmień imię',
+    nameless: 'bez imienia', nameLabel: 'Zmień imię', timeLabel: 'Czas gry',
     /** Karta gościa w teczce: co z dzisiejszą pieczątką. */
     stamps: { in: 'Na dziś już jest, kolejna od 5:00.', wait: 'Dzisiejsza czeka przy stole.', full: 'Karta pełna! Nowa od 5:00.', none: 'Zagraj choć raz, a pierwsza pieczątka będzie czekać przy stole.' },
     badges: 'ODZNAKI', earned: 'NOWA ODZNAKA', secret: ['???', 'Sekret. Tyle wolno powiedzieć.'],
@@ -1044,9 +1050,14 @@ export const pl = {
       'Sześć talii, tasowanych przed każdym rozdaniem. Liczenie kart nic tu nie da.', 'Krupier dobiera do 17 i staje na każdym 17.', 'Blackjack płaci 3 do 2, a remis oddaje stawkę.',
       'DOUBLE na dowolnych dwóch kartach, także po SPLIT.', 'SPLIT najwyżej do czterech rąk. Rozdzielone asy dostają po jednej karcie.', 'Ubezpieczenie kosztuje pół stawki. Surrendera nie ma, bo jest dla słabych.',
     ],
+    keep: 'ZAPIS W PLIKU',
+    file: [
+      'Gra pamięta wszystko w tej przeglądarce. Plik przeniesie to na inny telefon albo komputer i poczeka na czarną godzinę.', 'Jest zapieczętowany. Kto go ruszy, ten go zepsuje.',
+    ],
+    save: 'ZAPISZ DO PLIKU', load: 'WCZYTAJ Z PLIKU', swap: '{who}, {purse}: WCZYTAĆ?',
     about: 'O GRZE',
     facts: [
-      'Monety są na niby. Nie da się ich kupić ani wypłacić, a u Bolca wydaje się je tylko na ozdoby. Szans nie zmieniają.', 'Bez reklam, kont i ciasteczek. Gra niczego nie wysyła, a zapis leży tylko w tej przeglądarce.',
+      'Monety są na niby. Nie da się ich kupić ani wypłacić, a u Bolca wydaje się je tylko na ozdoby. Szans nie zmieniają.', 'Bez reklam, kont i ciasteczek. Gra niczego nie wysyła. Zapis leży tylko w tej przeglądarce i w plikach, które ktoś z niego zrobi.',
       'Zasady i szanse są jak w prawdziwym kasynie, więc na dłuższą metę zarabia stół. Dlatego gramy tu tylko dla zabawy.',
     ],
     contact: 'NAPISZ DO AUTORA', reset: 'ZACZNIJ OD ZERA', sure: 'SKASOWAĆ WSZYSTKO?', version: 'wersja {version}',

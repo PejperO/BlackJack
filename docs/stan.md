@@ -32,6 +32,7 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - [x] podsumowanie z oceną, wykresem i przeglądem ponumerowanych rąk
 - [x] sklepik Bolca: sukna, rewersy, futra kotki i stroje za monety, przymierzane na prawdziwym stole
 - [x] teczka gracza: imię, bilans od pierwszej ręki, cztery pełne rzędy odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
+- [x] zapis całej gry do zapieczętowanego pliku i wczytanie z niego, licznik czasu gry
 - [x] samouczek w siedmiu scenach
 - [x] dźwięki, muzyka zależna od miejsca i passy, poziomy zmierzone
 - [x] praca bez sieci, aktualizacja przy powrocie do menu, ikony i zrzuty do instalacji, obrazek do udostępniania
@@ -45,4 +46,6 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - Prawdziwego iPhone'a, Androida i składaka. Jest za to Safari z iOS w symulatorze, silnik Safari na Macu i Chrome udający telefon,
   także ze spowolnionym procesorem. Na Androidzie warto zacząć od przycisku Wstecz: ściąga, stół, podsumowanie, menu, wyjście,
   a potem położyć telefon na boku w grze zainstalowanej na ekranie głównym.
+- Zapisu do pliku na prawdziwym telefonie: arkusza udostępniania, „Zachowaj w Plikach" i wczytania z powrotem. Sprawdzone jest pobranie
+  i wybór pliku w Chrome na komputerze, a na udawanym telefonie i w silniku Safari cała droga poza oknami systemu.
 - Dźwięku na ucho. Głośność jest zmierzona, ale o tym, czy jest przyjemnie, zdecyduje autor.

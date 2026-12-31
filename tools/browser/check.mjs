@@ -59,6 +59,60 @@ async function visit({ page, url, ok, shot }) {
   }
 }
 
+/**
+ * Zapis do pliku i z powrotem. Okien systemu nie da się kliknąć, więc plik przechodzi z rąk do rąk na stronie, ale reszta drogi jest
+ * prawdziwa: telefon udostępnia, a komputer odkłada do pobranych.
+ */
+async function keep({ page, url, ok, shot }) {
+  await page.open(`${url}?go=menu&lang=pl&name=Ola&balance=4320&played=30`);
+  await page.eval(`(() => {
+    const keep = (how, file) => { window.kept = file; window.how = how; }, press = HTMLElement.prototype.click;
+    navigator.canShare = () => true;
+    navigator.share = async ({ files: [file] }) => keep('arkusz', file);
+    const make = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (file) => { keep('pobrane', file); return make(file); };
+    HTMLAnchorElement.prototype.click = () => {};
+    HTMLInputElement.prototype.click = function () {
+      if (this.type !== 'file') { press.call(this); return; }
+      const box = new DataTransfer();
+      box.items.add(window.spoiled || window.kept);
+      this.files = box.files;
+      this.dispatchEvent(new Event('change'));
+    };
+    return 1;
+  })()`);
+  const FOLDER = 'dev.scenes.folder', balance = () => page.eval('dev.game.seat.balance');
+  /** Teczka otwarta i przewinięta tak, żeby przycisk był na ekranie. */
+  const open = async (id) => {
+    await page.eval("dev.game.go('folder')");
+    await page.scene('folder');
+    await sleep(900);
+    await page.eval(`${FOLDER}.wheel((${FOLDER}.spots.find((it) => it.id === '${id}').box[1] - ${FOLDER}.scroll - 60) / 0.4)`);
+    await page.until(`!${FOLDER}.moving`);
+  };
+  await open('save');
+  await page.press('save');
+  await page.until('Boolean(window.kept)');
+  const [name, how, phone] = await page.eval("[window.kept.name, window.how, matchMedia('(pointer: coarse)').matches]");
+  ok('zapis wychodzi do pliku', /^blackjack-ola-[\d-]+\.bolec$/.test(name) && how === (phone ? 'arkusz' : 'pobrane'), `${name}, ${how}`);
+  await sleep(600);
+  await shot('zapis');
+  await page.eval("(() => { dev.game.seat.forget(); window.spoiled = new File([new Uint8Array(400)], 'zepsuty.bolec'); return 1; })()");
+  await open('load');
+  await page.press('load');
+  await sleep(900);
+  ok('zepsuty plik niczego nie rusza', await balance() === 1000 && !(await page.eval(`${FOLDER}.found`)));
+  await page.eval('window.spoiled = null');
+  await page.press('load');
+  await page.until(`Boolean(${FOLDER}.found)`);
+  await sleep(900);
+  await shot('wczytanie');
+  ok('samo wybranie pliku jeszcze nic nie zmienia', await balance() === 1000);
+  await page.press('load');
+  await page.scene('menu');
+  ok('zapis wraca z pliku razem z imieniem', await balance() === 4320 && await page.eval('dev.game.seat.ledger.name') === 'Ola');
+}
+
 async function thumbs({ page, url, ok }) {
   await page.open(`${url}?go=wild&lang=pl&balance=1000&bet=50`);
   await sleep(500);
@@ -440,7 +494,7 @@ const PORT = 8031, SETS = [
   ['chrome', Chrome, {}, [table]],
   ['chrome', Chrome, {}, [retreat]],
   ['chrome', Chrome, {}, [visit, thumbs, rotation]],
-  ['chrome', Chrome, {}, [cheat, summary]],
+  ['chrome', Chrome, {}, [cheat, summary, keep]],
   ['chrome', Chrome, { w: 1440, h: 780, touch: false }, [keyboard, shop]],
   ['chrome', Chrome, {}, [offline], PORT + 1],
   ['chrome', Chrome, {}, [rescue]],
@@ -449,7 +503,7 @@ const PORT = 8031, SETS = [
   ['safari', Safari, {}, [table]],
   ['safari', Safari, {}, [retreat]],
   ['safari', Safari, {}, [visit, cheat]],
-  ['safari', Safari, {}, [cellar]],
+  ['safari', Safari, {}, [cellar, keep]],
   ['safari', Safari, {}, [summary, shop]],
   ['safari', Safari, {}, [update], PORT + 4],
 ], LAST = [['chrome', Chrome, {}, [smooth]], ['safari', Safari, {}, [smooth]]];

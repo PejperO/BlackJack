@@ -41,13 +41,14 @@ export class Stage {
     this.surface = new Surface(this.screen.w, this.screen.h);
     this.game = {
       time: 0, hover: mouse(device), seat: new Seat(this.store),
+      files: { save: async (name, bytes) => { this.saved = [name, bytes]; return 'kept'; }, open: (done) => { this.asked = done; } },
       shake() {}, buzz() {}, drape() {},
       go: (name, options) => { this.visited.push([name, options]); },
       rig: () => { const hand = this.decks.shift(); return hand ? stackedDeck(hand) : undefined; },
     };
     this.ui = {
-      button: (id, box, label, action, { off = false, keys = [], href = '' } = {}) => {
-        this.spots.set(id, { id, box, label, action, off, keys, href });
+      button: (id, box, label, action, { off = false, keys = [], href = '', slide = false } = {}) => {
+        this.spots.set(id, { id, box, label, action, off, keys, href, slide });
         return { hot: this.hot === id, down: false };
       },
       announce: (text) => { this.voice = text; },

@@ -10,7 +10,7 @@ import { LABEL, signed, summaryQuip } from '../game/coach.js';
 import { cards as parse, total } from '../game/deck.js';
 import { find, t } from '../i18n/index.js';
 import { Surface } from '../gfx/surface.js';
-import { Papers } from './papers.js';
+import { FINGER, Papers } from './papers.js';
 
 const HEAD = 143; // wysokość części z liczbami
 /** Wiersze ze znaczkiem „i” i wysokość na papierze, na której się stykają. */
@@ -97,7 +97,7 @@ export class Summary extends Papers {
   }
 
   /** Wysokość wiersza ze znaczkiem „i”. Na ekranach z drobnym pikselem jest wyższy, żeby palec w niego trafił. */
-  get tall() { return Math.max(13, Math.ceil(26 / this.screen.unit)); }
+  get tall() { return Math.max(13, Math.ceil(FINGER / this.screen.unit)); }
 
   /** Co wyjaśnić po stuknięciu w tym miejscu paragonu. Wiersze ze znaczkiem „i” mają własne przyciski. */
   what(x, y) {
@@ -108,8 +108,8 @@ export class Summary extends Papers {
 
   /** Znaczek „i” przy wierszu, a pod nim przycisk na całą jego szerokość. */
   info(ui, topic, label, x, y, clip) {
-    const { tall } = this, box = [x + 6, Math.round(y) + SEAM - (topic === ASKED[0] ? tall : 0), 114, tall];
-    return INFO[this.ready && this.reachable(box, clip) && ui.button(topic, box, label, () => this.explain(topic), { slide: true }).hot ? 1 : 0];
+    const { tall } = this, reach = this.ready && this.reach([x + 6, Math.round(y) + SEAM - (topic === ASKED[0] ? tall : 0), 114, tall], clip);
+    return INFO[reach && ui.button(topic, reach, label, () => this.explain(topic), { slide: true }).hot ? 1 : 0];
   }
 
   /* ---------- klatka ---------- */
@@ -155,8 +155,8 @@ export class Summary extends Papers {
     small7.draw(s, t('summary.you'), x + 9, y + 10, 'n1');
     small7.draw(s, t('summary.dealer'), x + 19 + Math.floor((w - 60) / 2), y + 10, 'n1');
     if (!session.mistakes.length) return;
-    const label = t(only ? 'summary.all' : 'summary.wrong'), bw = small7.measure(label) + 10, box = [Math.round(x + w - bw - 7), Math.round(y + 6), bw, 15], reach = [box[0] - 3, box[1] - 4, bw + 6, 23];
-    const state = this.reachable(reach, clip) ? ui.button('only', reach, label, () => { this.only = !this.only; this.write(); this.scroll = Math.min(this.scroll, this.limit); }, { keys: ['b'], slide: true }) : {};
+    const label = t(only ? 'summary.all' : 'summary.wrong'), bw = small7.measure(label) + 10, box = [Math.round(x + w - bw - 7), Math.round(y + 6), bw, 15], reach = this.reach([box[0] - 3, box[1] - 4, bw + 6, 23], clip);
+    const state = reach ? ui.button('only', reach, label, () => { this.only = !this.only; this.write(); this.scroll = Math.min(this.scroll, this.limit); }, { keys: ['b'], slide: true }) : {};
     s.blit(plaque(bw, 15, { fill: state.hot || state.down ? 'r3' : only ? 'n2' : 'r2', edge: 'n0' }), box[0], box[1]);
     small7.draw(s, label, box[0] + 5, box[1] + 4, 'i4');
   }

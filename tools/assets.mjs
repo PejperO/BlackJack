@@ -142,7 +142,7 @@ summary.open(Summary);
 await summary.run(6);
 shots.push(summary.draw().copy());
 
-const folder = new Stage(PHONE, { lang: 'en', balance: 4000, bet: 50, ledger: { name: GUESTS.en, visits: 4, visit: gameDay() } });
+const folder = new Stage(PHONE, { lang: 'en', balance: 4000, bet: 50, ledger: { name: GUESTS.en, visits: 4, visit: gameDay(), time: 2700 } });
 hands(folder.game.seat, 160, 20, 20);
 for (let i = 0; i < 21; i++) folder.game.seat.ledger.pet();
 folder.open(Folder);

@@ -21,6 +21,8 @@ const INKS = { S: ['g1', 'g2'], A: ['e3', 'e4'], B: ['e3', 'e4'], C: ['b3', 'b4'
 const PULL = 16;
 /** Opór po puszczeniu palca: rosnący z prędkością i stały. Bez stałego papier dopełzał do końca po jednym pikselu. */
 const DRAG = 4.2, FRICTION = 60;
+/** Najmniejszy bok przycisku w CSS px. Tyle też musi wystawać spod panelu to, co leży na papierze, żeby działało. */
+export const FINGER = 26;
 
 /**
  * Scena, która po tym dziedziczy, podaje: title, spoken, buttons (na dole), head (wysokość górnej części z liczbami), write(),
@@ -240,9 +242,9 @@ export class Papers {
     for (let i = 0; i < 5; i++) s.rect(x + 4 + i, y + 6 + i, 10 - i * 2, 1, 'g5');
   }
 
-  /** Czy przycisk na papierze widać w całości i nie przykrywa go strzałka. */
-  reachable([x, y, w, h], [, top, , height]) {
-    const { below } = this;
-    return y >= top && y + h <= top + height && !(below && x < below[0] + below[2] && x + w > below[0] && y < below[1] + below[3] && y + h > below[1]);
+  /** Ta część przycisku na papierze, w którą da się trafić, czyli bez tego, co wjechało pod panel. Null, gdy zostało za mało na palec. */
+  reach([x, y, w, h], [, top, , height]) {
+    const seen = Math.min(h, top + height - y);
+    return y >= top && seen * this.screen.unit >= FINGER ? [x, y, w, seen] : null;
   }
 }

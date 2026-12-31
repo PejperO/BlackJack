@@ -108,7 +108,13 @@ kto gra w kolejce, już na coś czeka i ma móc grać dalej.
 Monety wydaje się w **sklepiku Bolca**, i to wyłącznie na wygląd: sukno, rewers kart, futro kotki, strój Bolca. Szans i kart nie
 da się kupić.
 
-Całość zostaje statyczna, na darmowym GitHub Pages: bez serwera, bazy danych i kont. Postęp leży w przeglądarce gracza.
+Całość zostaje statyczna, na darmowym GitHub Pages: bez serwera, bazy danych i kont. Postęp leży w przeglądarce gracza, a kto
+chce, zapisuje go do pliku i zabiera na inne urządzenie.
+
+## Oczywistości
+
+Gra ma mieć to, czego każdy się po grze spodziewa, byle niczego nie zasłaniało i nie kazało czekać: zapis do pliku, licznik czasu
+i ustawienia. Wzorem jest **Candlelight Casino**, druga gra autora: to, co wspólne, ma działać w obu tak samo.
 
 ## Sekret
 

@@ -29,8 +29,11 @@ luck, and every hand you played.
 
 - **Your name.** Bolec asks for it at the door, writes it on your file, your guest card and the felt in front of your chair,
   and then uses it against you. You can also keep it to yourself.
-- **Your file** keeps the lifetime balance, 24 badges and the spots on the cheat sheet you still get wrong. It also answers
-  the question every casino hears: it compares your hands with what an honest deck should have given you.
+- **Your file** keeps the lifetime balance, the time you have spent at the table, 24 badges and the spots on the cheat sheet
+  you still get wrong. It also answers the question every casino hears: it compares your hands with what an honest deck
+  should have given you.
+- **A save file.** The whole game can be saved to a file and opened on another phone or computer. It is sealed, so editing it
+  only breaks it, and an older save will not undo the hands you have lost since.
 - **The guest card** gets a stamp and some coins when you first sit down each day. The days need not be in a row, so a
   break costs nothing. A day starts at 5 am, so a late night still counts as the evening before. The card is always there to
   look at in your file.
@@ -50,7 +53,7 @@ Nothing here makes you wait. When the coins run out, Bolec hands you a rescue ca
 time you go broke on the same day and full again tomorrow.
 
 It is play money only: coins cannot be bought and win nothing. There is no server either. Everything the game remembers,
-your name included, stays in your browser.
+your name included, stays in your browser, unless you save it to a file yourself.
 
 ## Table rules
 
@@ -112,7 +115,7 @@ Plain HTML, CSS and JavaScript modules with no dependencies. The game itself has
 | `js/game` | rules, odds, strategy, session, and Bolec's head |
 | `js/scenes` | curtain, reception, menu, table, tutorial, summary, player's file, shop |
 | `js/art`, `js/actors` | drawings and the things that move |
-| `js/core`, `js/gfx` | screen, input, animation, sound, renderer |
+| `js/core`, `js/gfx` | screen, input, animation, sound, saves, renderer |
 | `js/i18n` | every line in Polish and English |
 | `tests`, `tools` | tests, local server, icons and screenshots |
 | `docs` | design notes and decisions, in Polish |

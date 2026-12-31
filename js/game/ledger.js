@@ -1,5 +1,5 @@
 /*
- * Teczka gracza: imię, co się wydarzyło od pierwszej ręki, odznaki i pola ściągi, na których trafiają się błędy.
+ * Teczka gracza: imię, czas przy grze, co się wydarzyło od pierwszej ręki, odznaki i pola ściągi, na których trafiają się błędy.
  * Obok tego, co wypadło, liczy też, co powinno wypaść przy uczciwej talii, więc każdy może sprawdzić kasyno.
  */
 import { cards, total } from './deck.js';
@@ -39,8 +39,10 @@ const POINTS = 120;
 
 const COUNTS = [
   'hands', 'wins', 'pushes', 'losses', 'naturals', 'houses', 'decisions', 'right', 'blunders', 'best', 'run', 'streak', 'clean', 'pets',
-  'broken', 'brokenDue', 'brokenVar', 'landed', 'landedDue', 'landedVar', 'visits', 'falls', 'scratched', 'refused', 'doubled', 'paid',
+  'broken', 'brokenDue', 'brokenVar', 'landed', 'landedDue', 'landedVar', 'visits', 'falls', 'scratched', 'refused', 'doubled', 'paid', 'time',
 ];
+/** Czas gry zapisuje się co tyle sekund i na wyjściu. */
+const MINUTE = 60;
 /** Najdłuższe imię w teczce. */
 export const LONGEST = 12;
 
@@ -61,6 +63,8 @@ const isDay = (text) => /^\d{4}-\d\d-\d\d$/.test(text);
 const natural = (text) => { const list = cards(text); return list.length === 2 && total(list).sum === 21; };
 
 export class Ledger {
+  #fresh = 0; // sekundy, których jeszcze nie ma w zapisie
+
   constructor(store) { this.store = store; this.load(); }
 
   /** Czyta teczkę z zapisu i bierze z niej tylko to, co ma sens. */
@@ -87,6 +91,20 @@ export class Ledger {
   toJSON() { const { store, news, ...data } = this; return data; }
 
   save() { this.store.set({ ledger: this.toJSON() }); }
+
+  /** Kolejne sekundy przy grze. */
+  spend(seconds) {
+    this.time += seconds;
+    this.#fresh += seconds;
+    if (this.#fresh >= MINUTE) this.clockOut();
+  }
+
+  /** Dopisuje czas do zapisu. Gdy w drugiej karcie zapisał coś ktoś inny, ustępuje, żeby nie cofnąć mu portfela. */
+  clockOut() {
+    this.time = Math.round(this.time);
+    if (this.#fresh && !this.store.stale) this.save();
+    this.#fresh = 0;
+  }
 
   /** Czy nikt tu jeszcze nic nie zapisał. */
   get blank() { return !this.store.get('ledger'); }
