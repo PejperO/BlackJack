@@ -6,7 +6,7 @@ export class Page {
   async open(url) {
     // sprzątanie na stronie bez gry, bo gra zapisuje się w każdej chwili
     await this.load(new URL('style.css', url).href);
-    await this.eval("['blackjack-save', 'blackjack-said'].forEach((key) => localStorage.removeItem(key))");
+    await this.eval("['blackjack-save', 'blackjack-said', 'blackjack-prefs'].forEach((key) => localStorage.removeItem(key))");
     await this.load(url);
     await this.ready();
   }

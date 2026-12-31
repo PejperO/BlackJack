@@ -1,5 +1,11 @@
 /* English texts. Same keys as pl.js, checked by tests. *Stars* highlight words in the bubble. */
 export const en = {
+  options: {
+    openLabel: 'Settings', title: 'SETTINGS', done: 'DONE', keys: 'M mutes everything, G the music',
+    music: 'Music', effects: 'Sounds', language: 'Language', full: 'Full screen', slow: 'Save battery', festive: 'Holiday decorations',
+    fullLabel: 'Full screen', slowLabel: 'Save battery, at most 30 frames a second', festiveLabel: 'Holiday decorations', onLabel: 'on', offLabel: 'off',
+    muteLabel: '{what}, now {level} of 10. Mute', wakeLabel: '{what}, now {level} of 10. Turn on', lessLabel: '{what}, now {level} of 10. Quieter', moreLabel: '{what}, now {level} of 10. Louder',
+  },
   ui: {
     title: 'BlackJack | PejperO',
     enter: 'tap to enter',
@@ -16,8 +22,6 @@ export const en = {
     more: 'PLAY ON',
     soundOn: 'Sound is on. Mute everything',
     soundOff: 'Sound is off. Turn on',
-    musicOn: 'Music is on. Keep effects only',
-    musicOff: 'Music is off. Turn on',
     language: 'Zmień na polski',
     site: 'Author: PejperO',
     odds: '{label}, {sub}, {percent}% chance to win',

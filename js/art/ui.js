@@ -169,6 +169,30 @@ RRIIRRRIIRR
 .W.WWWWW.W.
 .W.W...W.W.
 WWWW...WWWW`),
+  gear: icon(`
+....WWW....
+.WW.WWW.WW.
+.WWWWWWWWW.
+..WWWWWWW..
+WWWW...WWWW
+WWWW...WWWW
+WWWW...WWWW
+..WWWWWWW..
+.WWWWWWWWW.
+.WW.WWW.WW.
+....WWW....`),
+  minus: icon(`
+WWWWWWW
+WWWWWWW`),
+  plus: icon(`
+...WW...
+...WW...
+...WW...
+WWWWWWWW
+WWWWWWWW
+...WW...
+...WW...
+...WW...`),
   clear: icon(`
 WW...WW
 WWW.WWW
@@ -376,6 +400,24 @@ export function drawBubble(s, x, y, speech, { shown = Infinity, tail = 'left', t
 }
 
 export const speechLength = (speech) => speech.lines.flat().reduce((n, word) => n + word.text.length + 1, 0);
+
+/** Przełącznik: złota gałka na zielonym, gdy włączony. */
+export function switcher(on, { down = false, hot = false } = {}) {
+  return cached(`x|${on}|${down}|${hot}`, () => {
+    const s = new Surface(26, 18), y = down ? 3 : 2, x = on ? 13 : 3;
+    s.panel(0, y, 26, 13, 'n0', 3).panel(1, y + 1, 24, 11, hot ? 'g4' : 'g2', 3).panel(2, y + 2, 22, 9, on ? 'e3' : 'n2', 2);
+    return s.panel(x, y + 2, 10, 9, on ? 'g3' : 'n4', 2).panel(x, y + 2, 9, 8, on ? 'g4' : 'n5', 2);
+  });
+}
+
+/** Przełącznik języka: oba skróty, a wybrany na czerwonym polu. */
+export function tongues(now, { hot = false } = {}) {
+  return cached(`l|${now}|${hot}`, () => {
+    const s = plaque(35, 19, { edge: hot ? 'g4' : 'g2' }).copy().panel(now === 'pl' ? 3 : 17, 3, 15, 13, 'r2', 1);
+    for (const [i, code] of ['pl', 'en'].entries()) small7.center(s, code.toUpperCase(), 10.5 + i * 14, 6, now === code ? 'g5' : 'n5');
+    return s;
+  });
+}
 
 /** Pasek z czterema kolorami: ozdobnik pod tytułami. */
 export function suitsRow() {

@@ -49,6 +49,8 @@ export class Menu {
 
   leave() { this.clock.clear(); this.joker.hush(); }
 
+  translated() { this.candles.blaze(0.5); this.joker.quip({ topic: 'menu.english', mood: 'wink' }); }
+
   resize(screen) {
     const { w, h, portrait, safe } = this.screen = screen, s = new Surface(w, h);
     const usable = h - safe.top - safe.bottom, scale = portrait && (usable < 316 || w < 184) ? 2 : 3, title = feast.xmas ? snowed(logo(scale)) : logo(scale), at = this.at = { title };
@@ -167,7 +169,7 @@ export class Menu {
     const [fx, fy] = at.foot, site = ui.button('site', [fx - 5, fy - 4, at.mark.w + 10, 20], find('ui.site'), null, { href: SITE });
     s.shadow(at.mark, fx + 1, fy + 1).blit(site.hot || site.down ? at.markHot : at.mark, fx, fy);
     this.shelf(s, ui);
-    corner(s, ui, this.game, at.icons, { onLanguage: () => { this.candles.blaze(0.5); this.joker.quip({ topic: 'menu.english', mood: 'wink' }); } });
+    corner(s, ui, this.game, at.icons, { onLanguage: () => this.translated() });
   }
 
   /** Lewy górny róg: teczka gracza i sklepik. Czerwona kropka podskakuje przy nowej odznace, a przy sklepiku, dopóki gracz tam nie zajrzy, a ma już za co. */

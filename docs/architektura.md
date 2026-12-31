@@ -5,10 +5,10 @@
 | `js/gfx/` | paleta i `Surface`, czyli obraz z indeksów palety, bez dostępu do strony |
 | `js/art/` | rysunki: czcionki, karty, figury, Bolec, krupier, żetony, sala, przyciski, zdrapka, ściąga, paragon, odznaki, naklejka z imieniem, logo |
 | `js/actors/` | rzeczy, które żyją: karta na sprężynach, Bolec, krupier, kotka na szuflerze, świece, pogoda za oknem i małe scenki, w których to wszystko gra razem |
-| `js/core/` | ekran i skala, zegar i sprężyny, przyciski, Wstecz, dźwięk i muzyka, zapis, pliki gracza (`files.js`) i ich pieczęć (`vault.js`) |
+| `js/core/` | ekran i skala, zegar i sprężyny, rytm klatek, przyciski, Wstecz, dźwięk i muzyka, zapis, ustawienia urządzenia (`prefs.js`), pliki gracza (`files.js`) i ich pieczęć (`vault.js`) |
 | `js/game/` | zasady, dokładne szanse, strategia, sesja, portfel (`seat.js`), teczka gracza (`ledger.js`), szafa z ozdobami (`wardrobe.js`), kalendarz świąt (`calendar.js`), Powtórka (`drill.js`), zdrapki i głowa Bolca (`coach.js`) |
 | `js/i18n/` | wszystkie teksty po polsku i angielsku |
-| `js/scenes/` | kurtyna, recepcja (`hello.js`, pytanie o imię), menu, stół, samouczek, podsumowanie, teczka i sklepik, a nad stołem zdrapka, karta gościa i ściąga |
+| `js/scenes/` | kurtyna, recepcja (`hello.js`, pytanie o imię), menu, stół, samouczek, podsumowanie, teczka i sklepik, nad stołem zdrapka, karta gościa i ściąga, a nad każdą sceną ustawienia |
 | `js/main.js` | pętla, przejścia za kurtyną, wejście |
 | `js/dev.js` | skróty do testów, ładowane tylko na localhoście |
 | `sw.js` | praca bez internetu |
@@ -23,8 +23,8 @@
 gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki niczego nie psuje.
 
 - Scena ma `enter(options)`, `leave()`, `resize(screen)`, `update(dt)`, `draw(surface, ui)`, `tap(x, y)` i `busy`, a gdy trzeba, też
-  `drag`, `drop`, `hover`, `wheel`, `rush` (dotknięcie w trakcie animacji), `covered` (czy coś leży na wierzchu) i `fold`
-  (chowa to). Gdy `busy` jest fałszem, pętla rysuje około 60 klatek, a po 30 s bez dotknięcia 20.
+  `drag`, `drop`, `hover`, `wheel`, `rush` (dotknięcie w trakcie animacji), `covered` (czy coś leży na wierzchu), `fold`
+  (chowa to) i `translated` (zmienił się język, więc to, co ktoś właśnie mówi, ma wrócić w nowym albo ucichnąć).
 - Stół to `Felt` (sala, karty, efekty) i na nim `Table` (przebieg gry). `Sandbox` (`sandbox.js`) to ten sam stół z portfelem na niby
   i kartami układanymi z góry. Dziedziczą po nim samouczek (`Lesson`) i Powtórka (`Drill`), więc żadne z nich nie rusza zapisu.
 - Powtórka: `plan(owed)` z `game/drill.js` wybiera dziesięć pól ściągi, a `situation(field)` układa talię, z której wyjdzie to pole.
@@ -50,6 +50,9 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   obecnego (`unpack`). Szyfruje i pieczętuje `core/vault.js`, a z telefonem albo dyskiem rozmawia `core/files.js`. **Formatu pliku nie
   wolno zmienić**, bo ktoś ma już taki u siebie. Nowy sposób dostaje nowy nagłówek i działa obok starego. Pilnuje tego prawdziwy plik
   z wersji 1.8 w `tests/saves.test.js`.
+- Ustawienia (`scenes/options.js`) należą do `game`, a nie do sceny. Pętla rysuje wszystko przez `game.options.over(scena, …)`: gdy panel
+  jest otwarty, scena pod spodem żyje dalej, tylko jej przyciski milczą. Same wartości trzyma `core/prefs.js` pod kluczem
+  `blackjack-prefs`. Należą do urządzenia, więc nie jadą w pliku z zapisem i przeżywają zaczynanie od zera.
 - Imię leży w `ledger.name`: `null` znaczy, że nikt jeszcze nie pytał, a pusty tekst, że gość woli zostać bez imienia. `address()`
   w `js/i18n` mówi Bolcowi, jak wołać gracza, i odzywa się przed każdą sceną w `show()`.
 - Ozdoby ze sklepiku: `Wardrobe` pamięta, co kupione i założone, `art/styles.js` ma wzory, a `art/look.js` mówi, co widać teraz.
@@ -61,8 +64,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   grę otwartą na noc, w której zmienia się pora roku, zobaczy nowe dachy dopiero po odświeżeniu.
 - `Shop` dziedziczy po `Felt`, czyli stoi na prawdziwym stole. Wybraną rzecz trzyma w `tried`, a wygląd dogania ją w animacji.
 - Co Bolec powie, wybiera `game/coach.js` (temat i mina), a którą kwestię, `quip` w `js/i18n`: żadna nie wraca, póki nie padną wszystkie
-  z tematu, a imię pada najwyżej co trzeci raz (gdy te zasady się kłócą, wygrywa druga). Numery tych, które już padły, leżą pod kluczem `blackjack-said`, osobno od zapisu gry (`blackjack-save`) i dźwięku
-  (`blackjack-sound`).
+  z tematu, a imię pada najwyżej co trzeci raz (gdy te zasady się kłócą, wygrywa druga). Numery tych, które już padły, leżą pod kluczem `blackjack-said`, osobno od zapisu gry
+  (`blackjack-save`), dźwięku (`blackjack-sound`) i ustawień (`blackjack-prefs`).
 - Przyciski to przezroczyste `<button>` nad płótnem. Scena woła `ui.button(...)` w każdej klatce i dostaje stan
   `{ hot, down }`, a wygląd rysuje sama. Dzięki temu działa klawiatura i czytnik ekranu. To, co pyta o plik, udostępnia albo włącza
   pełny ekran, dostaje `native: true`, bo na takie rzeczy przeglądarka zgadza się tylko przy prawdziwym kliknięciu.
@@ -72,7 +75,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
 - `Screen` (`core/screen.js`) mierzy miejsce, wybiera układ i rozmiar piksela (`grid`) i przelicza dotknięcia na siatkę gry (`point`).
   Na telefonie leżącym na boku obraca całe `#game` z powrotem do pionu (`turn`: 0, 90 albo 270) razem z wcięciami, więc sceny o niczym
   nie wiedzą. Kto szuka miejsca na ekranie sam, tak jak `pixel` w `check.mjs`, musi ten obrót uwzględnić.
-- Gdy coś się rusza, pętla rysuje każdą klatkę ekranu, także na 120 Hz. Na ekran idą tylko te, w których coś się zmieniło,
+- Rytm klatek trzyma `core/pace.js`: co któreś odświeżenie ekranu, zawsze to samo, tak żeby wyszło co najmniej 60 na sekundę, a przy
+  oszczędzaniu baterii i w grze zostawionej na dwie minuty 30. Na ekran idą tylko te klatki, w których coś się zmieniło,
   i co trzydziesta z pozostałych (`present`). Bolec zmienia pozę najwyżej 30 razy na sekundę i tylko wtedy, gdy jest inna niż
   poprzednia, bo jego rysowanie jest najdroższe w całej grze.
 - Na każdy krok do menu (ściąga, stół, podsumowanie) leży w historii przeglądarki jeden wpis, więc Wstecz cofa o krok, zamiast
@@ -107,6 +111,8 @@ gotowy od razu, a animacja tylko go dogania: zamknięcie strony w połowie ręki
   (`actors/candles.js`, `actors/cat.js`, `scenes/menu.js`). Podgląd: `?date=2026-12-24`.
 - **Scenka przy stole**: metoda w `Skits` i jej nazwa w `NAMES`, a kwestie Bolca w `say.skit` pod tą samą nazwą. Podgląd:
   `dev.skit('mouse')` przy stole. Nic w niej nie może wejść na karty ani zależeć od tego, czy się skończy.
+- **Ustawienie**: wartość w `PLAIN` (`core/prefs.js`), wiersz w `rows` (`scenes/options.js`) i nazwa w `options` w obu językach. Panel
+  jest już na styk: z sześcioma wierszami i podpowiedzią dla klawiatury ma 208 px, a najniższy ekran w poziomie 212.
 - **Przycisk**: pole dotyku ma mieć co najmniej 26 CSS px i nie zachodzić na sąsiadów, także gdy rysunek jest mniejszy.
   Na papierze, który da się przesuwać, dostaje `slide: true`. Pilnuje tego `tests/buttons.test.js` na wszystkich ekranach z `tests/devices.js`. Znak, którego czcionka nie ma, wywraca testy scen.
 

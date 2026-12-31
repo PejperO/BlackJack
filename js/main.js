@@ -5,6 +5,8 @@ import { audio } from './core/audio.js';
 import { ease } from './core/anim.js';
 import { files } from './core/files.js';
 import { Hotspots } from './core/hotspots.js';
+import { Pace } from './core/pace.js';
+import { prefs } from './core/prefs.js';
 import { Screen } from './core/screen.js';
 import { store } from './core/store.js';
 import { STEPS, Trail } from './core/trail.js';
@@ -16,6 +18,7 @@ import { Folder } from './scenes/folder.js';
 import { Hello } from './scenes/hello.js';
 import { Lesson } from './scenes/lesson.js';
 import { Menu } from './scenes/menu.js';
+import { Options } from './scenes/options.js';
 import { Shop } from './scenes/shop.js';
 import { Splash } from './scenes/splash.js';
 import { Summary } from './scenes/summary.js';
@@ -37,6 +40,8 @@ const game = {
   quake: null,
   seat: new Seat(store()),
   files,
+  /** Ustawienia. Zmieniły się ozdoby albo język, więc każda scena maluje się od nowa. */
+  options: new Options(() => { for (const scene of Object.values(scenes)) scene.sized = null; }),
   get hover() { return mouse.matches; },
   /** Czy ktoś prosi system o mniej ruchu. */
   get calm() { return calm.matches; },
@@ -62,10 +67,9 @@ const game = {
   },
 };
 const SHUT = 0.36;
-/** Po tylu ms bez dotknięcia gra zwalnia. */
-const ALONE = 30000;
-/** Po tylu ms nikogo już przy grze nie ma i czas gry przestaje się liczyć. */
+/** Po tylu ms bez dotknięcia nikogo już przy grze nie ma: czas gry staje, a klatek jest o połowę mniej. */
 const GONE = 120000;
+const pace = new Pace();
 const scenes = { splash: new Splash(game), hello: new Hello(game), menu: new Menu(game), table: new Table(game), lesson: new Lesson(game), drill: new Drill(game), summary: new Summary(game), folder: new Folder(game), shop: new Shop(game), cellar: new Cellar(game) };
 
 /** Tło sceny maluje się dopiero, gdy jest potrzebne, zwykle za zasuniętą kurtyną, więc tego nie widać. */
@@ -110,6 +114,7 @@ let falls = 0, fell = -Infinity;
 function recover(error) {
   console.error(error);
   if (stopped) return;
+  game.options.fold();
   const now = performance.now();
   falls = now - fell < 8000 ? falls + 1 : 1;
   fell = now;
@@ -148,24 +153,23 @@ function frame(now) {
 function tick(now) {
   if (back && !game.change) {
     back = false;
-    if (!current.fold?.()) current.exit?.();
+    if (!game.options.fold() && !current.fold?.()) current.exit?.();
   }
-  // Gdy coś się rusza, gra bierze każdą klatkę, jaką daje ekran. Dawny próg 10 ms na monitorze 100 Hz gubił co szóstą, i to nierówno.
-  // W spokojnej chwili starcza około 60, a grze zostawionej samej sobie 20 na świece i oddech kotki, żeby oszczędzać baterię.
-  const rest = now - last, away = now - touched, live = current.busy || game.change || game.quake || away < 900;
-  if (rest < (live ? 3 : away < ALONE ? 11.5 : 48)) return;
+  // odstępy między klatkami mają być zawsze takie same, więc rytm nie zależy od tego, ile się akurat rusza
+  const rest = now - last, away = now - touched, live = away < GONE || current.busy || game.change;
+  if (!pace.due(now, prefs.slow || !live ? 30 : 60)) return;
   if (away < GONE && name !== 'splash') game.seat.ledger.spend(Math.min(1, rest / 1000));
   const dt = Math.min(0.05, rest / 1000), s = screen.surface;
   last = now;
   game.time += dt;
   const closed = transition(dt);
   // scena docelowa jest znana, zanim zasunie się kurtyna, a im bliżej dotknięcia, tym pewniej przeglądarka uzna wpis za ruch gracza
-  if (!back) trail.keep((STEPS[game.change?.next ?? name] || 0) + (current.covered ? 1 : 0), now);
+  if (!back) trail.keep((STEPS[game.change?.next ?? name] || 0) + Number(Boolean(current.covered)) + Number(game.options.open), now);
   prepare(current);
   ui.enabled = !game.change;
   current.update(dt);
-  ui.begin(Boolean(current.moving));
-  current.draw(s, ui);
+  ui.begin(Boolean(current.moving) && !game.options.open);
+  game.options.over(current, s, ui);
   ui.end();
   if (closed) game.drape(s, closed);
   let dx = 0, dy = 0;
@@ -193,26 +197,34 @@ const wake = () => { touched = performance.now(); audio.unlock(); };
 for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, wake, { passive: true });
 for (const type of ['pointerup', 'click', 'keydown']) addEventListener(type, () => trail.touch(performance.now()), { capture: true, passive: true });
 // najpierw poganianie, potem przycisk: inaczej klawisz ruchu poganiałby animację, którą sam zaczyna
-for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (!game.change) current.rush?.(); }, { capture: true, passive: true });
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { if (!game.change && !game.options.open) current.rush?.(); }, { capture: true, passive: true });
 let pressed = false;
 /** Dotknięcie sceny, wprost na płótnie albo przez przycisk na przesuwanym papierze. Fałsz: niech ten przycisk nie działa. */
 function touch(event) {
   if (game.change || !event.isPrimary) return false;
   pressed = true;
-  return current.tap(...screen.point(event));
+  if (!game.options.open) return current.tap(...screen.point(event));
+  game.options.tap(...screen.point(event));
+  return true;
 }
 canvas.addEventListener('pointerdown', touch);
 addEventListener('pointermove', (event) => {
   touched = performance.now();
+  if (game.options.open) { if (pressed && event.isPrimary) game.options.drag(...screen.point(event)); return; }
   if (pressed && event.isPrimary) for (const step of event.getCoalescedEvents?.() || [event]) current.drag?.(...screen.point(step));
   else if (event.pointerType === 'mouse') current.hover?.(...screen.point(event));
 });
-for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; current.drop?.(); });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressed = false; game.options.drop(); current.drop?.(); });
 // na całym oknie, bo nad odznaką i każdym innym przyciskiem kółko kręci się na nim, a nie na płótnie
-addEventListener('wheel', ({ deltaY, ctrlKey }) => { if (!ctrlKey && !game.change) { touched = performance.now(); current.wheel?.(deltaY); } }, { passive: true });
+addEventListener('wheel', ({ deltaY, ctrlKey }) => { if (!ctrlKey && !game.change && !game.options.open) { touched = performance.now(); current.wheel?.(deltaY); } }, { passive: true });
 /** Klawisze do przewijania papierów. */
 const SCROLL = { ArrowDown: 100, ArrowUp: -100, PageDown: 400, PageUp: -400, Home: -1e5, End: 1e5 };
-addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });
+addEventListener('keydown', ({ key }) => { if (SCROLL[key] && !game.change && !game.options.open) { touched = performance.now(); current.wheel?.(SCROLL[key]); } });
+/** Wyciszanie z klawiatury działa wszędzie, także nad ustawieniami, byle nie wtedy, gdy ktoś wpisuje imię. */
+const MUTES = { m: () => audio.toggle(), g: () => audio.toggleMusic() };
+addEventListener('keydown', ({ key, repeat, ctrlKey, metaKey, altKey }) => {
+  if (!repeat && !ctrlKey && !metaKey && !altKey && (!game.typing || game.options.open)) MUTES[key.toLowerCase()]?.();
+});
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 document.addEventListener('visibilitychange', () => { comeBack(); if (document.hidden) { game.seat.ledger.clockOut(); audio.sleep(); } else if (audio.ctx) audio.unlock(); });
 for (const type of ['focus', 'pageshow', 'storage']) addEventListener(type, comeBack);

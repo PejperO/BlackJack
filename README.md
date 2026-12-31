@@ -107,13 +107,13 @@ Plain HTML, CSS and JavaScript modules with no dependencies. The game itself has
   the table upright even when you play lying on your side: browsers will not let a page lock the screen, so the game
   turns itself back.
 - **Sound** is synthesised with Web Audio, including music that never repeats note for note and thickens when you are on
-  a winning streak. It has its own switch, for those who only want the chips to click.
+  a winning streak. It has a volume of its own in the settings, for those who only want the chips to click.
 - **Odds** are exact, not simulated: every way the cards left in six decks can play out is counted in a few milliseconds.
 
 | Folder | What is inside |
 | --- | --- |
 | `js/game` | rules, odds, strategy, session, and Bolec's head |
-| `js/scenes` | curtain, reception, menu, table, tutorial, summary, player's file, shop |
+| `js/scenes` | curtain, reception, menu, table, tutorial, summary, player's file, shop, settings |
 | `js/art`, `js/actors` | drawings and the things that move |
 | `js/core`, `js/gfx` | screen, input, animation, sound, saves, renderer |
 | `js/i18n` | every line in Polish and English |

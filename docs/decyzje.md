@@ -20,6 +20,17 @@ zlecenia, fabuła i inne gry, bo to dalej ma być blackjack na pięć minut, ani
   Bez `accept` przy wyborze, bo telefony nie znają naszej końcówki i wyszarzyłyby plik.
 - **Czas liczy się od tej wersji.** Wcześniej nikt go nie mierzył, a zgadywanie z liczby rozdań byłoby zmyślaniem. Gra zostawiona sama
   sobie się nie liczy: po dwóch minutach bez dotknięcia klepsydra staje.
+- **Zębatka zajęła miejsce nutki, a głośnik został.** Piąta ikona nie mieści się przy stole na najwęższym telefonie. Wyciszenie wszystkiego
+  musi być pod ręką, bo gra się w kolejce, a samą muzykę ucisza się raz na zawsze. Na klawiaturze dalej robi to G.
+- **Suwaki tylko ściszają.** Pełny suwak to głośność zmierzona dla całej gry (`tools/loudness.js`). Głośniej mogłoby charczeć
+  z głośnika telefonu.
+- **Oszczędzanie baterii, czyli 30 klatek, jest do włączenia, a nie domyślne.** Tester brał już raz spokojną grę za 30 klatek i nie był
+  to komplement.
+- **Wyłączone ozdoby zostawiają pogodę za oknem.** Śnieg w zimie to pora roku, a nie święto.
+- **Jeden równy rytm klatek zamiast oszczędzania w spokojnych chwilach.** Tak wyszło w kasynie, gdzie autor widział przycinanie na monitorze
+  120 Hz: odstępy między klatkami skakały między 8, 17 i 33 ms. Oko nie liczy klatek, tylko widzi, że rytm się zmienia. Dlatego gra
+  rysuje co któreś odświeżenie, zawsze to samo, i nigdy mniej niż 60 na sekundę. To odwołuje część decyzji z 1.7: gra nie bierze już
+  każdej klatki szybkiego ekranu, gdy coś się rusza. Klatki bez zmian dalej nie idą na ekran.
 - **Światło świec liczy się raz, a nie pięć razy.** Każda sala ma pięć odcieni i dla każdego liczyło się od nowa. Teraz sala stołu powstaje
   w około 2 ms zamiast 10 na Macu, a więc o tyle samo razy szybciej na telefonie. Obraz jest co do piksela ten sam, porównany na
   wszystkich ekranach z testów.

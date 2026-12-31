@@ -1,5 +1,11 @@
 /* Polskie teksty. *Gwiazdki* wyróżniają słowa w dymku. Formy bez rodzaju: nie wiemy, kto gra. */
 export const pl = {
+  options: {
+    openLabel: 'Ustawienia', title: 'USTAWIENIA', done: 'GOTOWE', keys: 'M wycisza wszystko, G muzykę',
+    music: 'Muzyka', effects: 'Dźwięki', language: 'Język', full: 'Pełny ekran', slow: 'Oszczędzaj baterię', festive: 'Ozdoby na święta',
+    fullLabel: 'Pełny ekran', slowLabel: 'Oszczędzanie baterii, najwyżej 30 klatek na sekundę', festiveLabel: 'Ozdoby na święta', onLabel: 'włączone', offLabel: 'wyłączone',
+    muteLabel: '{what}, teraz {level} z 10. Wycisz', wakeLabel: '{what}, teraz {level} z 10. Włącz', lessLabel: '{what}, teraz {level} z 10. Ciszej', moreLabel: '{what}, teraz {level} z 10. Głośniej',
+  },
   ui: {
     title: 'BlackJack | PejperO',
     enter: 'dotknij, żeby wejść',
@@ -16,8 +22,6 @@ export const pl = {
     more: 'GRAJ DALEJ',
     soundOn: 'Dźwięk włączony. Wycisz wszystko',
     soundOff: 'Dźwięk wyłączony. Włącz',
-    musicOn: 'Muzyka włączona. Zostaw same efekty',
-    musicOff: 'Muzyka wyłączona. Włącz',
     language: 'Switch to English',
     site: 'Strona autora: PejperO',
     odds: '{label}, {sub}, szansa na wygraną {percent}%',

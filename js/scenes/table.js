@@ -116,6 +116,14 @@ export class Table extends Felt {
     if (this.phase === 'busy' && !this.sheet?.open) this.hurry = true;
   }
 
+  /** Pytanie krupiera i rada Bolca wracają w nowym języku. */
+  translated() {
+    super.translated();
+    this.whisper = '';
+    if (this.phase === 'insurance') { this.whisper = t('dealer.insurance'); this.tease(); }
+    else if (this.tip && this.phase === 'play') this.advise(this.hands[this.active]);
+  }
+
   /* ---------- stawka ---------- */
 
   /** Między rękami w stosiku leży stawka na następną, ale dopiero, gdy zejdą z niego żetony z poprzedniej. */

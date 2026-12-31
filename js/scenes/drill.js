@@ -102,6 +102,11 @@ export class Drill extends Sandbox {
     this.next();
   }
 
+  translated() {
+    super.translated();
+    if (this.missed && this.phase === 'play') super.advise(this.hands[0]);
+  }
+
   /** Pomyłka: od tej chwili ta ręka wygląda jak w Szkółce, a przejść dalej można tylko ruchem z koroną. */
   correct() {
     const [hand] = this.hands;

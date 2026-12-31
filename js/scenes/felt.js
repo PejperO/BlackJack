@@ -86,6 +86,12 @@ export class Felt {
 
   leave() { this.clock.clear(); this.skits.stop(); this.joker.hush(); }
 
+  /** Zmienił się język: napis na środku od razu jest w nowym, a Bolec milknie. */
+  translated() {
+    if (this.banner?.name) this.banner.lines = find(`banner.${this.banner.name}`);
+    this.joker.hush();
+  }
+
   /* ---------- sala ---------- */
 
   resize(screen) {
@@ -248,7 +254,7 @@ export class Felt {
   label(text, x, y, tone = '') { this.labels.push({ text, x, y, tone, age: 0 }); }
 
   /** Wielki napis na środku stołu. top i wide: największa skala liter w pionie i w poziomie. */
-  show(name, { look = null, hold = 1.15, top = 3, wide = 2 } = {}) { this.banner = { lines: find(`banner.${name}`), age: 0, hold, look, top: this.at.portrait ? top : Math.min(top, wide) }; }
+  show(name, { look = null, hold = 1.15, top = 3, wide = 2 } = {}) { this.banner = { name, lines: find(`banner.${name}`), age: 0, hold, look, top: this.at.portrait ? top : Math.min(top, wide) }; }
 
   /** Wygrana nabija się po kolei: karta, karta, suma. */
   async tally(hand, { slow = false, step = 0 } = {}) {

@@ -98,10 +98,16 @@ export class Lesson extends Sandbox {
   /* ---------- narzędzia scenariusza ---------- */
 
   tell(topic, mood) {
-    this.told = { text: quip(`lesson.${topic}`), mood };
+    this.told = { topic, text: quip(`lesson.${topic}`), mood };
     this.aside = false;
     this.joker.enter();
     this.joker.say(this.told.text, mood);
+  }
+
+  /** To samo jeszcze raz, tylko w nowym języku. */
+  translated() {
+    super.translated();
+    if (this.told) this.tell(this.told.topic, this.told.mood);
   }
 
   /** Wielki napis z promieniami, który zostaje, aż gracz pójdzie dalej. wide: największa skala na ekranie w poziomie. */

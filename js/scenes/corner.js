@@ -1,6 +1,5 @@
-/* Ikony w prawym górnym rogu: dźwięk, muzyka, wyjście, ściąga i język. Wspólne dla wszystkich scen. */
-import { small7 } from '../art/font.js';
-import { iconButton, plaque } from '../art/ui.js';
+/* Ikony w prawym górnym rogu: dźwięk, ustawienia, wyjście, ściąga i język. Wspólne dla wszystkich scen. */
+import { iconButton, tongues } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { language, setLanguage, t } from '../i18n/index.js';
 
@@ -12,11 +11,12 @@ const reach = (x, top, w, last = false) => [x - 1, top - 4, w + (last ? 5 : 2), 
  * jeszcze nie widział, onLanguage: co po zmianie języka, typing: litery służą teraz do pisania, więc nie są skrótami.
  */
 export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('ui.menuLabel'), sheet = null, fresh = false, onLanguage = null, typing = false } = {}) {
-  const { on, tuned } = audio, keys = (letter) => ({ keys: typing ? [] : [letter] });
+  const { silent } = audio, keys = (letter) => ({ keys: typing ? [] : [letter] });
+  game.typing = typing; // skróty M i G działają wszędzie, więc trzyma je main.js
   let x = right - 19;
-  s.blit(iconButton(on ? 'sound' : 'mute', ui.button('sound', reach(x, top, 19, true), t(on ? 'ui.soundOn' : 'ui.soundOff'), () => audio.toggle(), keys('m'))), x, top);
+  s.blit(iconButton(silent ? 'mute' : 'sound', ui.button('sound', reach(x, top, 19, true), t(silent ? 'ui.soundOff' : 'ui.soundOn'), () => audio.toggle())), x, top);
   x -= 21;
-  s.blit(iconButton(tuned ? 'music' : 'hush', ui.button('music', reach(x, top, 19), t(tuned ? 'ui.musicOn' : 'ui.musicOff'), () => audio.toggleMusic(), keys('g'))), x, top);
+  s.blit(iconButton('gear', ui.button('options', reach(x, top, 19), t('options.openLabel'), () => game.options.show(), keys(','))), x, top);
   if (exit) {
     x -= 21;
     s.blit(iconButton('exit', ui.button('exit', reach(x, top, 19), exitLabel, exit, { keys: ['escape'] })), x, top);
@@ -29,8 +29,6 @@ export function corner(s, ui, game, [right, top], { exit = null, exitLabel = t('
   if (onLanguage) {
     x -= 37;
     const now = language(), state = ui.button('language', reach(x, top, 35), t('ui.language'), () => { setLanguage(now === 'pl' ? 'en' : 'pl'); onLanguage(); }, keys('l'));
-    s.blit(plaque(35, 19, { edge: state.hot ? 'g4' : 'g2' }), x, top);
-    s.panel(x + (now === 'pl' ? 3 : 17), top + 3, 15, 13, 'r2', 1);
-    for (const [i, code] of ['pl', 'en'].entries()) small7.center(s, code.toUpperCase(), x + 10.5 + i * 14, top + 6, now === code ? 'g5' : 'n5');
+    s.blit(tongues(now, state), x, top);
   }
 }

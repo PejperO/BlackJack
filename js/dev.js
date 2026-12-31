@@ -25,7 +25,7 @@ export function dev({ game, scenes, screen, ui, show, now }) {
       return seat.balance;
     },
     skit(name) { scenes[now()].skits.play(name); },
-    reset() { for (const key of ['blackjack-save', 'blackjack-said']) localStorage.removeItem(key); location.reload(); },
+    reset() { for (const key of ['blackjack-save', 'blackjack-said', 'blackjack-prefs']) localStorage.removeItem(key); location.reload(); },
     async offline(on) {
       if (on) { await navigator.serviceWorker.register('sw.js'); return (await navigator.serviceWorker.ready).active.state; }
       for (const worker of await navigator.serviceWorker.getRegistrations()) await worker.unregister();

@@ -43,6 +43,16 @@ for (const [kind, devices] of [['pion', DEVICES], ['poziom', WIDE]]) {
       check(table, `${name}, ubezpieczenie`);
       await play(table, 'decline');
       check(table, `${name}, ruch`);
+      // ustawienia w najwyższej postaci: z pełnym ekranem i z podpowiedzią dla klawiatury
+      const { hover } = table.game;
+      globalThis.document = { fullscreenEnabled: true };
+      table.game.hover = true;
+      table.press('options');
+      check(table, `${name}, ustawienia`);
+      assert.ok(table.can('option-full') && !table.spots.has('stand'));
+      table.press('option-done');
+      table.game.hover = hover;
+      delete globalThis.document;
       table.press('sheet');
       await table.run(1);
       check(table, `${name}, ściąga`);

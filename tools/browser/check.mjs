@@ -53,10 +53,25 @@ async function visit({ page, url, ok, shot }) {
   await page.press('language');
   ok('język angielski', await page.eval('document.documentElement.lang') === 'en');
   await page.press('language');
-  for (const [icon, mode] of [['music', 'fx'], ['sound', 'none'], ['sound', 'fx'], ['music', 'all'], ['sound', 'off'], ['music', 'all']]) {
-    await page.press(icon);
-    ok(`dźwięk: ${mode}`, await page.eval("import('/js/core/audio.js').then(({ audio }) => audio.mode)") === mode);
-  }
+  /** Głośność muzyki i efektów. */
+  const heard = async (what, levels) => { const now = await page.eval("import('/js/core/audio.js').then(({ audio }) => `${audio.level('music')} i ${audio.level('effects')}`)"); ok(`dźwięk: ${what}`, now === levels, `${now}, a miało być ${levels}`); };
+  await page.press('sound');
+  await heard('głośnik wycisza wszystko', '0 i 0');
+  await page.press('sound');
+  await heard('i włącza z powrotem', '10 i 10');
+  await page.press('options');
+  await page.until("dev.ui.spots.has('music-mute')");
+  await page.press('music-mute');
+  await heard('sama muzyka', '0 i 10');
+  const [bars, step] = [await pixel(page, "(([x, y, w, h]) => [x + w - 4, y + h - 6])(dev.game.options.tracks.effects)"), await page.eval('dev.screen.unit * 8')];
+  await page.swipe(...bars, bars[0] - step * 6, bars[1]);
+  await heard('suwak jedzie za palcem', '0 i 4');
+  await shot('ustawienia');
+  await page.back();
+  await page.until('!dev.game.options.open');
+  ok('Wstecz zamyka ustawienia, a nie menu', await page.eval('dev.now()') === 'menu');
+  await page.again();
+  await heard('głośność zostaje po otwarciu gry od nowa', '0 i 4');
 }
 
 /**

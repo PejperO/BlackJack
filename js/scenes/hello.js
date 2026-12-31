@@ -50,6 +50,8 @@ export class Hello {
 
   leave() { this.clock.clear(); this.joker.hush(); }
 
+  translated() { this.layout(); if (!this.done) this.ask(); }
+
   ask() {
     const { back, game: { seat: { store } } } = this;
     this.joker.quip({ topic: `hello.${back ? 'change' : store.get('seen') ? 'late' : 'ask'}`, mood: 'wink' });
@@ -172,7 +174,7 @@ export class Hello {
     royal10.draw(s, t('hello.title'), at.title[0], at.title[1] + 1, 'n0');
     royal10.draw(s, t('hello.title'), at.title[0], at.title[1], 'g4');
     this.candles.draw(s, at.candles);
-    corner(s, ui, this.game, at.icons, { ...(back ? { exit: () => this.exit(), exitLabel: t('hello.back') } : {}), onLanguage: () => { this.layout(); if (!done) this.ask(); }, typing: true });
+    corner(s, ui, this.game, at.icons, { ...(back ? { exit: () => this.exit(), exitLabel: t('hello.back') } : {}), onLanguage: () => this.translated(), typing: true });
     this.drawTag(s, !done && time % 1 < 0.6);
     if (portrait) this.drawBolec(s);
     for (const [letter, [x, y, w, h]] of at.keys) {

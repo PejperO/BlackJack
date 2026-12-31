@@ -9,8 +9,8 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 
 1. Kolejne uwagi: przy każdej warto znać telefon, przeglądarkę i to, co było na ekranie. Zmiany dopisuj do `CHANGELOG.md`, a numer
    podnoś w `js/core/version.js`.
-2. Jeśli ktoś znów napisze, że gra „chodzi w 30 klatkach", zapytaj o oszczędzanie baterii w telefonie i o częstotliwość ekranu.
-   Co już sprawdzono: `decyzje.md`, wersja 1.7.
+2. Jeśli ktoś znów napisze, że gra „chodzi w 30 klatkach", zapytaj o oszczędzanie baterii (w ustawieniach gry i w telefonie) i
+   o częstotliwość ekranu. Co już sprawdzono: `decyzje.md`, wersje 1.7 i 1.8.
 3. Kiedyś: udostępnianie wyniku znajomym. Piątka dnia (`piatka.md`) to jeden z pomysłów, odłożony przez autora.
 
 ## Zrobione
@@ -33,6 +33,7 @@ GitHub Pages serwuje gałąź `main`, więc każdy push na `main` od razu trafia
 - [x] sklepik Bolca: sukna, rewersy, futra kotki i stroje za monety, przymierzane na prawdziwym stole
 - [x] teczka gracza: imię, bilans od pierwszej ręki, cztery pełne rzędy odznak, pola do poćwiczenia, sprawdzian uczciwości, zasady i kasowanie zapisu
 - [x] zapis całej gry do zapieczętowanego pliku i wczytanie z niego, licznik czasu gry
+- [x] ustawienia nad każdą sceną: głośność muzyki i dźwięków, język, pełny ekran, oszczędzanie baterii, ozdoby na święta
 - [x] samouczek w siedmiu scenach
 - [x] dźwięki, muzyka zależna od miejsca i passy, poziomy zmierzone
 - [x] praca bez sieci, aktualizacja przy powrocie do menu, ikony i zrzuty do instalacji, obrazek do udostępniania

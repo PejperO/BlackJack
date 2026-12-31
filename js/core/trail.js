@@ -4,7 +4,7 @@
  * gracza, więc dokładamy je tylko zaraz po dotknięciu, z góry na całą drogę do menu, a nigdy w odpowiedzi na Wstecz.
  */
 
-/** Ile razy Wstecz cofa z każdej sceny, zanim dojdzie do menu. To, co leży na wierzchu, to jeden krok więcej. */
+/** Ile razy Wstecz cofa z każdej sceny, zanim dojdzie do menu. Ściąga i ustawienia, gdy leżą na wierzchu, to po jednym kroku więcej. */
 export const STEPS = { cellar: 1, drill: 2, folder: 1, hello: 1, lesson: 1, shop: 1, summary: 1, table: 2 };
 /** Tyle ms po dotknięciu wolno dołożyć wpis. Safari uznaje to za udział gracza przez 10 sekund. */
 const FRESH = 5000;

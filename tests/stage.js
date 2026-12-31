@@ -11,6 +11,7 @@ import { ALL, gameDay, today } from '../js/game/ledger.js';
 import { Seat } from '../js/game/seat.js';
 import { Surface } from '../js/gfx/surface.js';
 import { address, fill, find, setLanguage } from '../js/i18n/index.js';
+import { Options } from '../js/scenes/options.js';
 import { Table } from '../js/scenes/table.js';
 import { mouse, screenOf } from './devices.js';
 
@@ -42,6 +43,7 @@ export class Stage {
     this.game = {
       time: 0, hover: mouse(device), seat: new Seat(this.store),
       files: { save: async (name, bytes) => { this.saved = [name, bytes]; return 'kept'; }, open: (done) => { this.asked = done; } },
+      options: new Options(() => { decorate(this.date); this.scene.resize(this.screen); }),
       shake() {}, buzz() {}, drape() {},
       go: (name, options) => { this.visited.push([name, options]); },
       rig: () => { const hand = this.decks.shift(); return hand ? stackedDeck(hand) : undefined; },
@@ -93,7 +95,7 @@ export class Stage {
   draw() {
     this.spots.clear();
     written = [];
-    this.scene.draw(this.surface, this.ui);
+    this.game.options.over(this.scene, this.surface, this.ui);
     this.written = written;
     return this.surface;
   }
