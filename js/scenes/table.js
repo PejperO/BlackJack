@@ -11,7 +11,7 @@ import { LOW, TICKET_ICON, ticketSlot, ticketStack } from '../art/ticket.js';
 import { BEAD, beads, button, iconButton, plaque } from '../art/ui.js';
 import { audio } from '../core/audio.js';
 import { Spring, ease } from '../core/anim.js';
-import { brief, cameo, hint, insuranceQuip, reaction, signed, verdict, welcome } from '../game/coach.js';
+import { brief, cameo, hint, insuranceQuip, money, reaction, signed, verdict, welcome } from '../game/coach.js';
 import { spell, total } from '../game/deck.js';
 import { insuranceOdds } from '../game/odds.js';
 import { PRIZES, TICKET_EVERY } from '../game/seat.js';
@@ -453,7 +453,7 @@ export class Table extends Felt {
       this.paper = null;
       this.seat.claim(kind, sum);
       if (next) { this.settleDown(); this.pop.speed = 90; audio.play('coin', 5); this.scratch(kind); return; }
-      this.earned(sum, { topic: 'ticket.done', mood: 'happy', params: { total: sum } });
+      this.earned(sum, { topic: 'ticket.done', mood: 'happy', params: { total: money(sum) } });
     }));
   }
 
@@ -501,7 +501,7 @@ export class Table extends Felt {
     } else if (generous && ledger.unpaid && !joker.talking && !(joker.speech && joker.quiet < 2)) {
       // odznaki sprzed wersji z premiami i te, których ten stół nie ogłaszał
       const total = seat.premium();
-      this.speak({ topic: 'premium', mood: 'happy', params: { total } });
+      this.speak({ topic: 'premium', mood: 'happy', params: { total: money(total) } });
       this.payout(total, 12).then(() => this.ante());
     }
   }

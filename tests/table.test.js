@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { restack, worth } from '../js/art/chips.js';
 import { TICKET_ICON, ticketStack } from '../js/art/ticket.js';
 import { Store } from '../js/core/store.js';
+import { money } from '../js/game/coach.js';
 import { ALL, gameDay } from '../js/game/ledger.js';
 import { PREMIUM, PRIZES, Seat } from '../js/game/seat.js';
 import { HELP } from '../js/game/ticket.js';
@@ -418,7 +419,7 @@ test('premia za odznakę wpada raz, także za te, które ktoś miał, zanim prem
   const badges = Object.fromEntries(ALL.slice(0, 5).map((id) => [id, '2026-12-01'])), sum = 1000 + 5 * PREMIUM;
   const old = await sit([], { ledger: { visit: gameDay(), badges } });
   await old.until((scene) => scene.shown === sum && calm(scene));
-  assert.ok(old.says('premium', { total: 5 * PREMIUM }));
+  assert.ok(old.says('premium', { total: money(5 * PREMIUM) }));
   tidy(old);
   old.open(Table, {});
   await old.run(3);

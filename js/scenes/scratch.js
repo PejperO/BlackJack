@@ -6,6 +6,7 @@ import { royal10, small7 } from '../art/font.js';
 import { gilded } from '../art/logo.js';
 import { foil, paper } from '../art/ticket.js';
 import { audio } from '../core/audio.js';
+import { money } from '../game/coach.js';
 import { TICKET_EVERY } from '../game/seat.js';
 import { t } from '../i18n/index.js';
 import { Slip } from './slip.js';
@@ -114,7 +115,7 @@ export class Scratch extends Slip {
 
   get buttons() {
     if (!this.complete) return [{ id: 'auto', ramp: 'n', label: t('ticket.auto'), act: () => this.hurry() }];
-    const take = { id: 'take', ramp: 'g', label: t('ticket.take', { total: this.ticket.total }), act: () => { this.taken = 'take'; } };
+    const take = { id: 'take', ramp: 'g', label: t('ticket.take', { total: money(this.ticket.total) }), act: () => { this.taken = 'take'; } };
     return this.left ? [take, { id: 'next', ramp: 'r', label: t('ticket.next'), act: () => { this.taken = 'next'; }, keys: ['z'] }] : [take];
   }
 
@@ -132,7 +133,7 @@ export class Scratch extends Slip {
     });
     const mid = x + this.w / 2;
     if (this.result) {
-      const grow = Math.min(1, this.result * 5), sum = gilded(String(total), { scale: 2, depth: 3 });
+      const grow = Math.min(1, this.result * 5), sum = gilded(money(total), { scale: 2, depth: 3 });
       s.blit(sum, mid - sum.w / 2, y + this.sumY - 8 - Math.round((1 - grow) * 14));
     } else {
       const [a, b] = this.fields;

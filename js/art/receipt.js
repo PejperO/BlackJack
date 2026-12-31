@@ -36,10 +36,11 @@ export function entry(s, y, label, value, ink = 'n2', right = 118, mark = null) 
   for (let dot = 12 + wide + (mark ? mark.w + 3 : 0); dot < end - 3; dot += 3) s.set(dot, y + 6, 'i1');
 }
 
-/** Wygrane, remisy i przegrane jako pasek. */
+/** Wygrane, remisy i przegrane jako pasek. Dopóki nic nie zagrano, zostaje sama ramka. */
 export function score(s, x, y, { wins, pushes, losses }) {
   const full = 109, all = Math.max(1, wins + pushes + losses), at = (n) => x + Math.round((n / all) * full);
   s.rect(x, y, full, 11, 'n2');
+  if (!(wins + pushes + losses)) s.rect(x + 1, y + 1, full - 2, 9, 'i2');
   let sum = 0;
   for (const [n, color, lit] of [[wins, 'e3', 'e4'], [pushes, 'i0', 'i1'], [losses, 'r3', 'r4']]) {
     const from = at(sum), wide = at(sum += n) - from, text = String(n);
